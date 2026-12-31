@@ -1,0 +1,2517 @@
+{
+"<compilationUnit>": [
+[
+"<translationUnit_opt>",
+"EOF"
+]
+],
+"<translationUnit_opt>": [
+[
+"<translationUnit>"
+],
+[]
+],
+"<constant>": [
+[
+"IntegerConstant"
+],
+[
+"FloatingConstant"
+],
+[
+"CharacterConstant"
+],
+[
+"<predefinedConstant>"
+]
+],
+"<enumerationConstant>": [
+[
+"Identifier"
+]
+],
+"<predefinedConstant>": [
+[
+"false"
+],
+[
+"true"
+],
+[
+"nullptr"
+]
+],
+"<stringliteral_star>": [
+[
+"StringLiteral",
+"<stringliteral_star>"
+],
+[]
+],
+"<stringliteral_plus>": [
+[
+"StringLiteral",
+"<stringliteral_star>"
+]
+],
+"<lit_x5fx5fextensionx5fx5f_opt>": [
+[
+"__extension__"
+],
+[]
+],
+"<primaryExpression>": [
+[
+"Identifier"
+],
+[
+"<constant>"
+],
+[
+"<stringliteral_plus>"
+],
+[
+"(",
+"<expression>",
+")"
+],
+[
+"<genericSelection>"
+],
+[
+"__func__"
+],
+[
+"__FUNCTION__"
+],
+[
+"__PRETTY_FUNCTION__"
+],
+[
+"<lit_x5fx5fextensionx5fx5f_opt>",
+"(",
+"<compoundStatement>",
+")"
+],
+[
+"__builtin_va_arg",
+"(",
+"<unaryExpression>",
+",",
+"<typeName>",
+")"
+],
+[
+"__builtin_offsetof",
+"(",
+"<typeName>",
+",",
+"<unaryExpression>",
+")"
+],
+[
+"__builtin_choose_expr",
+"(",
+"<unaryExpression>",
+",",
+"<unaryExpression>",
+",",
+"<unaryExpression>",
+")"
+],
+[
+"__builtin_types_compatible_p",
+"(",
+"<typeName>",
+",",
+"<typeName>",
+")"
+],
+[
+"__builtin_tgmath",
+"(",
+"<exprList>",
+")"
+],
+[
+"__builtin_complex",
+"(",
+"<assignmentExpression>",
+",",
+"<assignmentExpression>",
+")"
+]
+],
+"<exprList_group_1>": [
+[
+",",
+"<assignmentExpression>"
+]
+],
+"<exprList_group_1_star>": [
+[
+"<exprList_group_1>",
+"<exprList_group_1_star>"
+],
+[]
+],
+"<exprList>": [
+[
+"<assignmentExpression>",
+"<exprList_group_1_star>"
+]
+],
+"<genericSelection>": [
+[
+"_Generic",
+"(",
+"<assignmentExpression>",
+",",
+"<genericAssocList>",
+")"
+]
+],
+"<genericAssocList_group_1>": [
+[
+",",
+"<genericAssociation>"
+]
+],
+"<genericAssocList_group_1_star>": [
+[
+"<genericAssocList_group_1>",
+"<genericAssocList_group_1_star>"
+],
+[]
+],
+"<genericAssocList>": [
+[
+"<genericAssociation>",
+"<genericAssocList_group_1_star>"
+]
+],
+"<genericAssociation_group_1>": [
+[
+"<typeName>"
+],
+[
+"default"
+]
+],
+"<genericAssociation>": [
+[
+"<genericAssociation_group_1>",
+":",
+"<assignmentExpression>"
+]
+],
+"<initializerList_opt>": [
+[
+"<initializerList>"
+],
+[]
+],
+"<lit_x2c_opt>": [
+[
+","
+],
+[]
+],
+"<postfixExpression_group_1>": [
+[
+"<primaryExpression>"
+],
+[
+"<lit_x5fx5fextensionx5fx5f_opt>",
+"(",
+"<typeName>",
+")",
+"{",
+"<initializerList_opt>",
+"<lit_x2c_opt>",
+"}"
+]
+],
+"<postfixExpression_group_3>": [
+[
+"."
+],
+[
+"->"
+]
+],
+"<postfixExpression_group_2>": [
+[
+"[",
+"<expression>",
+"]"
+],
+[
+"(",
+"<argumentExpressionList>",
+")"
+],
+[
+"<postfixExpression_group_3>",
+"Identifier"
+],
+[
+"++"
+],
+[
+"--"
+]
+],
+"<postfixExpression_group_2_star>": [
+[
+"<postfixExpression_group_2>",
+"<postfixExpression_group_2_star>"
+],
+[]
+],
+"<postfixExpression>": [
+[
+"<postfixExpression_group_1>",
+"<postfixExpression_group_2_star>"
+]
+],
+"<argumentExpressionList_group_1>": [
+[
+",",
+"<assignmentExpression>"
+]
+],
+"<argumentExpressionList_group_1_star>": [
+[
+"<argumentExpressionList_group_1>",
+"<argumentExpressionList_group_1_star>"
+],
+[]
+],
+"<argumentExpressionList>": [
+[
+"<assignmentExpression>",
+"<argumentExpressionList_group_1_star>"
+],
+[]
+],
+"<unaryExpression_group_1>": [
+[
+"&"
+],
+[
+"*"
+],
+[
+"+"
+],
+[
+"-"
+],
+[
+"~"
+],
+[
+"!"
+],
+[
+"__extension__"
+],
+[
+"__real__"
+],
+[
+"__imag__"
+]
+],
+"<unaryExpression>": [
+[
+"<postfixExpression>"
+],
+[
+"++",
+"<unaryExpression>"
+],
+[
+"--",
+"<unaryExpression>"
+],
+[
+"<unaryExpression_group_1>",
+"<castExpression>"
+],
+[
+"sizeof",
+"<unaryExpression>"
+],
+[
+"sizeof",
+"(",
+"<typeName>",
+")"
+],
+[
+"Alignof",
+"(",
+"<typeName>",
+")"
+],
+[
+"_Countof",
+"<unaryExpression>"
+],
+[
+"_Countof",
+"(",
+"<typeName>",
+")"
+],
+[
+"Alignof",
+"<unaryExpression>"
+],
+[
+"_Maxof",
+"(",
+"<typeName>",
+")"
+],
+[
+"_Minof",
+"(",
+"<typeName>",
+")"
+],
+[
+"&&",
+"Identifier"
+]
+],
+"<castExpression>": [
+[
+"(",
+"<typeName>",
+")",
+"<castExpression>"
+],
+[
+"<unaryExpression>"
+],
+[
+"DigitSequence"
+]
+],
+"<multiplicativeExpression_group_2>": [
+[
+"*"
+],
+[
+"/"
+],
+[
+"%"
+]
+],
+"<multiplicativeExpression_group_1>": [
+[
+"<multiplicativeExpression_group_2>",
+"<castExpression>"
+]
+],
+"<multiplicativeExpression_group_1_star>": [
+[
+"<multiplicativeExpression_group_1>",
+"<multiplicativeExpression_group_1_star>"
+],
+[]
+],
+"<multiplicativeExpression>": [
+[
+"<castExpression>",
+"<multiplicativeExpression_group_1_star>"
+]
+],
+"<additiveExpression_group_2>": [
+[
+"+"
+],
+[
+"-"
+]
+],
+"<additiveExpression_group_1>": [
+[
+"<additiveExpression_group_2>",
+"<multiplicativeExpression>"
+]
+],
+"<additiveExpression_group_1_star>": [
+[
+"<additiveExpression_group_1>",
+"<additiveExpression_group_1_star>"
+],
+[]
+],
+"<additiveExpression>": [
+[
+"<multiplicativeExpression>",
+"<additiveExpression_group_1_star>"
+]
+],
+"<shiftExpression_group_2>": [
+[
+"<<"
+],
+[
+">>"
+]
+],
+"<shiftExpression_group_1>": [
+[
+"<shiftExpression_group_2>",
+"<additiveExpression>"
+]
+],
+"<shiftExpression_group_1_star>": [
+[
+"<shiftExpression_group_1>",
+"<shiftExpression_group_1_star>"
+],
+[]
+],
+"<shiftExpression>": [
+[
+"<additiveExpression>",
+"<shiftExpression_group_1_star>"
+]
+],
+"<relationalExpression_group_2>": [
+[
+"<"
+],
+[
+">"
+],
+[
+"<="
+],
+[
+">="
+]
+],
+"<relationalExpression_group_1>": [
+[
+"<relationalExpression_group_2>",
+"<shiftExpression>"
+]
+],
+"<relationalExpression_group_1_star>": [
+[
+"<relationalExpression_group_1>",
+"<relationalExpression_group_1_star>"
+],
+[]
+],
+"<relationalExpression>": [
+[
+"<shiftExpression>",
+"<relationalExpression_group_1_star>"
+]
+],
+"<equalityExpression_group_2>": [
+[
+"=="
+],
+[
+"!="
+]
+],
+"<equalityExpression_group_1>": [
+[
+"<equalityExpression_group_2>",
+"<relationalExpression>"
+]
+],
+"<equalityExpression_group_1_star>": [
+[
+"<equalityExpression_group_1>",
+"<equalityExpression_group_1_star>"
+],
+[]
+],
+"<equalityExpression>": [
+[
+"<relationalExpression>",
+"<equalityExpression_group_1_star>"
+]
+],
+"<andExpression_group_1>": [
+[
+"&",
+"<equalityExpression>"
+]
+],
+"<andExpression_group_1_star>": [
+[
+"<andExpression_group_1>",
+"<andExpression_group_1_star>"
+],
+[]
+],
+"<andExpression>": [
+[
+"<equalityExpression>",
+"<andExpression_group_1_star>"
+]
+],
+"<exclusiveOrExpression_group_1>": [
+[
+"^",
+"<andExpression>"
+]
+],
+"<exclusiveOrExpression_group_1_star>": [
+[
+"<exclusiveOrExpression_group_1>",
+"<exclusiveOrExpression_group_1_star>"
+],
+[]
+],
+"<exclusiveOrExpression>": [
+[
+"<andExpression>",
+"<exclusiveOrExpression_group_1_star>"
+]
+],
+"<inclusiveOrExpression_group_1>": [
+[
+"|",
+"<exclusiveOrExpression>"
+]
+],
+"<inclusiveOrExpression_group_1_star>": [
+[
+"<inclusiveOrExpression_group_1>",
+"<inclusiveOrExpression_group_1_star>"
+],
+[]
+],
+"<inclusiveOrExpression>": [
+[
+"<exclusiveOrExpression>",
+"<inclusiveOrExpression_group_1_star>"
+]
+],
+"<logicalAndExpression_group_1>": [
+[
+"&&",
+"<inclusiveOrExpression>"
+]
+],
+"<logicalAndExpression_group_1_star>": [
+[
+"<logicalAndExpression_group_1>",
+"<logicalAndExpression_group_1_star>"
+],
+[]
+],
+"<logicalAndExpression>": [
+[
+"<inclusiveOrExpression>",
+"<logicalAndExpression_group_1_star>"
+]
+],
+"<logicalOrExpression_group_1>": [
+[
+"||",
+"<logicalAndExpression>"
+]
+],
+"<logicalOrExpression_group_1_star>": [
+[
+"<logicalOrExpression_group_1>",
+"<logicalOrExpression_group_1_star>"
+],
+[]
+],
+"<logicalOrExpression>": [
+[
+"<logicalAndExpression>",
+"<logicalOrExpression_group_1_star>"
+]
+],
+"<conditionalExpression_group_1>": [
+[
+"?",
+"<expression>",
+":",
+"<conditionalExpression>"
+]
+],
+"<conditionalExpression_group_1_opt>": [
+[
+"<conditionalExpression_group_1>"
+],
+[]
+],
+"<conditionalExpression>": [
+[
+"<logicalOrExpression>",
+"<conditionalExpression_group_1_opt>"
+]
+],
+"<assignmentExpression_group_1>": [
+[
+"="
+],
+[
+"*="
+],
+[
+"/="
+],
+[
+"%="
+],
+[
+"+="
+],
+[
+"-="
+],
+[
+"<<="
+],
+[
+">>="
+],
+[
+"&="
+],
+[
+"^="
+],
+[
+"|="
+]
+],
+"<assignmentExpression>": [
+[
+"<conditionalExpression>"
+],
+[
+"<unaryExpression>",
+"<assignmentExpression_group_1>",
+"<assignmentExpression>"
+],
+[
+"DigitSequence"
+]
+],
+"<expression_group_1>": [
+[
+",",
+"<assignmentExpression>"
+]
+],
+"<expression_group_1_star>": [
+[
+"<expression_group_1>",
+"<expression_group_1_star>"
+],
+[]
+],
+"<expression>": [
+[
+"<assignmentExpression>",
+"<expression_group_1_star>"
+]
+],
+"<constantExpression>": [
+[
+"<conditionalExpression>"
+]
+],
+"<declaration_group_2>": [
+[
+"<initDeclaratorList>"
+],
+[]
+],
+"<declaration_group_1>": [
+[
+"<declarationSpecifiers>",
+"<declaration_group_2>",
+";"
+],
+[
+"<staticAssertDeclaration>"
+],
+[
+"<attributeDeclaration>"
+]
+],
+"<declaration>": [
+[
+"<declaration_group_1>"
+]
+],
+"<declarationSpecifiers_group_1>": [
+[
+"<declarationSpecifier>"
+]
+],
+"<declarationSpecifiers_group_1_star>": [
+[
+"<declarationSpecifiers_group_1>",
+"<declarationSpecifiers_group_1_star>"
+],
+[]
+],
+"<declarationSpecifiers_group_1_plus>": [
+[
+"<declarationSpecifiers_group_1>",
+"<declarationSpecifiers_group_1_star>"
+]
+],
+"<declarationSpecifiers>": [
+[
+"<declarationSpecifiers_group_1_plus>"
+]
+],
+"<declarationSpecifier>": [
+[
+"<storageClassSpecifier>"
+],
+[
+"<typeSpecifier>"
+],
+[
+"<typeQualifier>"
+],
+[
+"<functionSpecifier>"
+],
+[
+"<alignmentSpecifier>"
+]
+],
+"<initDeclaratorList_group_1>": [
+[
+",",
+"<initDeclarator>"
+]
+],
+"<initDeclaratorList_group_1_star>": [
+[
+"<initDeclaratorList_group_1>",
+"<initDeclaratorList_group_1_star>"
+],
+[]
+],
+"<initDeclaratorList>": [
+[
+"<initDeclarator>",
+"<initDeclaratorList_group_1_star>"
+]
+],
+"<initDeclarator_group_1>": [
+[
+"=",
+"<initializer>"
+]
+],
+"<initDeclarator_group_1_opt>": [
+[
+"<initDeclarator_group_1>"
+],
+[]
+],
+"<initDeclarator>": [
+[
+"<declarator>",
+"<initDeclarator_group_1_opt>"
+]
+],
+"<attributeDeclaration>": [
+[
+"<attributeSpecifierSequence>",
+";"
+]
+],
+"<storageClassSpecifier>": [
+[
+"auto"
+],
+[
+"constexpr"
+],
+[
+"extern"
+],
+[
+"register"
+],
+[
+"static"
+],
+[
+"ThreadLocal"
+],
+[
+"typedef"
+]
+],
+"<typeSpecifier_group_1>": [
+[
+"__m128"
+],
+[
+"__m128d"
+],
+[
+"__m128i"
+]
+],
+"<typeSpecifier>": [
+[
+"void"
+],
+[
+"char"
+],
+[
+"short"
+],
+[
+"int"
+],
+[
+"long"
+],
+[
+"float"
+],
+[
+"double"
+],
+[
+"signed"
+],
+[
+"unsigned"
+],
+[
+"Bool"
+],
+[
+"_Complex"
+],
+[
+"__m128"
+],
+[
+"__m128d"
+],
+[
+"__m128i"
+],
+[
+"__extension__",
+"(",
+"<typeSpecifier_group_1>",
+")"
+],
+[
+"<atomicTypeSpecifier>"
+],
+[
+"<structOrUnionSpecifier>"
+],
+[
+"<enumSpecifier>"
+],
+[
+"<lit_x5fx5fextensionx5fx5f_opt>",
+"<typedefName>"
+],
+[
+"<typeofSpecifier>"
+]
+],
+"<attributeSpecifierSequence_opt>": [
+[
+"<attributeSpecifierSequence>"
+],
+[]
+],
+"<gnuAttributes_opt>": [
+[
+"<gnuAttributes>"
+],
+[]
+],
+"<identifier_opt>": [
+[
+"Identifier"
+],
+[]
+],
+"<structOrUnionSpecifier_group_2>": [
+[],
+[
+"<memberDeclarationList>"
+]
+],
+"<structOrUnionSpecifier_group_1>": [
+[
+"<identifier_opt>",
+"{",
+"<structOrUnionSpecifier_group_2>",
+"}"
+],
+[
+"Identifier"
+]
+],
+"<structOrUnionSpecifier>": [
+[
+"<structOrUnion>",
+"<attributeSpecifierSequence_opt>",
+"<gnuAttributes_opt>",
+"<structOrUnionSpecifier_group_1>"
+]
+],
+"<structOrUnion>": [
+[
+"struct"
+],
+[
+"union"
+]
+],
+"<memberDeclaration_star>": [
+[
+"<memberDeclaration>",
+"<memberDeclaration_star>"
+],
+[]
+],
+"<memberDeclaration_plus>": [
+[
+"<memberDeclaration>",
+"<memberDeclaration_star>"
+]
+],
+"<memberDeclarationList>": [
+[
+"<memberDeclaration_plus>"
+]
+],
+"<memberDeclaratorList_opt>": [
+[
+"<memberDeclaratorList>"
+],
+[]
+],
+"<memberDeclaration>": [
+[
+"<attributeSpecifierSequence_opt>",
+"<specifierQualifierList>",
+"<memberDeclaratorList_opt>",
+";"
+],
+[
+"<staticAssertDeclaration>"
+],
+[
+"__extension__",
+"<memberDeclaration>"
+]
+],
+"<specifierQualifierList_group_1>": [
+[
+"<typeSpecifierQualifier>"
+]
+],
+"<specifierQualifierList_group_1_star>": [
+[
+"<specifierQualifierList_group_1>",
+"<specifierQualifierList_group_1_star>"
+],
+[]
+],
+"<specifierQualifierList_group_1_plus>": [
+[
+"<specifierQualifierList_group_1>",
+"<specifierQualifierList_group_1_star>"
+]
+],
+"<specifierQualifierList>": [
+[
+"<gnuAttributes_opt>",
+"<specifierQualifierList_group_1_plus>",
+"<attributeSpecifierSequence_opt>"
+]
+],
+"<typeSpecifierQualifier>": [
+[
+"<typeSpecifier>"
+],
+[
+"<typeQualifier>"
+],
+[
+"<alignmentSpecifier>"
+]
+],
+"<memberDeclaratorList_group_1>": [
+[
+",",
+"<gnuAttributes_opt>",
+"<memberDeclarator>"
+]
+],
+"<memberDeclaratorList_group_1_star>": [
+[
+"<memberDeclaratorList_group_1>",
+"<memberDeclaratorList_group_1_star>"
+],
+[]
+],
+"<memberDeclaratorList>": [
+[
+"<memberDeclarator>",
+"<memberDeclaratorList_group_1_star>"
+]
+],
+"<declarator_opt>": [
+[
+"<declarator>"
+],
+[]
+],
+"<memberDeclarator>": [
+[
+"<declarator>",
+"<gnuAttributes_opt>"
+],
+[
+"<declarator_opt>",
+":",
+"<constantExpression>",
+"<gnuAttributes_opt>"
+]
+],
+"<enumTypeSpecifier_opt>": [
+[
+"<enumTypeSpecifier>"
+],
+[]
+],
+"<enumSpecifier>": [
+[
+"enum",
+"<attributeSpecifierSequence_opt>",
+"<gnuAttributes_opt>",
+"<identifier_opt>",
+"<enumTypeSpecifier_opt>",
+"{",
+"<enumeratorList>",
+"<lit_x2c_opt>",
+"}"
+],
+[
+"enum",
+"Identifier",
+"<enumTypeSpecifier_opt>"
+]
+],
+"<enumeratorList_group_1>": [
+[
+",",
+"<enumerator>"
+]
+],
+"<enumeratorList_group_1_star>": [
+[
+"<enumeratorList_group_1>",
+"<enumeratorList_group_1_star>"
+],
+[]
+],
+"<enumeratorList>": [
+[
+"<enumerator>",
+"<enumeratorList_group_1_star>"
+]
+],
+"<enumerator_group_1>": [
+[
+"=",
+"<constantExpression>"
+]
+],
+"<enumerator_group_1_opt>": [
+[
+"<enumerator_group_1>"
+],
+[]
+],
+"<enumerator>": [
+[
+"<enumerationConstant>",
+"<attributeSpecifierSequence_opt>",
+"<gnuAttributes_opt>",
+"<enumerator_group_1_opt>"
+]
+],
+"<enumTypeSpecifier>": [
+[
+"<specifierQualifierList>"
+]
+],
+"<atomicTypeSpecifier>": [
+[
+"_Atomic",
+"(",
+"<typeName>",
+")"
+]
+],
+"<typeofSpecifier_group_1>": [
+[
+"Typeof"
+],
+[
+"Typeof_unqual"
+]
+],
+"<typeofSpecifier>": [
+[
+"<typeofSpecifier_group_1>",
+"(",
+"<typeofSpecifierArgument>",
+")"
+]
+],
+"<typeofSpecifierArgument>": [
+[
+"<expression>"
+],
+[
+"<typeName>"
+]
+],
+"<typeQualifier>": [
+[
+"const"
+],
+[
+"Restrict"
+],
+[
+"<volatile_>"
+],
+[
+"_Atomic"
+]
+],
+"<stringliteral_opt>": [
+[
+"StringLiteral"
+],
+[]
+],
+"<functionSpecifier_group_1>": [
+[
+"Identifier"
+],
+[
+"Restrict"
+],
+[
+"deprecated",
+"(",
+"<stringliteral_opt>",
+")"
+]
+],
+"<functionSpecifier>": [
+[
+"Inline"
+],
+[
+"_Noreturn"
+],
+[
+"__stdcall"
+],
+[
+"<gnuAttribute>"
+],
+[
+"__declspec",
+"(",
+"<functionSpecifier_group_1>",
+")"
+]
+],
+"<alignmentSpecifier_group_1>": [
+[
+"<typeName>"
+],
+[
+"<constantExpression>"
+]
+],
+"<alignmentSpecifier>": [
+[
+"Alignas",
+"(",
+"<alignmentSpecifier_group_1>",
+")"
+]
+],
+"<gnuAttribute_opt>": [
+[
+"<gnuAttribute>"
+],
+[]
+],
+"<declarator_group_1>": [
+[
+"<gnuAttribute_opt>",
+"<pointer>"
+]
+],
+"<declarator_group_1_star>": [
+[
+"<declarator_group_1>",
+"<declarator_group_1_star>"
+],
+[]
+],
+"<gnuAttribute_star>": [
+[
+"<gnuAttribute>",
+"<gnuAttribute_star>"
+],
+[]
+],
+"<gccDeclaratorExtension_star>": [
+[
+"<gccDeclaratorExtension>",
+"<gccDeclaratorExtension_star>"
+],
+[]
+],
+"<declarator>": [
+[
+"<declarator_group_1_star>",
+"<gnuAttribute_star>",
+"<directDeclarator>",
+"<gccDeclaratorExtension_star>"
+]
+],
+"<directDeclarator_group_1>": [
+[
+"Identifier",
+"<attributeSpecifierSequence_opt>"
+],
+[
+"(",
+"<declarator>",
+")"
+],
+[
+"Identifier",
+":",
+"DigitSequence"
+],
+[
+"<vcSpecificModifer>",
+"Identifier"
+],
+[
+"(",
+"<vcSpecificModifer>",
+"<declarator>",
+")"
+],
+[
+"<gnuAttribute>"
+]
+],
+"<typeQualifierList_opt>": [
+[
+"<typeQualifierList>"
+],
+[]
+],
+"<assignmentExpression_opt>": [
+[
+"<assignmentExpression>"
+],
+[]
+],
+"<directDeclarator_group_2>": [
+[
+"[",
+"<typeQualifierList_opt>",
+"<assignmentExpression_opt>",
+"]",
+"<attributeSpecifierSequence_opt>"
+],
+[
+"[",
+"static",
+"<typeQualifierList_opt>",
+"<assignmentExpression>",
+"]",
+"<attributeSpecifierSequence_opt>"
+],
+[
+"[",
+"<typeQualifierList>",
+"static",
+"<assignmentExpression>",
+"]",
+"<attributeSpecifierSequence_opt>"
+],
+[
+"[",
+"<typeQualifierList_opt>",
+"*",
+"]",
+"<attributeSpecifierSequence_opt>"
+],
+[
+"(",
+"<parameterTypeList>",
+")",
+"<attributeSpecifierSequence_opt>"
+]
+],
+"<directDeclarator_group_2_star>": [
+[
+"<directDeclarator_group_2>",
+"<directDeclarator_group_2_star>"
+],
+[]
+],
+"<directDeclarator>": [
+[
+"<directDeclarator_group_1>",
+"<directDeclarator_group_2_star>"
+]
+],
+"<pointer_group_2>": [
+[
+"*"
+],
+[
+"^"
+]
+],
+"<pointer_group_1>": [
+[
+"<pointer_group_2>",
+"<typeQualifierList_opt>"
+]
+],
+"<pointer_group_1_star>": [
+[
+"<pointer_group_1>",
+"<pointer_group_1_star>"
+],
+[]
+],
+"<pointer_group_1_plus>": [
+[
+"<pointer_group_1>",
+"<pointer_group_1_star>"
+]
+],
+"<pointer>": [
+[
+"<pointer_group_1_plus>"
+]
+],
+"<typeQualifier_star>": [
+[
+"<typeQualifier>",
+"<typeQualifier_star>"
+],
+[]
+],
+"<typeQualifier_plus>": [
+[
+"<typeQualifier>",
+"<typeQualifier_star>"
+]
+],
+"<typeQualifierList>": [
+[
+"<typeQualifier_plus>"
+]
+],
+"<parameterTypeList_group_1>": [
+[
+",",
+"..."
+]
+],
+"<parameterTypeList_group_1_opt>": [
+[
+"<parameterTypeList_group_1>"
+],
+[]
+],
+"<parameterTypeList>": [
+[
+"<parameterList>",
+"<parameterTypeList_group_1_opt>"
+],
+[
+"..."
+]
+],
+"<parameterList_group_1>": [
+[
+",",
+"<parameterDeclaration>"
+]
+],
+"<parameterList_group_1_star>": [
+[
+"<parameterList_group_1>",
+"<parameterList_group_1_star>"
+],
+[]
+],
+"<parameterList>": [
+[
+"<parameterDeclaration>",
+"<parameterList_group_1_star>"
+]
+],
+"<parameterDeclaration_group_1>": [
+[
+"<declarationSpecifiers>"
+],
+[]
+],
+"<parameterDeclaration_group_2>": [
+[
+"<declarator>"
+],
+[
+"<abstractDeclarator>"
+],
+[]
+],
+"<parameterDeclaration>": [
+[
+"<attributeSpecifierSequence_opt>",
+"<parameterDeclaration_group_1>",
+"<parameterDeclaration_group_2>"
+]
+],
+"<abstractDeclarator_opt>": [
+[
+"<abstractDeclarator>"
+],
+[]
+],
+"<typeName>": [
+[
+"<specifierQualifierList>",
+"<abstractDeclarator_opt>"
+]
+],
+"<vcSpecificModifer_opt>": [
+[
+"<vcSpecificModifer>"
+],
+[]
+],
+"<pointer_opt>": [
+[
+"<pointer>"
+],
+[]
+],
+"<abstractDeclarator>": [
+[
+"<vcSpecificModifer_opt>",
+"<pointer>"
+],
+[
+"<vcSpecificModifer_opt>",
+"<pointer_opt>",
+"<directAbstractDeclarator>",
+"<gccDeclaratorExtension_star>"
+]
+],
+"<directAbstractDeclarator>": [
+[
+"(",
+"<abstractDeclarator>",
+")",
+"<gccDeclaratorExtension_star>"
+],
+[
+"[",
+"<typeQualifierList_opt>",
+"<assignmentExpression_opt>",
+"]"
+],
+[
+"[",
+"static",
+"<typeQualifierList_opt>",
+"<assignmentExpression>",
+"]"
+],
+[
+"[",
+"<typeQualifierList>",
+"static",
+"<assignmentExpression>",
+"]"
+],
+[
+"[",
+"*",
+"]"
+],
+[
+"(",
+"<parameterTypeList>",
+")",
+"<gccDeclaratorExtension_star>"
+],
+[
+"<directAbstractDeclarator>",
+"[",
+"<typeQualifierList_opt>",
+"<assignmentExpression_opt>",
+"]"
+],
+[
+"<directAbstractDeclarator>",
+"[",
+"static",
+"<typeQualifierList_opt>",
+"<assignmentExpression>",
+"]"
+],
+[
+"<directAbstractDeclarator>",
+"[",
+"<typeQualifierList>",
+"static",
+"<assignmentExpression>",
+"]"
+],
+[
+"<directAbstractDeclarator>",
+"[",
+"*",
+"]"
+],
+[
+"<directAbstractDeclarator>",
+"(",
+"<parameterTypeList>",
+")",
+"<gccDeclaratorExtension_star>"
+]
+],
+"<typedefName>": [
+[
+"Identifier"
+]
+],
+"<initializer>": [
+[
+"<assignmentExpression>"
+],
+[
+"{",
+"<initializerList>",
+"<lit_x2c_opt>",
+"}"
+],
+[
+"{",
+"}"
+]
+],
+"<designation_opt>": [
+[
+"<designation>"
+],
+[]
+],
+"<initializerList_group_1>": [
+[
+",",
+"<designation_opt>",
+"<initializer>"
+]
+],
+"<initializerList_group_1_star>": [
+[
+"<initializerList_group_1>",
+"<initializerList_group_1_star>"
+],
+[]
+],
+"<initializerList>": [
+[
+"<designation_opt>",
+"<initializer>",
+"<initializerList_group_1_star>"
+]
+],
+"<designation>": [
+[
+"<designatorList>",
+"="
+],
+[
+"<gnuArrayDesignator>"
+],
+[
+"<gnuIdentifier>",
+":"
+]
+],
+"<designator_star>": [
+[
+"<designator>",
+"<designator_star>"
+],
+[]
+],
+"<designator_plus>": [
+[
+"<designator>",
+"<designator_star>"
+]
+],
+"<designatorList>": [
+[
+"<designator_plus>"
+]
+],
+"<designator>": [
+[
+"<gnuArrayDesignator>"
+],
+[
+".",
+"Identifier"
+]
+],
+"<staticAssertDeclaration_group_1>": [
+[
+",",
+"StringLiteral"
+]
+],
+"<staticAssertDeclaration_group_1_opt>": [
+[
+"<staticAssertDeclaration_group_1>"
+],
+[]
+],
+"<staticAssertDeclaration>": [
+[
+"_Static_assert",
+"(",
+"<constantExpression>",
+"<staticAssertDeclaration_group_1_opt>",
+")",
+";"
+]
+],
+"<attributeSpecifier_star>": [
+[
+"<attributeSpecifier>",
+"<attributeSpecifier_star>"
+],
+[]
+],
+"<attributeSpecifier_plus>": [
+[
+"<attributeSpecifier>",
+"<attributeSpecifier_star>"
+]
+],
+"<attributeSpecifierSequence>": [
+[
+"<attributeSpecifier_plus>"
+]
+],
+"<attributeSpecifier>": [
+[
+"[",
+"[",
+"<attributeList>",
+"]",
+"]"
+]
+],
+"<attributeList_group_1>": [
+[
+",",
+"<attribute>"
+]
+],
+"<attributeList_group_1_star>": [
+[
+"<attributeList_group_1>",
+"<attributeList_group_1_star>"
+],
+[]
+],
+"<attributeList>": [
+[
+"<attribute>",
+"<attributeList_group_1_star>"
+]
+],
+"<attributeArgumentClause_opt>": [
+[
+"<attributeArgumentClause>"
+],
+[]
+],
+"<attribute>": [
+[
+"<attributeToken>",
+"<attributeArgumentClause_opt>"
+]
+],
+"<attributeToken>": [
+[
+"Identifier"
+],
+[
+"Identifier",
+":",
+":",
+"Identifier"
+]
+],
+"<balancedTokenSequence_opt>": [
+[
+"<balancedTokenSequence>"
+],
+[]
+],
+"<attributeArgumentClause>": [
+[
+"(",
+"<balancedTokenSequence_opt>",
+")"
+]
+],
+"<balancedToken_star>": [
+[
+"<balancedToken>",
+"<balancedToken_star>"
+],
+[]
+],
+"<balancedToken_plus>": [
+[
+"<balancedToken>",
+"<balancedToken_star>"
+]
+],
+"<balancedTokenSequence>": [
+[
+"<balancedToken_plus>"
+]
+],
+"<balancedToken>": [
+[
+"(",
+"<balancedTokenSequence_opt>",
+")"
+],
+[
+"[",
+"<balancedTokenSequence_opt>",
+"]"
+],
+[
+"{",
+"<balancedTokenSequence_opt>",
+"}"
+]
+],
+"<statement>": [
+[
+"<labeledStatement>"
+],
+[
+"<compoundStatement>"
+],
+[
+"<expressionStatement>"
+],
+[
+"<selectionStatement>"
+],
+[
+"<iterationStatement>"
+],
+[
+"<jumpStatement>"
+],
+[
+"<asmStatement>"
+]
+],
+"<statement_opt>": [
+[
+"<statement>"
+],
+[]
+],
+"<labeledStatement>": [
+[
+"Identifier",
+":",
+"<statement_opt>"
+],
+[
+"__label__",
+"Identifier",
+";"
+],
+[
+"case",
+"<constantExpression>",
+":",
+"<statement>"
+],
+[
+"default",
+":",
+"<statement>"
+]
+],
+"<blockItemList_opt>": [
+[
+"<blockItemList>"
+],
+[]
+],
+"<compoundStatement>": [
+[
+"{",
+"<blockItemList_opt>",
+"}"
+]
+],
+"<blockItem_star>": [
+[
+"<blockItem>",
+"<blockItem_star>"
+],
+[]
+],
+"<blockItem_plus>": [
+[
+"<blockItem>",
+"<blockItem_star>"
+]
+],
+"<blockItemList>": [
+[
+"<blockItem_plus>"
+]
+],
+"<blockItem>": [
+[
+"<statement>"
+],
+[
+"<declaration>"
+]
+],
+"<expression_opt>": [
+[
+"<expression>"
+],
+[]
+],
+"<expressionStatement>": [
+[
+"<expression_opt>",
+";"
+]
+],
+"<selectionStatement_group_1>": [
+[
+"else",
+"<statement>"
+]
+],
+"<selectionStatement_group_1_opt>": [
+[
+"<selectionStatement_group_1>"
+],
+[]
+],
+"<selectionStatement>": [
+[
+"if",
+"(",
+"<expression>",
+")",
+"<statement>",
+"<selectionStatement_group_1_opt>"
+],
+[
+"switch",
+"(",
+"<expression>",
+")",
+"<statement>"
+]
+],
+"<iterationStatement>": [
+[
+"while",
+"(",
+"<expression>",
+")",
+"<statement>"
+],
+[
+"do",
+"<statement>",
+"while",
+"(",
+"<expression>",
+")",
+";"
+],
+[
+"for",
+"(",
+"<forCondition>",
+")",
+"<statement>"
+]
+],
+"<forCondition_group_1>": [
+[
+"<forDeclaration>"
+],
+[
+"<expression_opt>"
+]
+],
+"<forExpression_opt>": [
+[
+"<forExpression>"
+],
+[]
+],
+"<forCondition>": [
+[
+"<forCondition_group_1>",
+";",
+"<forExpression_opt>",
+";",
+"<forExpression_opt>"
+]
+],
+"<initDeclaratorList_opt>": [
+[
+"<initDeclaratorList>"
+],
+[]
+],
+"<forDeclaration>": [
+[
+"<declarationSpecifiers>",
+"<initDeclaratorList_opt>"
+]
+],
+"<forExpression_group_1>": [
+[
+",",
+"<assignmentExpression>"
+]
+],
+"<forExpression_group_1_star>": [
+[
+"<forExpression_group_1>",
+"<forExpression_group_1_star>"
+],
+[]
+],
+"<forExpression>": [
+[
+"<assignmentExpression>",
+"<forExpression_group_1_star>"
+]
+],
+"<jumpStatement_group_1>": [
+[
+"goto",
+"Identifier"
+],
+[
+"continue"
+],
+[
+"break"
+],
+[
+"return",
+"<expression_opt>"
+],
+[
+"goto",
+"<unaryExpression>"
+]
+],
+"<jumpStatement>": [
+[
+"<jumpStatement_group_1>",
+";"
+]
+],
+"<externalDeclaration_star>": [
+[
+"<externalDeclaration>",
+"<externalDeclaration_star>"
+],
+[]
+],
+"<externalDeclaration_plus>": [
+[
+"<externalDeclaration>",
+"<externalDeclaration_star>"
+]
+],
+"<translationUnit>": [
+[
+"<externalDeclaration_plus>"
+]
+],
+"<externalDeclaration_group_1>": [
+[
+"<functionDefinition>"
+],
+[
+"<declaration>"
+],
+[
+";"
+],
+[
+"<asmDefinition>"
+]
+],
+"<externalDeclaration>": [
+[
+"<lit_x5fx5fextensionx5fx5f_opt>",
+"<externalDeclaration_group_1>"
+]
+],
+"<declarationSpecifiers_opt>": [
+[
+"<declarationSpecifiers>"
+],
+[]
+],
+"<declarationList_opt>": [
+[
+"<declarationList>"
+],
+[]
+],
+"<functionDefinition>": [
+[
+"<attributeSpecifierSequence_opt>",
+"<declarationSpecifiers_opt>",
+"<declarator>",
+"<declarationList_opt>",
+"<functionBody>"
+]
+],
+"<declaration_star>": [
+[
+"<declaration>",
+"<declaration_star>"
+],
+[]
+],
+"<declaration_plus>": [
+[
+"<declaration>",
+"<declaration_star>"
+]
+],
+"<declarationList>": [
+[
+"<declaration_plus>"
+]
+],
+"<functionBody>": [
+[
+"<compoundStatement>"
+]
+],
+"<identifierList_group_1>": [
+[
+",",
+"Identifier"
+]
+],
+"<identifierList_group_1_star>": [
+[
+"<identifierList_group_1>",
+"<identifierList_group_1_star>"
+],
+[]
+],
+"<identifierList>": [
+[
+"Identifier",
+"<identifierList_group_1_star>"
+]
+],
+"<gnuArrayDesignator_group_1>": [
+[
+"...",
+"<constantExpression>"
+]
+],
+"<gnuArrayDesignator_group_1_opt>": [
+[
+"<gnuArrayDesignator_group_1>"
+],
+[]
+],
+"<gnuArrayDesignator>": [
+[
+"[",
+"<constantExpression>",
+"<gnuArrayDesignator_group_1_opt>",
+"]"
+]
+],
+"<gnuIdentifier>": [
+[
+"Identifier"
+]
+],
+"<asmOperands_opt>": [
+[
+"<asmOperands>"
+],
+[]
+],
+"<asmClobbers_opt>": [
+[
+"<asmClobbers>"
+],
+[]
+],
+"<asmArgument_group_2>": [
+[
+":",
+"<asmClobbers_opt>"
+]
+],
+"<asmArgument_group_2_star>": [
+[
+"<asmArgument_group_2>",
+"<asmArgument_group_2_star>"
+],
+[]
+],
+"<asmArgument_group_1>": [
+[
+":",
+"<asmOperands_opt>",
+"<asmArgument_group_2_star>"
+]
+],
+"<asmArgument_group_1_opt>": [
+[
+"<asmArgument_group_1>"
+],
+[]
+],
+"<asmArgument>": [
+[
+"<asmStringLiteral>"
+],
+[
+"<asmStringLiteral>",
+":",
+"<asmOperands_opt>",
+"<asmArgument_group_1_opt>"
+]
+],
+"<asmClobbers_group_1>": [
+[
+"<asmStringLiteral>"
+],
+[
+"Identifier"
+]
+],
+"<asmClobbers_group_3>": [
+[
+"<asmStringLiteral>"
+],
+[
+"Identifier"
+]
+],
+"<asmClobbers_group_2>": [
+[
+",",
+"<asmClobbers_group_3>"
+]
+],
+"<asmClobbers_group_2_star>": [
+[
+"<asmClobbers_group_2>",
+"<asmClobbers_group_2_star>"
+],
+[]
+],
+"<asmClobbers>": [
+[
+"<asmClobbers_group_1>",
+"<asmClobbers_group_2_star>"
+]
+],
+"<asmDefinition>": [
+[
+"<simpleAsmExpr>"
+],
+[
+"<asm_>",
+"(",
+"<toplevelAsmArgument>",
+")"
+]
+],
+"<asm_>": [
+[
+"asm"
+],
+[
+"__asm"
+],
+[
+"__asm__"
+]
+],
+"<toplevelAsmArgument>": [
+[
+"<asmStringLiteral>"
+],
+[
+"<asmStringLiteral>",
+":",
+"<asmOperands_opt>"
+],
+[
+"<asmStringLiteral>",
+":",
+"<asmOperands_opt>",
+":",
+"<asmOperands_opt>"
+]
+],
+"<asmOperand>": [
+[
+"<asmStringLiteral>",
+"(",
+"<expression>",
+")"
+],
+[
+"[",
+"Identifier",
+"]",
+"<asmStringLiteral>",
+"(",
+"<expression>",
+")"
+]
+],
+"<asmOperands_group_1>": [
+[
+",",
+"<asmOperand>"
+]
+],
+"<asmOperands_group_1_star>": [
+[
+"<asmOperands_group_1>",
+"<asmOperands_group_1_star>"
+],
+[]
+],
+"<asmOperands>": [
+[
+"<asmOperand>",
+"<asmOperands_group_1_star>"
+]
+],
+"<asmQualifier>": [
+[
+"<volatile_>"
+],
+[
+"Inline"
+],
+[
+"goto"
+]
+],
+"<volatile_>": [
+[
+"volatile"
+],
+[
+"__volatile__"
+]
+],
+"<asmQualifier_star>": [
+[
+"<asmQualifier>",
+"<asmQualifier_star>"
+],
+[]
+],
+"<asmQualifier_plus>": [
+[
+"<asmQualifier>",
+"<asmQualifier_star>"
+]
+],
+"<asmQualifierList>": [
+[
+"<asmQualifier_plus>"
+]
+],
+"<asmQualifierList_opt>": [
+[
+"<asmQualifierList>"
+],
+[]
+],
+"<asmStatement>": [
+[
+"<asm_>",
+"<asmQualifierList_opt>",
+"(",
+"<asmArgument>",
+")",
+";"
+]
+],
+"<asmStringLiteral>": [
+[
+"StringLiteral"
+]
+],
+"<gccDeclaratorExtension>": [
+[
+"<asmDefinition>"
+],
+[
+"<gnuAttribute>"
+]
+],
+"<gnuAttribute>": [
+[
+"Attribute",
+"(",
+"(",
+"<gnuAttributeList>",
+")",
+")"
+]
+],
+"<gnuSingleAttribute_star>": [
+[
+"<gnuSingleAttribute>",
+"<gnuSingleAttribute_star>"
+],
+[]
+],
+"<gnuAttributeList>": [
+[
+"<gnuSingleAttribute_star>"
+]
+],
+"<gnuAttribute_plus>": [
+[
+"<gnuAttribute>",
+"<gnuAttribute_star>"
+]
+],
+"<gnuAttributes>": [
+[
+"<gnuAttribute_plus>"
+]
+],
+"<gnuSingleAttribute>": [
+[
+"~(|)"
+],
+[
+"(",
+"<gnuAttributeList>",
+")"
+]
+],
+"<simpleAsmExpr>": [
+[
+"<asm_>",
+"(",
+"<asmStringLiteral>",
+")"
+]
+],
+"<vcSpecificModifer>": [
+[
+"__cdecl"
+],
+[
+"__clrcall"
+],
+[
+"__stdcall"
+],
+[
+"__fastcall"
+],
+[
+"__thiscall"
+],
+[
+"__vectorcall"
+]
+]
+}

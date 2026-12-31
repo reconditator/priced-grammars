@@ -1,0 +1,4 @@
+# Names quoted in a docstring that are not names of the compiled library; read by docstring_names.py.
+# name<TAB>occurrences<TAB>file<TAB>reason
+Function.iterate	1	PricedGrammars/Classical/NonnegMatrix/VisitationAnyStart.lean	the iteration of a function, called by the namespace of its lemmas
+Subadditive.tendsto_lim	1	PricedGrammars/Classical/Combinatorics/SizeSemigroupFekete.lean	a theorem of mathlib in a module that the library does not import

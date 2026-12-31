@@ -1,0 +1,16 @@
+{
+  "<start>": ["<value>"],
+  "<value>": ["<object>", "<array>", "<string>", "<number>", "true", "false", "null"],
+  "<object>": ["{}", "{<members>}"],
+  "<members>": ["<pair>", "<pair>,<members>"],
+  "<pair>": ["<string>:<value>"],
+  "<array>": ["[]", "[<elements>]"],
+  "<elements>": ["<value>", "<value>,<elements>"],
+  "<string>": ["\"\"", "\"<chars>\""],
+  "<chars>": ["<char>", "<char><chars>"],
+  "<char>": ["a", "b", "c"],
+  "<number>": ["0", "<nonzero>", "<nonzero><digits>"],
+  "<digits>": ["<digit>", "<digit><digits>"],
+  "<nonzero>": ["1", "2", "3"],
+  "<digit>": ["0", "1", "2", "3"]
+}

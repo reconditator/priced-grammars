@@ -1,0 +1,3491 @@
+{
+"<file_input>": [
+[
+"<statements_opt>",
+"EOF"
+]
+],
+"<statements_opt>": [
+[
+"<statements>"
+],
+[]
+],
+"<interactive>": [
+[
+"<statement_newline>"
+]
+],
+"<newline_star>": [
+[
+"NEWLINE",
+"<newline_star>"
+],
+[]
+],
+"<eval>": [
+[
+"<expressions>",
+"<newline_star>",
+"EOF"
+]
+],
+"<type_expressions_opt>": [
+[
+"<type_expressions>"
+],
+[]
+],
+"<func_type>": [
+[
+"(",
+"<type_expressions_opt>",
+")",
+"->",
+"<expression>",
+"<newline_star>",
+"EOF"
+]
+],
+"<statement_star>": [
+[
+"<statement>",
+"<statement_star>"
+],
+[]
+],
+"<statement_plus>": [
+[
+"<statement>",
+"<statement_star>"
+]
+],
+"<statements>": [
+[
+"<statement_plus>"
+]
+],
+"<statement>": [
+[
+"<compound_stmt>"
+],
+[
+"<simple_stmts>"
+]
+],
+"<single_compound_stmt>": [
+[
+"<compound_stmt>"
+]
+],
+"<statement_newline>": [
+[
+"<single_compound_stmt>",
+"NEWLINE"
+],
+[
+"<simple_stmts>"
+],
+[
+"NEWLINE"
+],
+[
+"EOF"
+]
+],
+"<simple_stmts_group_1>": [
+[
+";",
+"<simple_stmt>"
+]
+],
+"<simple_stmts_group_1_star>": [
+[
+"<simple_stmts_group_1>",
+"<simple_stmts_group_1_star>"
+],
+[]
+],
+"<lit_x3b_opt>": [
+[
+";"
+],
+[]
+],
+"<simple_stmts>": [
+[
+"<simple_stmt>",
+"<simple_stmts_group_1_star>",
+"<lit_x3b_opt>",
+"NEWLINE"
+]
+],
+"<simple_stmt>": [
+[
+"<assignment>"
+],
+[
+"<type_alias>"
+],
+[
+"<star_expressions>"
+],
+[
+"<return_stmt>"
+],
+[
+"<import_stmt>"
+],
+[
+"<raise_stmt>"
+],
+[
+"<pass_stmt>"
+],
+[
+"<del_stmt>"
+],
+[
+"<yield_stmt>"
+],
+[
+"<assert_stmt>"
+],
+[
+"<break_stmt>"
+],
+[
+"<continue_stmt>"
+],
+[
+"<global_stmt>"
+],
+[
+"<nonlocal_stmt>"
+]
+],
+"<compound_stmt>": [
+[
+"<function_def>"
+],
+[
+"<if_stmt>"
+],
+[
+"<class_def>"
+],
+[
+"<with_stmt>"
+],
+[
+"<for_stmt>"
+],
+[
+"<try_stmt>"
+],
+[
+"<while_stmt>"
+],
+[
+"<match_stmt>"
+]
+],
+"<assignment_group_1>": [
+[
+"=",
+"<annotated_rhs>"
+]
+],
+"<assignment_group_1_opt>": [
+[
+"<assignment_group_1>"
+],
+[]
+],
+"<assignment_group_2>": [
+[
+"(",
+"<single_target>",
+")"
+],
+[
+"<single_subscript_attribute_target>"
+]
+],
+"<assignment_group_3>": [
+[
+"=",
+"<annotated_rhs>"
+]
+],
+"<assignment_group_3_opt>": [
+[
+"<assignment_group_3>"
+],
+[]
+],
+"<assignment_group_4>": [
+[
+"<star_targets>",
+"="
+]
+],
+"<assignment_group_4_star>": [
+[
+"<assignment_group_4>",
+"<assignment_group_4_star>"
+],
+[]
+],
+"<assignment_group_4_plus>": [
+[
+"<assignment_group_4>",
+"<assignment_group_4_star>"
+]
+],
+"<type_comment_opt>": [
+[
+"TYPE_COMMENT"
+],
+[]
+],
+"<assignment>": [
+[
+"<name>",
+":",
+"<expression>",
+"<assignment_group_1_opt>"
+],
+[
+"<assignment_group_2>",
+":",
+"<expression>",
+"<assignment_group_3_opt>"
+],
+[
+"<assignment_group_4_plus>",
+"<annotated_rhs>",
+"<type_comment_opt>"
+],
+[
+"<single_target>",
+"<augassign>",
+"<annotated_rhs>"
+]
+],
+"<annotated_rhs>": [
+[
+"<yield_expr>"
+],
+[
+"<star_expressions>"
+]
+],
+"<augassign>": [
+[
+"+="
+],
+[
+"-="
+],
+[
+"*="
+],
+[
+"@="
+],
+[
+"/="
+],
+[
+"%="
+],
+[
+"&="
+],
+[
+"|="
+],
+[
+"^="
+],
+[
+"<<="
+],
+[
+">>="
+],
+[
+"**="
+],
+[
+"//="
+]
+],
+"<star_expressions_opt>": [
+[
+"<star_expressions>"
+],
+[]
+],
+"<return_stmt>": [
+[
+"return",
+"<star_expressions_opt>"
+]
+],
+"<raise_stmt_group_2>": [
+[
+"from",
+"<expression>"
+]
+],
+"<raise_stmt_group_2_opt>": [
+[
+"<raise_stmt_group_2>"
+],
+[]
+],
+"<raise_stmt_group_1>": [
+[
+"<expression>",
+"<raise_stmt_group_2_opt>"
+]
+],
+"<raise_stmt_group_1_opt>": [
+[
+"<raise_stmt_group_1>"
+],
+[]
+],
+"<raise_stmt>": [
+[
+"raise",
+"<raise_stmt_group_1_opt>"
+]
+],
+"<pass_stmt>": [
+[
+"pass"
+]
+],
+"<break_stmt>": [
+[
+"break"
+]
+],
+"<continue_stmt>": [
+[
+"continue"
+]
+],
+"<global_stmt_group_1>": [
+[
+",",
+"<name>"
+]
+],
+"<global_stmt_group_1_star>": [
+[
+"<global_stmt_group_1>",
+"<global_stmt_group_1_star>"
+],
+[]
+],
+"<global_stmt>": [
+[
+"global",
+"<name>",
+"<global_stmt_group_1_star>"
+]
+],
+"<nonlocal_stmt_group_1>": [
+[
+",",
+"<name>"
+]
+],
+"<nonlocal_stmt_group_1_star>": [
+[
+"<nonlocal_stmt_group_1>",
+"<nonlocal_stmt_group_1_star>"
+],
+[]
+],
+"<nonlocal_stmt>": [
+[
+"nonlocal",
+"<name>",
+"<nonlocal_stmt_group_1_star>"
+]
+],
+"<del_stmt>": [
+[
+"del",
+"<del_targets>"
+]
+],
+"<yield_stmt>": [
+[
+"<yield_expr>"
+]
+],
+"<assert_stmt_group_1>": [
+[
+",",
+"<expression>"
+]
+],
+"<assert_stmt_group_1_opt>": [
+[
+"<assert_stmt_group_1>"
+],
+[]
+],
+"<assert_stmt>": [
+[
+"assert",
+"<expression>",
+"<assert_stmt_group_1_opt>"
+]
+],
+"<import_stmt>": [
+[
+"<import_name>"
+],
+[
+"<import_from>"
+]
+],
+"<import_name>": [
+[
+"import",
+"<dotted_as_names>"
+]
+],
+"<import_from_group_1>": [
+[
+"."
+],
+[
+"..."
+]
+],
+"<import_from_group_1_star>": [
+[
+"<import_from_group_1>",
+"<import_from_group_1_star>"
+],
+[]
+],
+"<import_from_group_2>": [
+[
+"."
+],
+[
+"..."
+]
+],
+"<import_from_group_2_star>": [
+[
+"<import_from_group_2>",
+"<import_from_group_2_star>"
+],
+[]
+],
+"<import_from_group_2_plus>": [
+[
+"<import_from_group_2>",
+"<import_from_group_2_star>"
+]
+],
+"<import_from>": [
+[
+"from",
+"<import_from_group_1_star>",
+"<dotted_name>",
+"import",
+"<import_from_targets>"
+],
+[
+"from",
+"<import_from_group_2_plus>",
+"import",
+"<import_from_targets>"
+]
+],
+"<lit_x2c_opt>": [
+[
+","
+],
+[]
+],
+"<import_from_targets>": [
+[
+"(",
+"<import_from_as_names>",
+"<lit_x2c_opt>",
+")"
+],
+[
+"<import_from_as_names>"
+],
+[
+"*"
+]
+],
+"<import_from_as_names_group_1>": [
+[
+",",
+"<import_from_as_name>"
+]
+],
+"<import_from_as_names_group_1_star>": [
+[
+"<import_from_as_names_group_1>",
+"<import_from_as_names_group_1_star>"
+],
+[]
+],
+"<import_from_as_names>": [
+[
+"<import_from_as_name>",
+"<import_from_as_names_group_1_star>"
+]
+],
+"<import_from_as_name_group_1>": [
+[
+"as",
+"<name>"
+]
+],
+"<import_from_as_name_group_1_opt>": [
+[
+"<import_from_as_name_group_1>"
+],
+[]
+],
+"<import_from_as_name>": [
+[
+"<name>",
+"<import_from_as_name_group_1_opt>"
+]
+],
+"<dotted_as_names_group_1>": [
+[
+",",
+"<dotted_as_name>"
+]
+],
+"<dotted_as_names_group_1_star>": [
+[
+"<dotted_as_names_group_1>",
+"<dotted_as_names_group_1_star>"
+],
+[]
+],
+"<dotted_as_names>": [
+[
+"<dotted_as_name>",
+"<dotted_as_names_group_1_star>"
+]
+],
+"<dotted_as_name_group_1>": [
+[
+"as",
+"<name>"
+]
+],
+"<dotted_as_name_group_1_opt>": [
+[
+"<dotted_as_name_group_1>"
+],
+[]
+],
+"<dotted_as_name>": [
+[
+"<dotted_name>",
+"<dotted_as_name_group_1_opt>"
+]
+],
+"<dotted_name>": [
+[
+"<dotted_name>",
+".",
+"<name>"
+],
+[
+"<name>"
+]
+],
+"<block>": [
+[
+"NEWLINE",
+"INDENT",
+"<statements>",
+"DEDENT"
+],
+[
+"<simple_stmts>"
+]
+],
+"<decorators_group_1>": [
+[
+"@",
+"<named_expression>",
+"NEWLINE"
+]
+],
+"<decorators_group_1_star>": [
+[
+"<decorators_group_1>",
+"<decorators_group_1_star>"
+],
+[]
+],
+"<decorators_group_1_plus>": [
+[
+"<decorators_group_1>",
+"<decorators_group_1_star>"
+]
+],
+"<decorators>": [
+[
+"<decorators_group_1_plus>"
+]
+],
+"<class_def>": [
+[
+"<decorators>",
+"<class_def_raw>"
+],
+[
+"<class_def_raw>"
+]
+],
+"<type_params_opt>": [
+[
+"<type_params>"
+],
+[]
+],
+"<arguments_opt>": [
+[
+"<arguments>"
+],
+[]
+],
+"<class_def_raw_group_1>": [
+[
+"(",
+"<arguments_opt>",
+")"
+]
+],
+"<class_def_raw_group_1_opt>": [
+[
+"<class_def_raw_group_1>"
+],
+[]
+],
+"<class_def_raw>": [
+[
+"class",
+"<name>",
+"<type_params_opt>",
+"<class_def_raw_group_1_opt>",
+":",
+"<block>"
+]
+],
+"<function_def>": [
+[
+"<decorators>",
+"<function_def_raw>"
+],
+[
+"<function_def_raw>"
+]
+],
+"<params_opt>": [
+[
+"<params>"
+],
+[]
+],
+"<function_def_raw_group_1>": [
+[
+"->",
+"<expression>"
+]
+],
+"<function_def_raw_group_1_opt>": [
+[
+"<function_def_raw_group_1>"
+],
+[]
+],
+"<func_type_comment_opt>": [
+[
+"<func_type_comment>"
+],
+[]
+],
+"<function_def_raw_group_2>": [
+[
+"->",
+"<expression>"
+]
+],
+"<function_def_raw_group_2_opt>": [
+[
+"<function_def_raw_group_2>"
+],
+[]
+],
+"<function_def_raw>": [
+[
+"def",
+"<name>",
+"<type_params_opt>",
+"(",
+"<params_opt>",
+")",
+"<function_def_raw_group_1_opt>",
+":",
+"<func_type_comment_opt>",
+"<block>"
+],
+[
+"async",
+"def",
+"<name>",
+"<type_params_opt>",
+"(",
+"<params_opt>",
+")",
+"<function_def_raw_group_2_opt>",
+":",
+"<func_type_comment_opt>",
+"<block>"
+]
+],
+"<params>": [
+[
+"<parameters>"
+]
+],
+"<param_no_default_star>": [
+[
+"<param_no_default>",
+"<param_no_default_star>"
+],
+[]
+],
+"<param_with_default_star>": [
+[
+"<param_with_default>",
+"<param_with_default_star>"
+],
+[]
+],
+"<star_etc_opt>": [
+[
+"<star_etc>"
+],
+[]
+],
+"<param_no_default_plus>": [
+[
+"<param_no_default>",
+"<param_no_default_star>"
+]
+],
+"<param_with_default_plus>": [
+[
+"<param_with_default>",
+"<param_with_default_star>"
+]
+],
+"<parameters>": [
+[
+"<slash_no_default>",
+"<param_no_default_star>",
+"<param_with_default_star>",
+"<star_etc_opt>"
+],
+[
+"<slash_with_default>",
+"<param_with_default_star>",
+"<star_etc_opt>"
+],
+[
+"<param_no_default_plus>",
+"<param_with_default_star>",
+"<star_etc_opt>"
+],
+[
+"<param_with_default_plus>",
+"<star_etc_opt>"
+],
+[
+"<star_etc>"
+]
+],
+"<slash_no_default>": [
+[
+"<param_no_default_plus>",
+"/",
+"<lit_x2c_opt>"
+]
+],
+"<slash_with_default>": [
+[
+"<param_no_default_star>",
+"<param_with_default_plus>",
+"/",
+"<lit_x2c_opt>"
+]
+],
+"<param_maybe_default_star>": [
+[
+"<param_maybe_default>",
+"<param_maybe_default_star>"
+],
+[]
+],
+"<kwds_opt>": [
+[
+"<kwds>"
+],
+[]
+],
+"<param_maybe_default_plus>": [
+[
+"<param_maybe_default>",
+"<param_maybe_default_star>"
+]
+],
+"<star_etc>": [
+[
+"*",
+"<param_no_default>",
+"<param_maybe_default_star>",
+"<kwds_opt>"
+],
+[
+"*",
+"<param_no_default_star_annotation>",
+"<param_maybe_default_star>",
+"<kwds_opt>"
+],
+[
+"*",
+",",
+"<param_maybe_default_plus>",
+"<kwds_opt>"
+],
+[
+"<kwds>"
+]
+],
+"<kwds>": [
+[
+"**",
+"<param_no_default>"
+]
+],
+"<param_no_default>": [
+[
+"<param>",
+"<lit_x2c_opt>",
+"<type_comment_opt>"
+]
+],
+"<param_no_default_star_annotation>": [
+[
+"<param_star_annotation>",
+"<lit_x2c_opt>",
+"<type_comment_opt>"
+]
+],
+"<param_with_default>": [
+[
+"<param>",
+"<default_assignment>",
+"<lit_x2c_opt>",
+"<type_comment_opt>"
+]
+],
+"<default_assignment_opt>": [
+[
+"<default_assignment>"
+],
+[]
+],
+"<param_maybe_default>": [
+[
+"<param>",
+"<default_assignment_opt>",
+"<lit_x2c_opt>",
+"<type_comment_opt>"
+]
+],
+"<annotation_opt>": [
+[
+"<annotation>"
+],
+[]
+],
+"<param>": [
+[
+"<name>",
+"<annotation_opt>"
+]
+],
+"<param_star_annotation>": [
+[
+"<name>",
+"<star_annotation>"
+]
+],
+"<annotation>": [
+[
+":",
+"<expression>"
+]
+],
+"<star_annotation>": [
+[
+":",
+"<star_expression>"
+]
+],
+"<default_assignment>": [
+[
+"=",
+"<expression>"
+]
+],
+"<else_block_opt>": [
+[
+"<else_block>"
+],
+[]
+],
+"<if_stmt_group_1>": [
+[
+"<elif_stmt>"
+],
+[
+"<else_block_opt>"
+]
+],
+"<if_stmt>": [
+[
+"if",
+"<named_expression>",
+":",
+"<block>",
+"<if_stmt_group_1>"
+]
+],
+"<elif_stmt_group_1>": [
+[
+"<elif_stmt>"
+],
+[
+"<else_block_opt>"
+]
+],
+"<elif_stmt>": [
+[
+"elif",
+"<named_expression>",
+":",
+"<block>",
+"<elif_stmt_group_1>"
+]
+],
+"<else_block>": [
+[
+"else",
+":",
+"<block>"
+]
+],
+"<while_stmt>": [
+[
+"while",
+"<named_expression>",
+":",
+"<block>",
+"<else_block_opt>"
+]
+],
+"<lit_async_opt>": [
+[
+"async"
+],
+[]
+],
+"<for_stmt>": [
+[
+"<lit_async_opt>",
+"for",
+"<star_targets>",
+"in",
+"<star_expressions>",
+":",
+"<type_comment_opt>",
+"<block>",
+"<else_block_opt>"
+]
+],
+"<with_stmt_group_1>": [
+[
+",",
+"<with_item>"
+]
+],
+"<with_stmt_group_1_star>": [
+[
+"<with_stmt_group_1>",
+"<with_stmt_group_1_star>"
+],
+[]
+],
+"<with_stmt_group_2>": [
+[
+",",
+"<with_item>"
+]
+],
+"<with_stmt_group_2_star>": [
+[
+"<with_stmt_group_2>",
+"<with_stmt_group_2_star>"
+],
+[]
+],
+"<with_stmt_group_3>": [
+[
+",",
+"<with_item>"
+]
+],
+"<with_stmt_group_3_star>": [
+[
+"<with_stmt_group_3>",
+"<with_stmt_group_3_star>"
+],
+[]
+],
+"<with_stmt>": [
+[
+"with",
+"(",
+"<with_item>",
+"<with_stmt_group_1_star>",
+"<lit_x2c_opt>",
+")",
+":",
+"<type_comment_opt>",
+"<block>"
+],
+[
+"async",
+"with",
+"(",
+"<with_item>",
+"<with_stmt_group_2_star>",
+"<lit_x2c_opt>",
+")",
+":",
+"<block>"
+],
+[
+"<lit_async_opt>",
+"with",
+"<with_item>",
+"<with_stmt_group_3_star>",
+":",
+"<type_comment_opt>",
+"<block>"
+]
+],
+"<with_item_group_1>": [
+[
+"as",
+"<star_target>"
+]
+],
+"<with_item_group_1_opt>": [
+[
+"<with_item_group_1>"
+],
+[]
+],
+"<with_item>": [
+[
+"<expression>",
+"<with_item_group_1_opt>"
+]
+],
+"<except_block_star>": [
+[
+"<except_block>",
+"<except_block_star>"
+],
+[]
+],
+"<except_block_plus>": [
+[
+"<except_block>",
+"<except_block_star>"
+]
+],
+"<finally_block_opt>": [
+[
+"<finally_block>"
+],
+[]
+],
+"<except_star_block_star>": [
+[
+"<except_star_block>",
+"<except_star_block_star>"
+],
+[]
+],
+"<except_star_block_plus>": [
+[
+"<except_star_block>",
+"<except_star_block_star>"
+]
+],
+"<try_stmt>": [
+[
+"try",
+":",
+"<block>",
+"<finally_block>"
+],
+[
+"try",
+":",
+"<block>",
+"<except_block_plus>",
+"<else_block_opt>",
+"<finally_block_opt>"
+],
+[
+"try",
+":",
+"<block>",
+"<except_star_block_plus>",
+"<else_block_opt>",
+"<finally_block_opt>"
+]
+],
+"<except_block_group_2>": [
+[
+"as",
+"<name>"
+]
+],
+"<except_block_group_2_opt>": [
+[
+"<except_block_group_2>"
+],
+[]
+],
+"<except_block_group_1>": [
+[
+"<expression>",
+"<except_block_group_2_opt>"
+],
+[
+"<expressions>"
+]
+],
+"<except_block_group_1_opt>": [
+[
+"<except_block_group_1>"
+],
+[]
+],
+"<except_block>": [
+[
+"except",
+"<except_block_group_1_opt>",
+":",
+"<block>"
+]
+],
+"<except_star_block_group_2>": [
+[
+"as",
+"<name>"
+]
+],
+"<except_star_block_group_2_opt>": [
+[
+"<except_star_block_group_2>"
+],
+[]
+],
+"<except_star_block_group_1>": [
+[
+"<expression>",
+"<except_star_block_group_2_opt>"
+],
+[
+"<expressions>"
+]
+],
+"<except_star_block>": [
+[
+"except",
+"*",
+"<except_star_block_group_1>",
+":",
+"<block>"
+]
+],
+"<finally_block>": [
+[
+"finally",
+":",
+"<block>"
+]
+],
+"<case_block_star>": [
+[
+"<case_block>",
+"<case_block_star>"
+],
+[]
+],
+"<case_block_plus>": [
+[
+"<case_block>",
+"<case_block_star>"
+]
+],
+"<match_stmt>": [
+[
+"match",
+"<subject_expr>",
+":",
+"NEWLINE",
+"INDENT",
+"<case_block_plus>",
+"DEDENT"
+]
+],
+"<star_named_expressions_opt>": [
+[
+"<star_named_expressions>"
+],
+[]
+],
+"<subject_expr>": [
+[
+"<star_named_expression>",
+",",
+"<star_named_expressions_opt>"
+],
+[
+"<named_expression>"
+]
+],
+"<guard_opt>": [
+[
+"<guard>"
+],
+[]
+],
+"<case_block>": [
+[
+"case",
+"<patterns>",
+"<guard_opt>",
+":",
+"<block>"
+]
+],
+"<guard>": [
+[
+"if",
+"<named_expression>"
+]
+],
+"<patterns>": [
+[
+"<open_sequence_pattern>"
+],
+[
+"<pattern>"
+]
+],
+"<pattern>": [
+[
+"<as_pattern>"
+],
+[
+"<or_pattern>"
+]
+],
+"<as_pattern>": [
+[
+"<or_pattern>",
+"as",
+"<pattern_capture_target>"
+]
+],
+"<or_pattern_group_1>": [
+[
+"|",
+"<closed_pattern>"
+]
+],
+"<or_pattern_group_1_star>": [
+[
+"<or_pattern_group_1>",
+"<or_pattern_group_1_star>"
+],
+[]
+],
+"<or_pattern>": [
+[
+"<closed_pattern>",
+"<or_pattern_group_1_star>"
+]
+],
+"<closed_pattern>": [
+[
+"<literal_pattern>"
+],
+[
+"<capture_pattern>"
+],
+[
+"<wildcard_pattern>"
+],
+[
+"<value_pattern>"
+],
+[
+"<group_pattern>"
+],
+[
+"<sequence_pattern>"
+],
+[
+"<mapping_pattern>"
+],
+[
+"<class_pattern>"
+]
+],
+"<literal_pattern>": [
+[
+"<signed_number>"
+],
+[
+"<complex_number>"
+],
+[
+"<strings>"
+],
+[
+"None"
+],
+[
+"True"
+],
+[
+"False"
+]
+],
+"<literal_expr>": [
+[
+"<signed_number>"
+],
+[
+"<complex_number>"
+],
+[
+"<strings>"
+],
+[
+"None"
+],
+[
+"True"
+],
+[
+"False"
+]
+],
+"<complex_number_group_1>": [
+[
+"+"
+],
+[
+"-"
+]
+],
+"<complex_number>": [
+[
+"<signed_real_number>",
+"<complex_number_group_1>",
+"<imaginary_number>"
+]
+],
+"<lit_x2d_opt>": [
+[
+"-"
+],
+[]
+],
+"<signed_number>": [
+[
+"<lit_x2d_opt>",
+"NUMBER"
+]
+],
+"<signed_real_number>": [
+[
+"<lit_x2d_opt>",
+"<real_number>"
+]
+],
+"<real_number>": [
+[
+"NUMBER"
+]
+],
+"<imaginary_number>": [
+[
+"NUMBER"
+]
+],
+"<capture_pattern>": [
+[
+"<pattern_capture_target>"
+]
+],
+"<pattern_capture_target>": [
+[
+"<name_except_underscore>"
+]
+],
+"<wildcard_pattern>": [
+[
+"_"
+]
+],
+"<value_pattern>": [
+[
+"<attr>"
+]
+],
+"<attr_group_1>": [
+[
+".",
+"<name>"
+]
+],
+"<attr_group_1_star>": [
+[
+"<attr_group_1>",
+"<attr_group_1_star>"
+],
+[]
+],
+"<attr_group_1_plus>": [
+[
+"<attr_group_1>",
+"<attr_group_1_star>"
+]
+],
+"<attr>": [
+[
+"<name>",
+"<attr_group_1_plus>"
+]
+],
+"<name_or_attr_group_1>": [
+[
+".",
+"<name>"
+]
+],
+"<name_or_attr_group_1_star>": [
+[
+"<name_or_attr_group_1>",
+"<name_or_attr_group_1_star>"
+],
+[]
+],
+"<name_or_attr>": [
+[
+"<name>",
+"<name_or_attr_group_1_star>"
+]
+],
+"<group_pattern>": [
+[
+"(",
+"<pattern>",
+")"
+]
+],
+"<maybe_sequence_pattern_opt>": [
+[
+"<maybe_sequence_pattern>"
+],
+[]
+],
+"<open_sequence_pattern_opt>": [
+[
+"<open_sequence_pattern>"
+],
+[]
+],
+"<sequence_pattern>": [
+[
+"[",
+"<maybe_sequence_pattern_opt>",
+"]"
+],
+[
+"(",
+"<open_sequence_pattern_opt>",
+")"
+]
+],
+"<open_sequence_pattern>": [
+[
+"<maybe_star_pattern>",
+",",
+"<maybe_sequence_pattern_opt>"
+]
+],
+"<maybe_sequence_pattern_group_1>": [
+[
+",",
+"<maybe_star_pattern>"
+]
+],
+"<maybe_sequence_pattern_group_1_star>": [
+[
+"<maybe_sequence_pattern_group_1>",
+"<maybe_sequence_pattern_group_1_star>"
+],
+[]
+],
+"<maybe_sequence_pattern>": [
+[
+"<maybe_star_pattern>",
+"<maybe_sequence_pattern_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<maybe_star_pattern>": [
+[
+"<star_pattern>"
+],
+[
+"<pattern>"
+]
+],
+"<star_pattern>": [
+[
+"*",
+"<name>"
+]
+],
+"<mapping_pattern_group_1>": [
+[
+",",
+"<double_star_pattern>"
+]
+],
+"<mapping_pattern_group_1_opt>": [
+[
+"<mapping_pattern_group_1>"
+],
+[]
+],
+"<mapping_pattern>": [
+[
+"{",
+"}"
+],
+[
+"{",
+"<double_star_pattern>",
+"<lit_x2c_opt>",
+"}"
+],
+[
+"{",
+"<items_pattern>",
+"<mapping_pattern_group_1_opt>",
+"<lit_x2c_opt>",
+"}"
+]
+],
+"<items_pattern_group_1>": [
+[
+",",
+"<key_value_pattern>"
+]
+],
+"<items_pattern_group_1_star>": [
+[
+"<items_pattern_group_1>",
+"<items_pattern_group_1_star>"
+],
+[]
+],
+"<items_pattern>": [
+[
+"<key_value_pattern>",
+"<items_pattern_group_1_star>"
+]
+],
+"<key_value_pattern_group_1>": [
+[
+"<literal_expr>"
+],
+[
+"<attr>"
+]
+],
+"<key_value_pattern>": [
+[
+"<key_value_pattern_group_1>",
+":",
+"<pattern>"
+]
+],
+"<double_star_pattern>": [
+[
+"**",
+"<pattern_capture_target>"
+]
+],
+"<class_pattern_group_3>": [
+[
+",",
+"<keyword_patterns>"
+]
+],
+"<class_pattern_group_3_opt>": [
+[
+"<class_pattern_group_3>"
+],
+[]
+],
+"<class_pattern_group_2>": [
+[
+"<positional_patterns>",
+"<class_pattern_group_3_opt>"
+],
+[
+"<keyword_patterns>"
+]
+],
+"<class_pattern_group_1>": [
+[
+"<class_pattern_group_2>",
+"<lit_x2c_opt>"
+]
+],
+"<class_pattern_group_1_opt>": [
+[
+"<class_pattern_group_1>"
+],
+[]
+],
+"<class_pattern>": [
+[
+"<name_or_attr>",
+"(",
+"<class_pattern_group_1_opt>",
+")"
+]
+],
+"<positional_patterns_group_1>": [
+[
+",",
+"<pattern>"
+]
+],
+"<positional_patterns_group_1_star>": [
+[
+"<positional_patterns_group_1>",
+"<positional_patterns_group_1_star>"
+],
+[]
+],
+"<positional_patterns>": [
+[
+"<pattern>",
+"<positional_patterns_group_1_star>"
+]
+],
+"<keyword_patterns_group_1>": [
+[
+",",
+"<keyword_pattern>"
+]
+],
+"<keyword_patterns_group_1_star>": [
+[
+"<keyword_patterns_group_1>",
+"<keyword_patterns_group_1_star>"
+],
+[]
+],
+"<keyword_patterns>": [
+[
+"<keyword_pattern>",
+"<keyword_patterns_group_1_star>"
+]
+],
+"<keyword_pattern>": [
+[
+"<name>",
+"=",
+"<pattern>"
+]
+],
+"<type_alias>": [
+[
+"type",
+"<name>",
+"<type_params_opt>",
+"=",
+"<expression>"
+]
+],
+"<type_params>": [
+[
+"[",
+"<type_param_seq>",
+"]"
+]
+],
+"<type_param_seq_group_1>": [
+[
+",",
+"<type_param>"
+]
+],
+"<type_param_seq_group_1_star>": [
+[
+"<type_param_seq_group_1>",
+"<type_param_seq_group_1_star>"
+],
+[]
+],
+"<type_param_seq>": [
+[
+"<type_param>",
+"<type_param_seq_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<type_param_bound_opt>": [
+[
+"<type_param_bound>"
+],
+[]
+],
+"<type_param_default_opt>": [
+[
+"<type_param_default>"
+],
+[]
+],
+"<type_param_starred_default_opt>": [
+[
+"<type_param_starred_default>"
+],
+[]
+],
+"<type_param>": [
+[
+"<name>",
+"<type_param_bound_opt>",
+"<type_param_default_opt>"
+],
+[
+"*",
+"<name>",
+"<type_param_starred_default_opt>"
+],
+[
+"**",
+"<name>",
+"<type_param_default_opt>"
+]
+],
+"<type_param_bound>": [
+[
+":",
+"<expression>"
+]
+],
+"<type_param_default>": [
+[
+"=",
+"<expression>"
+]
+],
+"<type_param_starred_default>": [
+[
+"=",
+"<star_expression>"
+]
+],
+"<expressions_group_1>": [
+[
+",",
+"<expression>"
+]
+],
+"<expressions_group_1_star>": [
+[
+"<expressions_group_1>",
+"<expressions_group_1_star>"
+],
+[]
+],
+"<expressions>": [
+[
+"<expression>",
+"<expressions_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<expression_group_1>": [
+[
+"if",
+"<disjunction>",
+"else",
+"<expression>"
+]
+],
+"<expression_group_1_opt>": [
+[
+"<expression_group_1>"
+],
+[]
+],
+"<expression>": [
+[
+"<disjunction>",
+"<expression_group_1_opt>"
+],
+[
+"<lambdef>"
+]
+],
+"<yield_expr_group_1>": [
+[
+"from",
+"<expression>"
+],
+[
+"<star_expressions_opt>"
+]
+],
+"<yield_expr>": [
+[
+"yield",
+"<yield_expr_group_1>"
+]
+],
+"<star_expressions_group_1>": [
+[
+",",
+"<star_expression>"
+]
+],
+"<star_expressions_group_1_star>": [
+[
+"<star_expressions_group_1>",
+"<star_expressions_group_1_star>"
+],
+[]
+],
+"<star_expressions>": [
+[
+"<star_expression>",
+"<star_expressions_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<star_expression>": [
+[
+"*",
+"<bitwise_or>"
+],
+[
+"<expression>"
+]
+],
+"<star_named_expressions_group_1>": [
+[
+",",
+"<star_named_expression>"
+]
+],
+"<star_named_expressions_group_1_star>": [
+[
+"<star_named_expressions_group_1>",
+"<star_named_expressions_group_1_star>"
+],
+[]
+],
+"<star_named_expressions>": [
+[
+"<star_named_expression>",
+"<star_named_expressions_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<star_named_expression>": [
+[
+"*",
+"<bitwise_or>"
+],
+[
+"<named_expression>"
+]
+],
+"<assignment_expression>": [
+[
+"<name>",
+":=",
+"<expression>"
+]
+],
+"<named_expression>": [
+[
+"<assignment_expression>"
+],
+[
+"<expression>"
+]
+],
+"<disjunction_group_1>": [
+[
+"or",
+"<conjunction>"
+]
+],
+"<disjunction_group_1_star>": [
+[
+"<disjunction_group_1>",
+"<disjunction_group_1_star>"
+],
+[]
+],
+"<disjunction>": [
+[
+"<conjunction>",
+"<disjunction_group_1_star>"
+]
+],
+"<conjunction_group_1>": [
+[
+"and",
+"<inversion>"
+]
+],
+"<conjunction_group_1_star>": [
+[
+"<conjunction_group_1>",
+"<conjunction_group_1_star>"
+],
+[]
+],
+"<conjunction>": [
+[
+"<inversion>",
+"<conjunction_group_1_star>"
+]
+],
+"<inversion>": [
+[
+"not",
+"<inversion>"
+],
+[
+"<comparison>"
+]
+],
+"<compare_op_bitwise_or_pair_star>": [
+[
+"<compare_op_bitwise_or_pair>",
+"<compare_op_bitwise_or_pair_star>"
+],
+[]
+],
+"<comparison>": [
+[
+"<bitwise_or>",
+"<compare_op_bitwise_or_pair_star>"
+]
+],
+"<compare_op_bitwise_or_pair>": [
+[
+"<eq_bitwise_or>"
+],
+[
+"<noteq_bitwise_or>"
+],
+[
+"<lte_bitwise_or>"
+],
+[
+"<lt_bitwise_or>"
+],
+[
+"<gte_bitwise_or>"
+],
+[
+"<gt_bitwise_or>"
+],
+[
+"<notin_bitwise_or>"
+],
+[
+"<in_bitwise_or>"
+],
+[
+"<isnot_bitwise_or>"
+],
+[
+"<is_bitwise_or>"
+]
+],
+"<eq_bitwise_or>": [
+[
+"==",
+"<bitwise_or>"
+]
+],
+"<noteq_bitwise_or>": [
+[
+"!=",
+"<bitwise_or>"
+]
+],
+"<lte_bitwise_or>": [
+[
+"<=",
+"<bitwise_or>"
+]
+],
+"<lt_bitwise_or>": [
+[
+"<",
+"<bitwise_or>"
+]
+],
+"<gte_bitwise_or>": [
+[
+">=",
+"<bitwise_or>"
+]
+],
+"<gt_bitwise_or>": [
+[
+">",
+"<bitwise_or>"
+]
+],
+"<notin_bitwise_or>": [
+[
+"not",
+"in",
+"<bitwise_or>"
+]
+],
+"<in_bitwise_or>": [
+[
+"in",
+"<bitwise_or>"
+]
+],
+"<isnot_bitwise_or>": [
+[
+"is",
+"not",
+"<bitwise_or>"
+]
+],
+"<is_bitwise_or>": [
+[
+"is",
+"<bitwise_or>"
+]
+],
+"<bitwise_or>": [
+[
+"<bitwise_or>",
+"|",
+"<bitwise_xor>"
+],
+[
+"<bitwise_xor>"
+]
+],
+"<bitwise_xor>": [
+[
+"<bitwise_xor>",
+"^",
+"<bitwise_and>"
+],
+[
+"<bitwise_and>"
+]
+],
+"<bitwise_and>": [
+[
+"<bitwise_and>",
+"&",
+"<shift_expr>"
+],
+[
+"<shift_expr>"
+]
+],
+"<shift_expr_group_1>": [
+[
+"<<"
+],
+[
+">>"
+]
+],
+"<shift_expr>": [
+[
+"<shift_expr>",
+"<shift_expr_group_1>",
+"<sum>"
+],
+[
+"<sum>"
+]
+],
+"<sum_group_1>": [
+[
+"+"
+],
+[
+"-"
+]
+],
+"<sum>": [
+[
+"<sum>",
+"<sum_group_1>",
+"<term>"
+],
+[
+"<term>"
+]
+],
+"<term_group_1>": [
+[
+"*"
+],
+[
+"/"
+],
+[
+"//"
+],
+[
+"%"
+],
+[
+"@"
+]
+],
+"<term>": [
+[
+"<term>",
+"<term_group_1>",
+"<factor>"
+],
+[
+"<factor>"
+]
+],
+"<factor>": [
+[
+"+",
+"<factor>"
+],
+[
+"-",
+"<factor>"
+],
+[
+"~",
+"<factor>"
+],
+[
+"<power>"
+]
+],
+"<power_group_1>": [
+[
+"**",
+"<factor>"
+]
+],
+"<power_group_1_opt>": [
+[
+"<power_group_1>"
+],
+[]
+],
+"<power>": [
+[
+"<await_primary>",
+"<power_group_1_opt>"
+]
+],
+"<await_primary>": [
+[
+"await",
+"<primary>"
+],
+[
+"<primary>"
+]
+],
+"<primary_group_1>": [
+[
+".",
+"<name>"
+],
+[
+"<genexp>"
+],
+[
+"(",
+"<arguments_opt>",
+")"
+],
+[
+"[",
+"<slices>",
+"]"
+]
+],
+"<primary>": [
+[
+"<primary>",
+"<primary_group_1>"
+],
+[
+"<atom>"
+]
+],
+"<slices_group_1>": [
+[
+"<slice>"
+],
+[
+"<starred_expression>"
+]
+],
+"<slices_group_3>": [
+[
+"<slice>"
+],
+[
+"<starred_expression>"
+]
+],
+"<slices_group_2>": [
+[
+",",
+"<slices_group_3>"
+]
+],
+"<slices_group_2_star>": [
+[
+"<slices_group_2>",
+"<slices_group_2_star>"
+],
+[]
+],
+"<slices>": [
+[
+"<slice>"
+],
+[
+"<slices_group_1>",
+"<slices_group_2_star>",
+"<lit_x2c_opt>"
+]
+],
+"<expression_opt>": [
+[
+"<expression>"
+],
+[]
+],
+"<slice_group_1>": [
+[
+":",
+"<expression_opt>"
+]
+],
+"<slice_group_1_opt>": [
+[
+"<slice_group_1>"
+],
+[]
+],
+"<slice>": [
+[
+"<expression_opt>",
+":",
+"<expression_opt>",
+"<slice_group_1_opt>"
+],
+[
+"<named_expression>"
+]
+],
+"<atom_group_1>": [
+[
+"<tuple>"
+],
+[
+"<group>"
+],
+[
+"<genexp>"
+]
+],
+"<atom_group_2>": [
+[
+"<list>"
+],
+[
+"<listcomp>"
+]
+],
+"<atom_group_3>": [
+[
+"<dict>"
+],
+[
+"<set>"
+],
+[
+"<dictcomp>"
+],
+[
+"<setcomp>"
+]
+],
+"<atom>": [
+[
+"<name>"
+],
+[
+"True"
+],
+[
+"False"
+],
+[
+"None"
+],
+[
+"<strings>"
+],
+[
+"NUMBER"
+],
+[
+"<atom_group_1>"
+],
+[
+"<atom_group_2>"
+],
+[
+"<atom_group_3>"
+],
+[
+"..."
+]
+],
+"<group_group_1>": [
+[
+"<yield_expr>"
+],
+[
+"<named_expression>"
+]
+],
+"<group>": [
+[
+"(",
+"<group_group_1>",
+")"
+]
+],
+"<lambda_params_opt>": [
+[
+"<lambda_params>"
+],
+[]
+],
+"<lambdef>": [
+[
+"lambda",
+"<lambda_params_opt>",
+":",
+"<expression>"
+]
+],
+"<lambda_params>": [
+[
+"<lambda_parameters>"
+]
+],
+"<lambda_param_no_default_star>": [
+[
+"<lambda_param_no_default>",
+"<lambda_param_no_default_star>"
+],
+[]
+],
+"<lambda_param_with_default_star>": [
+[
+"<lambda_param_with_default>",
+"<lambda_param_with_default_star>"
+],
+[]
+],
+"<lambda_star_etc_opt>": [
+[
+"<lambda_star_etc>"
+],
+[]
+],
+"<lambda_param_no_default_plus>": [
+[
+"<lambda_param_no_default>",
+"<lambda_param_no_default_star>"
+]
+],
+"<lambda_param_with_default_plus>": [
+[
+"<lambda_param_with_default>",
+"<lambda_param_with_default_star>"
+]
+],
+"<lambda_parameters>": [
+[
+"<lambda_slash_no_default>",
+"<lambda_param_no_default_star>",
+"<lambda_param_with_default_star>",
+"<lambda_star_etc_opt>"
+],
+[
+"<lambda_slash_with_default>",
+"<lambda_param_with_default_star>",
+"<lambda_star_etc_opt>"
+],
+[
+"<lambda_param_no_default_plus>",
+"<lambda_param_with_default_star>",
+"<lambda_star_etc_opt>"
+],
+[
+"<lambda_param_with_default_plus>",
+"<lambda_star_etc_opt>"
+],
+[
+"<lambda_star_etc>"
+]
+],
+"<lambda_slash_no_default>": [
+[
+"<lambda_param_no_default_plus>",
+"/",
+"<lit_x2c_opt>"
+]
+],
+"<lambda_slash_with_default>": [
+[
+"<lambda_param_no_default_star>",
+"<lambda_param_with_default_plus>",
+"/",
+"<lit_x2c_opt>"
+]
+],
+"<lambda_param_maybe_default_star>": [
+[
+"<lambda_param_maybe_default>",
+"<lambda_param_maybe_default_star>"
+],
+[]
+],
+"<lambda_kwds_opt>": [
+[
+"<lambda_kwds>"
+],
+[]
+],
+"<lambda_param_maybe_default_plus>": [
+[
+"<lambda_param_maybe_default>",
+"<lambda_param_maybe_default_star>"
+]
+],
+"<lambda_star_etc>": [
+[
+"*",
+"<lambda_param_no_default>",
+"<lambda_param_maybe_default_star>",
+"<lambda_kwds_opt>"
+],
+[
+"*",
+",",
+"<lambda_param_maybe_default_plus>",
+"<lambda_kwds_opt>"
+],
+[
+"<lambda_kwds>"
+]
+],
+"<lambda_kwds>": [
+[
+"**",
+"<lambda_param_no_default>"
+]
+],
+"<lambda_param_no_default>": [
+[
+"<lambda_param>",
+"<lit_x2c_opt>"
+]
+],
+"<lambda_param_with_default>": [
+[
+"<lambda_param>",
+"<default_assignment>",
+"<lit_x2c_opt>"
+]
+],
+"<lambda_param_maybe_default>": [
+[
+"<lambda_param>",
+"<default_assignment_opt>",
+"<lit_x2c_opt>"
+]
+],
+"<lambda_param>": [
+[
+"<name>"
+]
+],
+"<fstring_middle>": [
+[
+"<fstring_replacement_field>"
+],
+[
+"FSTRING_MIDDLE"
+]
+],
+"<lit_x3d_opt>": [
+[
+"="
+],
+[]
+],
+"<fstring_conversion_opt>": [
+[
+"<fstring_conversion>"
+],
+[]
+],
+"<fstring_full_format_spec_opt>": [
+[
+"<fstring_full_format_spec>"
+],
+[]
+],
+"<fstring_replacement_field>": [
+[
+"{",
+"<annotated_rhs>",
+"<lit_x3d_opt>",
+"<fstring_conversion_opt>",
+"<fstring_full_format_spec_opt>",
+"}"
+]
+],
+"<fstring_conversion>": [
+[
+"!",
+"<name>"
+]
+],
+"<fstring_format_spec_star>": [
+[
+"<fstring_format_spec>",
+"<fstring_format_spec_star>"
+],
+[]
+],
+"<fstring_full_format_spec>": [
+[
+":",
+"<fstring_format_spec_star>"
+]
+],
+"<fstring_format_spec>": [
+[
+"FSTRING_MIDDLE"
+],
+[
+"<fstring_replacement_field>"
+]
+],
+"<fstring_middle_star>": [
+[
+"<fstring_middle>",
+"<fstring_middle_star>"
+],
+[]
+],
+"<fstring>": [
+[
+"FSTRING_START",
+"<fstring_middle_star>",
+"FSTRING_END"
+]
+],
+"<tstring_format_spec>": [
+[
+"TSTRING_MIDDLE"
+],
+[
+"<tstring_replacement_field>"
+]
+],
+"<tstring_format_spec_star>": [
+[
+"<tstring_format_spec>",
+"<tstring_format_spec_star>"
+],
+[]
+],
+"<tstring_full_format_spec>": [
+[
+":",
+"<tstring_format_spec_star>"
+]
+],
+"<tstring_full_format_spec_opt>": [
+[
+"<tstring_full_format_spec>"
+],
+[]
+],
+"<tstring_replacement_field>": [
+[
+"{",
+"<annotated_rhs>",
+"<lit_x3d_opt>",
+"<fstring_conversion_opt>",
+"<tstring_full_format_spec_opt>",
+"}"
+]
+],
+"<tstring_middle>": [
+[
+"<tstring_replacement_field>"
+],
+[
+"TSTRING_MIDDLE"
+]
+],
+"<tstring_middle_star>": [
+[
+"<tstring_middle>",
+"<tstring_middle_star>"
+],
+[]
+],
+"<tstring>": [
+[
+"TSTRING_START",
+"<tstring_middle_star>",
+"TSTRING_END"
+]
+],
+"<string>": [
+[
+"STRING"
+]
+],
+"<strings_group_1>": [
+[
+"<fstring>"
+],
+[
+"<string>"
+]
+],
+"<strings_group_1_star>": [
+[
+"<strings_group_1>",
+"<strings_group_1_star>"
+],
+[]
+],
+"<strings_group_1_plus>": [
+[
+"<strings_group_1>",
+"<strings_group_1_star>"
+]
+],
+"<tstring_star>": [
+[
+"<tstring>",
+"<tstring_star>"
+],
+[]
+],
+"<tstring_plus>": [
+[
+"<tstring>",
+"<tstring_star>"
+]
+],
+"<strings>": [
+[
+"<strings_group_1_plus>"
+],
+[
+"<tstring_plus>"
+]
+],
+"<list>": [
+[
+"[",
+"<star_named_expressions_opt>",
+"]"
+]
+],
+"<tuple_group_1>": [
+[
+"<star_named_expression>",
+",",
+"<star_named_expressions_opt>"
+]
+],
+"<tuple_group_1_opt>": [
+[
+"<tuple_group_1>"
+],
+[]
+],
+"<tuple>": [
+[
+"(",
+"<tuple_group_1_opt>",
+")"
+]
+],
+"<set>": [
+[
+"{",
+"<star_named_expressions>",
+"}"
+]
+],
+"<double_starred_kvpairs_opt>": [
+[
+"<double_starred_kvpairs>"
+],
+[]
+],
+"<dict>": [
+[
+"{",
+"<double_starred_kvpairs_opt>",
+"}"
+]
+],
+"<double_starred_kvpairs_group_1>": [
+[
+",",
+"<double_starred_kvpair>"
+]
+],
+"<double_starred_kvpairs_group_1_star>": [
+[
+"<double_starred_kvpairs_group_1>",
+"<double_starred_kvpairs_group_1_star>"
+],
+[]
+],
+"<double_starred_kvpairs>": [
+[
+"<double_starred_kvpair>",
+"<double_starred_kvpairs_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<double_starred_kvpair>": [
+[
+"**",
+"<bitwise_or>"
+],
+[
+"<kvpair>"
+]
+],
+"<kvpair>": [
+[
+"<expression>",
+":",
+"<expression>"
+]
+],
+"<for_if_clause_star>": [
+[
+"<for_if_clause>",
+"<for_if_clause_star>"
+],
+[]
+],
+"<for_if_clause_plus>": [
+[
+"<for_if_clause>",
+"<for_if_clause_star>"
+]
+],
+"<for_if_clauses>": [
+[
+"<for_if_clause_plus>"
+]
+],
+"<for_if_clause_group_1>": [
+[
+"if",
+"<disjunction>"
+]
+],
+"<for_if_clause_group_1_star>": [
+[
+"<for_if_clause_group_1>",
+"<for_if_clause_group_1_star>"
+],
+[]
+],
+"<for_if_clause>": [
+[
+"<lit_async_opt>",
+"for",
+"<star_targets>",
+"in",
+"<disjunction>",
+"<for_if_clause_group_1_star>"
+]
+],
+"<listcomp>": [
+[
+"[",
+"<named_expression>",
+"<for_if_clauses>",
+"]"
+]
+],
+"<setcomp>": [
+[
+"{",
+"<named_expression>",
+"<for_if_clauses>",
+"}"
+]
+],
+"<genexp_group_1>": [
+[
+"<assignment_expression>"
+],
+[
+"<expression>"
+]
+],
+"<genexp>": [
+[
+"(",
+"<genexp_group_1>",
+"<for_if_clauses>",
+")"
+]
+],
+"<dictcomp>": [
+[
+"{",
+"<kvpair>",
+"<for_if_clauses>",
+"}"
+]
+],
+"<arguments>": [
+[
+"<args>",
+"<lit_x2c_opt>"
+]
+],
+"<args_group_2>": [
+[
+"<assignment_expression>"
+],
+[
+"<expression>"
+]
+],
+"<args_group_1>": [
+[
+"<starred_expression>"
+],
+[
+"<args_group_2>"
+]
+],
+"<args_group_5>": [
+[
+"<assignment_expression>"
+],
+[
+"<expression>"
+]
+],
+"<args_group_4>": [
+[
+"<starred_expression>"
+],
+[
+"<args_group_5>"
+]
+],
+"<args_group_3>": [
+[
+",",
+"<args_group_4>"
+]
+],
+"<args_group_3_star>": [
+[
+"<args_group_3>",
+"<args_group_3_star>"
+],
+[]
+],
+"<args_group_6>": [
+[
+",",
+"<kwargs>"
+]
+],
+"<args_group_6_opt>": [
+[
+"<args_group_6>"
+],
+[]
+],
+"<args>": [
+[
+"<args_group_1>",
+"<args_group_3_star>",
+"<args_group_6_opt>"
+],
+[
+"<kwargs>"
+]
+],
+"<kwargs_group_1>": [
+[
+",",
+"<kwarg_or_starred>"
+]
+],
+"<kwargs_group_1_star>": [
+[
+"<kwargs_group_1>",
+"<kwargs_group_1_star>"
+],
+[]
+],
+"<kwargs_group_3>": [
+[
+",",
+"<kwarg_or_double_starred>"
+]
+],
+"<kwargs_group_3_star>": [
+[
+"<kwargs_group_3>",
+"<kwargs_group_3_star>"
+],
+[]
+],
+"<kwargs_group_2>": [
+[
+",",
+"<kwarg_or_double_starred>",
+"<kwargs_group_3_star>"
+]
+],
+"<kwargs_group_2_opt>": [
+[
+"<kwargs_group_2>"
+],
+[]
+],
+"<kwargs_group_4>": [
+[
+",",
+"<kwarg_or_double_starred>"
+]
+],
+"<kwargs_group_4_star>": [
+[
+"<kwargs_group_4>",
+"<kwargs_group_4_star>"
+],
+[]
+],
+"<kwargs>": [
+[
+"<kwarg_or_starred>",
+"<kwargs_group_1_star>",
+"<kwargs_group_2_opt>"
+],
+[
+"<kwarg_or_double_starred>",
+"<kwargs_group_4_star>"
+]
+],
+"<starred_expression>": [
+[
+"*",
+"<expression>"
+]
+],
+"<kwarg_or_starred>": [
+[
+"<name>",
+"=",
+"<expression>"
+],
+[
+"<starred_expression>"
+]
+],
+"<kwarg_or_double_starred>": [
+[
+"<name>",
+"=",
+"<expression>"
+],
+[
+"**",
+"<expression>"
+]
+],
+"<star_targets_group_1>": [
+[
+",",
+"<star_target>"
+]
+],
+"<star_targets_group_1_star>": [
+[
+"<star_targets_group_1>",
+"<star_targets_group_1_star>"
+],
+[]
+],
+"<star_targets>": [
+[
+"<star_target>",
+"<star_targets_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<star_targets_list_seq_group_1>": [
+[
+",",
+"<star_target>"
+]
+],
+"<star_targets_list_seq_group_1_star>": [
+[
+"<star_targets_list_seq_group_1>",
+"<star_targets_list_seq_group_1_star>"
+],
+[]
+],
+"<star_targets_list_seq>": [
+[
+"<star_target>",
+"<star_targets_list_seq_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<star_targets_tuple_seq_group_2>": [
+[
+",",
+"<star_target>"
+]
+],
+"<star_targets_tuple_seq_group_2_star>": [
+[
+"<star_targets_tuple_seq_group_2>",
+"<star_targets_tuple_seq_group_2_star>"
+],
+[]
+],
+"<star_targets_tuple_seq_group_2_plus>": [
+[
+"<star_targets_tuple_seq_group_2>",
+"<star_targets_tuple_seq_group_2_star>"
+]
+],
+"<star_targets_tuple_seq_group_1>": [
+[
+","
+],
+[
+"<star_targets_tuple_seq_group_2_plus>",
+"<lit_x2c_opt>"
+]
+],
+"<star_targets_tuple_seq>": [
+[
+"<star_target>",
+"<star_targets_tuple_seq_group_1>"
+]
+],
+"<star_target>": [
+[
+"*",
+"<star_target>"
+],
+[
+"<target_with_star_atom>"
+]
+],
+"<target_with_star_atom_group_1>": [
+[
+".",
+"<name>"
+],
+[
+"[",
+"<slices>",
+"]"
+]
+],
+"<target_with_star_atom>": [
+[
+"<t_primary>",
+"<target_with_star_atom_group_1>"
+],
+[
+"<star_atom>"
+]
+],
+"<star_targets_tuple_seq_opt>": [
+[
+"<star_targets_tuple_seq>"
+],
+[]
+],
+"<star_targets_list_seq_opt>": [
+[
+"<star_targets_list_seq>"
+],
+[]
+],
+"<star_atom>": [
+[
+"<name>"
+],
+[
+"(",
+"<target_with_star_atom>",
+")"
+],
+[
+"(",
+"<star_targets_tuple_seq_opt>",
+")"
+],
+[
+"[",
+"<star_targets_list_seq_opt>",
+"]"
+]
+],
+"<single_target>": [
+[
+"<single_subscript_attribute_target>"
+],
+[
+"<name>"
+],
+[
+"(",
+"<single_target>",
+")"
+]
+],
+"<single_subscript_attribute_target_group_1>": [
+[
+".",
+"<name>"
+],
+[
+"[",
+"<slices>",
+"]"
+]
+],
+"<single_subscript_attribute_target>": [
+[
+"<t_primary>",
+"<single_subscript_attribute_target_group_1>"
+]
+],
+"<t_primary_group_1>": [
+[
+".",
+"<name>"
+],
+[
+"[",
+"<slices>",
+"]"
+],
+[
+"<genexp>"
+],
+[
+"(",
+"<arguments_opt>",
+")"
+]
+],
+"<t_primary>": [
+[
+"<t_primary>",
+"<t_primary_group_1>"
+],
+[
+"<atom>"
+]
+],
+"<del_targets_group_1>": [
+[
+",",
+"<del_target>"
+]
+],
+"<del_targets_group_1_star>": [
+[
+"<del_targets_group_1>",
+"<del_targets_group_1_star>"
+],
+[]
+],
+"<del_targets>": [
+[
+"<del_target>",
+"<del_targets_group_1_star>",
+"<lit_x2c_opt>"
+]
+],
+"<del_target_group_1>": [
+[
+".",
+"<name>"
+],
+[
+"[",
+"<slices>",
+"]"
+]
+],
+"<del_target>": [
+[
+"<t_primary>",
+"<del_target_group_1>"
+],
+[
+"<del_t_atom>"
+]
+],
+"<del_targets_opt>": [
+[
+"<del_targets>"
+],
+[]
+],
+"<del_t_atom>": [
+[
+"<name>"
+],
+[
+"(",
+"<del_target>",
+")"
+],
+[
+"(",
+"<del_targets_opt>",
+")"
+],
+[
+"[",
+"<del_targets_opt>",
+"]"
+]
+],
+"<type_expressions_group_1>": [
+[
+",",
+"<expression>"
+]
+],
+"<type_expressions_group_1_star>": [
+[
+"<type_expressions_group_1>",
+"<type_expressions_group_1_star>"
+],
+[]
+],
+"<type_expressions_group_4>": [
+[
+",",
+"**",
+"<expression>"
+]
+],
+"<type_expressions_group_4_opt>": [
+[
+"<type_expressions_group_4>"
+],
+[]
+],
+"<type_expressions_group_3>": [
+[
+"*",
+"<expression>",
+"<type_expressions_group_4_opt>"
+],
+[
+"**",
+"<expression>"
+]
+],
+"<type_expressions_group_2>": [
+[
+",",
+"<type_expressions_group_3>"
+]
+],
+"<type_expressions_group_2_opt>": [
+[
+"<type_expressions_group_2>"
+],
+[]
+],
+"<type_expressions_group_5>": [
+[
+",",
+"**",
+"<expression>"
+]
+],
+"<type_expressions_group_5_opt>": [
+[
+"<type_expressions_group_5>"
+],
+[]
+],
+"<type_expressions>": [
+[
+"<expression>",
+"<type_expressions_group_1_star>",
+"<type_expressions_group_2_opt>"
+],
+[
+"*",
+"<expression>",
+"<type_expressions_group_5_opt>"
+],
+[
+"**",
+"<expression>"
+]
+],
+"<func_type_comment>": [
+[
+"NEWLINE",
+"TYPE_COMMENT"
+],
+[
+"TYPE_COMMENT"
+]
+],
+"<name_except_underscore>": [
+[
+"NAME"
+],
+[
+"type"
+],
+[
+"match"
+],
+[
+"case"
+]
+],
+"<name>": [
+[
+"_"
+],
+[
+"<name_except_underscore>"
+]
+]
+}

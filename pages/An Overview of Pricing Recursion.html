@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How a context-free grammar is turned into a stochastic one by pricing: a charge on every production, two equations to solve, and a third that reads the probabilities off the answer. Every figure is live.">
+<meta name="author" content="Matthew T. Reynolds">
+<title>An Overview of Pricing Recursion</title>
+<style>
+  /* Layout: one centred column; the text and every instrument share its width. */
+  :root {
+    --paper: #f6f7f9; --panel: #ffffff; --ink: #17212b; --ink2: #4d5a67; --ink3: #62707d;
+    --rule: #d5dbe2; --rule2: #e9edf1; --note: #edf2f7;
+    --own: #2a78d6; --below: #eb6834; --odds: #1baf7a; --stop: #bb352c; --stop-bg: #fbecea; --link: #1f66bd;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #11151a; --panel: #181e25; --ink: #e8edf2; --ink2: #b6c0ca; --ink3: #8a96a2;
+      --rule: #2d3742; --rule2: #232b34; --note: #1b2631;
+      --own: #3987e5; --below: #d95926; --odds: #199e70; --stop: #e66767; --stop-bg: #3a1f1f; --link: #5a9df0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #11151a; --panel: #181e25; --ink: #e8edf2; --ink2: #b6c0ca; --ink3: #8a96a2;
+    --rule: #2d3742; --rule2: #232b34; --note: #1b2631;
+    --own: #3987e5; --below: #d95926; --odds: #199e70; --stop: #e66767; --stop-bg: #3a1f1f; --link: #5a9df0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--serif); }
+  .wrap { max-width: calc(43rem + 32px); margin: 0 auto; padding-block: 2.5rem 4rem;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font: 600 2.5rem/1.1 var(--serif); letter-spacing: -0.01em; margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font: 600 1.55rem/1.2 var(--serif); margin: 3.2rem 0 0.6rem; text-wrap: balance; }
+  h3 { font: 600 0.95rem/1.3 var(--sans); margin: 0 0 0.5rem; }
+  p { margin: 0.75rem 0; }
+  .lede { font-size: 1.2rem; line-height: 1.5; color: var(--ink); }
+  .scope { color: var(--ink2); font-size: 0.95rem; }
+  /* the closing list of places to read more */
+  ul.more { margin: 0.75rem 0; padding-left: 1.2rem; }
+  ul.more li { margin: 0.55rem 0; }
+  ul.more a { color: var(--link); }
+  code, .gram { font-family: var(--mono); font-size: 0.9em; }
+  .gram { display: block; margin: 0.6rem 0; padding-left: 1.2rem; line-height: 1.7; white-space: pre-wrap; }
+  .ref { color: var(--ink); } .tok { color: var(--ink2); }
+  .gb { text-decoration: overline; text-decoration-thickness: 0.055em; font-style: normal; }
+  i.v { font-family: var(--serif); }
+  /* equations */
+  .eq { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0; padding: 0.3rem 0 0.3rem 1.2rem; overflow-x: auto; }
+  .eq math { font-size: 1.2rem; flex: 1 1 auto; text-align: left; }
+  .eq .no { font: 0.95rem var(--serif); color: var(--ink2); flex: 0 0 auto; }
+  math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", var(--serif); }
+  /* a guarantee: a statement with a proof behind it */
+  .g { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.7rem 0 0.8rem; margin: 1.3rem 0; }
+  .g .tag { display: block; font: 600 0.7rem/1 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink3); margin-bottom: 0.4rem; }
+  .g p { margin: 0.3rem 0; }
+  /* instruments */
+  .inst { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; margin: 1.5rem 0 1.7rem; font: 0.9rem/1.45 var(--sans); }
+  .inst .what { color: var(--ink2); margin: 0 0 0.8rem; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: flex-end; margin: 0.4rem 0 0.9rem; }
+  .ctl .f { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1 1 13rem; }
+  .ctl .f input[type=range] { max-width: 20rem; }
+  .ctl .f label, .ctl > label { color: var(--ink2); }
+  output, .n { font-variant-numeric: tabular-nums; }
+  output { color: var(--ink); font-weight: 600; }
+  input[type=range] { width: 100%; min-width: 0; margin: 0; accent-color: var(--own); }
+  button, select { font: inherit; color: var(--ink); }
+  button { padding: 0.35rem 0.8rem; border: 1px solid var(--ink3); border-radius: 5px; background: var(--panel); cursor: pointer; }
+  button:hover { border-color: var(--link); color: var(--link); }
+  button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--own); outline-offset: 2px; }
+  select { padding: 0.3rem 0.5rem; border: 1px solid var(--ink3); border-radius: 5px; background: var(--panel); max-width: 100%; }
+    .err { background: var(--stop-bg); color: var(--stop); border-radius: 5px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.8rem 1.6rem; }
+  .two > * { min-width: 0; }
+  .two > table { align-self: start; }
+  .two > svg, .two > figure { width: 100%; max-width: 23rem; justify-self: center; }
+  figure { margin: 0; } figcaption { color: var(--ink3); font-size: 0.82rem; margin-top: 0.2rem; }
+  table.vals { border-collapse: collapse; margin: 0.6rem 0 0; width: 100%; }
+  table.vals td { padding: 0.22rem 0.8rem 0.22rem 0; border-top: 1px solid var(--rule2); vertical-align: top; }
+  table.vals td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; font-weight: 600; }
+  /* a worked example in the running text: the arithmetic, a column at a time */
+  .tablewrap { overflow-x: auto; margin: 0.9rem 0 1rem; }
+  table.work { border-collapse: collapse; width: 100%; font: 0.9rem/1.45 var(--sans); }
+  table.work th, table.work td { text-align: right; padding: 0.3rem 0 0.3rem 1.4rem; white-space: nowrap; }
+  table.work th { font-weight: 600; font-size: 0.82rem; color: var(--ink2); vertical-align: bottom; border-bottom: 1px solid var(--rule); white-space: normal; }
+  table.work td { border-top: 1px solid var(--rule2); font-variant-numeric: tabular-nums; }
+  table.work th:first-child, table.work td:first-child { text-align: left; padding-left: 0; }
+  table.work tfoot td { border-top: 1px solid var(--rule); font-weight: 600; }
+  table.work code { font-size: 1em; }
+  .bad { color: var(--stop); font-weight: 600; } .good { color: var(--ink); font-weight: 600; }
+  /* charts */
+  svg { display: block; width: 100%; height: auto; font: 12px var(--sans); overflow: visible; }
+  svg text { fill: var(--ink2); }
+  svg text.m { fill: var(--ink3); }
+  .ax { stroke: var(--ink3); stroke-width: 1; fill: none; }
+  .grid { stroke: var(--rule2); stroke-width: 1; fill: none; }
+  .l1 { stroke: var(--own); stroke-width: 2; fill: none; } .l2 { stroke: var(--below); stroke-width: 2; fill: none; }
+  .l1t { stroke: var(--own); stroke-width: 1; fill: none; opacity: 0.75; }
+  .l2d { stroke: var(--below); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  .wall { stroke: var(--stop); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+  .shade { fill: var(--stop); fill-opacity: 0.1; stroke: none; }
+  .d1 { fill: var(--own); } .d2 { fill: var(--below); } .d3 { fill: var(--odds); } .dbad { fill: var(--stop); }
+  .ringed { stroke: var(--panel); stroke-width: 2; }
+  .hollow { fill: var(--panel); stroke-width: 2.5; }
+  .net { stroke: var(--rule); stroke-width: 1; fill: none; }
+  .dk { fill: var(--ink); }
+  svg text.pl { fill: var(--ink); font-weight: 600; pointer-events: none; }
+  .handle { cursor: grab; touch-action: none; }
+  /* the beam: where equation (1) wants a production, and a label that hides what passes behind it */
+  .ring { fill: none; stroke: var(--own); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .inst .try { color: var(--ink); }
+  /* the grammar a figure's sliders have made, set apart from the caption */
+  .gbox { border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); padding: 0.4rem 0.8rem 0.45rem; margin: 0.2rem 0 0.9rem; }
+  .gbox .cap { display: block; color: var(--ink3); font-size: 0.78rem; }
+  .gbox .gram { margin: 0; padding-left: 0; font-size: 0.92rem; color: var(--ink); overflow-wrap: anywhere; }
+  #w3-gram { min-height: 3.4em; }   /* room for the second rule, so the graph below does not jump when it appears */
+  .nudge { fill: var(--own); opacity: 0.55; }
+  .grip { fill: transparent; }
+  .grip:focus-visible { outline: none; stroke: var(--own); stroke-width: 1.5; }
+  svg text.mask { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+  /* the bench */
+  .rhead { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; margin-top: 0.9rem; padding: 0.35rem 0; border-top: 1px solid var(--rule); }
+  .rhead b { font: 600 0.95rem var(--mono); }
+  .rhead span { color: var(--ink2); }
+  .bhead, .brow { display: grid; grid-template-columns: minmax(8.5rem, 1.25fr) minmax(9rem, 1.75fr) minmax(9rem, 1.75fr); gap: 0.25rem 1rem; align-items: center; }
+  .bhead { color: var(--ink3); font-size: 0.78rem; line-height: 1.25; align-items: end; margin-top: 0.6rem; }
+  .brow { padding: 0.3rem 0; border-top: 1px solid var(--rule2); }
+  .brow > * { min-width: 0; }
+  /* the bench has a fourth column: the part of the rule's expected charge a production carries */
+  .bhead.b4, .brow.b4 { grid-template-columns: minmax(7.5rem, 1.15fr) minmax(8rem, 1.5fr) minmax(8rem, 1.5fr) minmax(7rem, 1fr); }
+  .bhead.b4 > :last-child { text-align: right; }
+  .part { display: flex; align-items: baseline; justify-content: flex-end; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+  /* the controls of a production sit on a second line under its row */
+  .knobs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; padding-bottom: 0.2rem; }
+  .knobs .sl { flex: 1 1 12rem; max-width: 15.5rem; flex-wrap: nowrap; }
+  .kl { flex: 0 0 auto; color: var(--ink2); font-size: 0.82rem; white-space: nowrap; }
+  #cw .bhead, #cw .brow { grid-template-columns: minmax(9.4rem, 1.2fr) 8rem 6rem minmax(7.5rem, 1fr) 5.5rem; column-gap: 0.9rem; }
+  .prod { font-family: var(--mono); font-size: 0.88rem; overflow-wrap: anywhere; }
+  .sl { display: flex; align-items: center; gap: 0.4rem; }
+  .sl output { flex: 0 0 2.6rem; text-align: right; font-weight: 400; }
+  .lab { display: none; color: var(--ink3); font-size: 0.78rem; }
+  .bar { display: flex; align-items: center; gap: 0.5rem; }
+  .bar .n { flex: 0 0 3.3rem; text-align: right; }
+  .track { position: relative; flex: 1 1 auto; height: 0.85rem; min-width: 2rem; }
+  .segs { display: flex; height: 100%; gap: 2px; }
+  .segs span { height: 100%; border-radius: 2px; min-width: 1px; }
+  .segs .own { background: var(--own); } .segs .blw { background: var(--below); }
+  .fill { height: 100%; border-radius: 0 3px 3px 0; background: var(--odds); min-width: 1px; }
+  .mean { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 2px; background: var(--ink); }
+  .dl { flex: 0 0 4.6rem; color: var(--ink2); font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dl.same { color: var(--ink3); }
+  .gauge { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; align-items: center; margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--rule); }
+  .gauge .track { flex: 0 1 14rem; height: 0.6rem; background: var(--rule2); border-radius: 3px; }
+  .gauge .fill { background: var(--ink2); border-radius: 3px 0 0 3px; }
+  .m0 { color: var(--ink3); font-size: 0.78rem; margin: 0 -0.9rem; }
+  .sub { margin-top: 1.1rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+  .exp { margin: 1.4rem 0; }
+  .exp button { font: 0.85rem var(--sans); margin-top: 0.2rem; }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink3); font: 0.85rem/1.5 var(--sans); }
+  /* narrow windows: the cells of a row stack under its production; the rows of the table read back need the room sooner */
+  @media (max-width: 720px) {
+    #cw .bhead { display: none; }
+    #cw .brow { grid-template-columns: 1fr; }
+    #cw .sl, #cw .bar { gap: 0.5rem; }
+    #cw .lab { display: block; flex: 0 0 9.5rem; }
+    #cw div.sl output { flex: 0 0 3.3rem !important; }
+  }
+  @media (max-width: 540px) {
+    h1 { font-size: 2rem; }
+    .bhead { display: none; }
+    .brow { grid-template-columns: 1fr 1fr; }
+    .brow .prod, .brow .wide { grid-column: 1 / -1; }
+    .brow.b4 { grid-template-columns: 1fr 1fr; }
+    .part { justify-content: space-between; }
+    .lab { display: block; }
+    .sl, .bar { flex-wrap: wrap; }
+    .sl .lab, .bar .lab { flex: 1 0 100%; }
+    #cw .sl, #cw .bar { flex-wrap: nowrap; }
+    #cw .sl .lab, #cw .bar .lab { flex: 0 0 9.5rem; }
+    /* the two worked tables: every column in sight, a formula broken before its result */
+    table.work { font-size: 0.8rem; }
+    table.work th { font-size: 0.75rem; }
+    table.work th, table.work td { white-space: normal; padding-left: 0.6rem; }
+    table.work code, table.work .nb { white-space: nowrap; }
+  }
+  @media (max-width: 359px) {
+    table.work, table.work th { font-size: 0.7rem; }
+    table.work th, table.work td { padding-left: 0.4rem; }
+  }
+  @media (max-width: 540px) {
+    /* the pairs of the last figure are long: each goes under its name */
+    #mx table.vals td { display: block; text-align: left; white-space: normal; padding-right: 0; }
+    #mx table.vals td:last-child { border-top: 0; padding-top: 0; }
+  }
+  @media print {
+    :root { --paper: #ffffff; }
+    .wrap { max-width: none; padding-block: 0; }
+    .inst, .eq, .g, .tablewrap, .gram, figure, svg { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    button, .inst .try { display: none; }
+    .inst { zoom: 0.8; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>An Overview of Pricing Recursion</h1>
+  <p class="lede">A context-free grammar says what can be written. To draw from it at random, every rule needs
+  probabilities for its alternatives, and not just any will do. When a grammar loops back on itself, whole regions of
+  the possible probabilities can give draws that never end. Even small adjustments to the probabilities can be
+  problematic. Here the probabilities are not manipulated but rather computed. A toll is put on every production, two equations are solved, and a third reads the probabilities off the answer. Every draw then ends.</p>
+  <p class="scope">The figures are live: move a control and the equations are solved again on the spot. The page is a
+  single file and fetches nothing from the network, so it can be saved as it is and opened as a local copy.</p>
+</header>
+
+<main>
+
+<section id="hand">
+<h2>Probabilities crafted by hand</h2>
+<p>Take a small grammar with a loop in it, a rule that calls itself: recursion.</p>
+<span class="gram">S → a | ⟨S⟩⟨S⟩</span>
+<p>The rule <code>S</code> has two <em>productions</em>. The first writes the token <code>a</code> and stops: an
+<em>exit production</em>. The second holds two <em>references</em> to <code>S</code>, so it calls the rule twice: a
+<em>recursive production</em>. A finished draw leaves behind a tree, its <em>derivation</em>, with one node for
+every expansion of a rule.</p>
+<p>Give the recursive production probability <i class="v">q</i>. A visit to <code>S</code> then goes one of two
+ways: it takes the exit and makes no further visits, or it recurses and makes two. A fraction <i class="v">q</i> of
+the visits recurse, so averaged over all of them a visit makes 2<i class="v">q</i> further visits. While that
+average is below one the calls die out, and the expected size of the tree is 1/(1 − 2<i class="v">q</i>). As <i
+class="v">q</i> comes up to one half, a 50/50 choice between the two productions, the expected size runs away. At
+exactly one half a draw still ends with probability one, which is what “every draw ends” means on this page, yet the
+expected size is infinite: half the draws are a single node, but enormous ones come often enough to pull the average
+up without limit. Past one half, some draws never end: a draw ends with probability (1 − <i class="v">q</i>)/<i
+class="v">q</i>, which falls to zero as <i class="v">q</i> goes to one. The three cases are called
+<em>subcritical</em>, <em>critical</em> and <em>supercritical</em>.</p>
+
+<div class="inst" id="w1">
+  <h3>One rule, one probability</h3>
+  <p class="what try"><b>Move the slider.</b></p>
+  <div class="ctl">
+    <div class="f"><label for="w1-q">probability <i>q</i> of the recursive production: <output id="w1-qv" for="w1-q"></output></label>
+      <input type="range" id="w1-q" min="0" max="1" step="0.005" value="0.3"></div>
+  </div>
+  <div class="two">
+    <figure><svg id="w1-curve" viewBox="0 0 320 230" role="img" aria-label="Expected size of a derivation against the probability q; it grows without bound as q approaches one half and is infinite from there on"></svg>
+      <figcaption>Expected size of a draw, 1/(1 − 2<i>q</i>), against <i>q</i></figcaption></figure>
+    <figure><svg id="w1-ends" viewBox="0 0 320 230" role="img" aria-label="Chance that a draw ends against the probability q; it is one up to one half and falls to zero from there to one"></svg>
+      <figcaption>Chance that a draw ends, against <i>q</i></figcaption></figure>
+  </div>
+  <table class="vals">
+    <tr><td>this setting is</td><td id="w1-phase"></td></tr>
+    <tr><td>average further visits to <code>S</code> per visit, 2<i>q</i></td><td id="w1-calls"></td></tr>
+    <tr><td>expected size of a draw</td><td id="w1-size"></td></tr>
+    <tr><td>chance that a draw ends</td><td id="w1-chance"></td></tr>
+  </table>
+</div>
+
+<p>One rule, one number, and the boundary already sits at a value that looks harmless. A grammar with several rules
+has a whole table of probabilities: one row for each rule, with a probability for each of its productions. The
+boundary is then a curved surface in the space of all the rows taken together, and no single row shows where it is.
+Take the textbook grammar of arithmetic,</p>
+<span class="gram">Expr   → ⟨Expr⟩ + ⟨Term⟩ | ⟨Term⟩
+Term   → ⟨Term⟩ * ⟨Factor⟩ | ⟨Factor⟩
+Factor → x | ( ⟨Expr⟩ )</span>
+<p>and make every rule a 50/50 choice between its two productions. Here the loop runs through all three rules.
+Every <code>Expr</code> calls a <code>Term</code>, every <code>Term</code> calls a <code>Factor</code>, and half the
+visits to <code>Factor</code> open a parenthesis and call <code>Expr</code> again. On the way, half the visits to
+<code>Expr</code> and half the visits to <code>Term</code> also call their own rule once more. On average, one trip
+around the loop turns each visit to <code>Expr</code> into two. A trip takes several generations of the tree, and
+from one generation to the next the open calls grow, in the long run, by about
+<span id="arith-rho">1.16</span> times: some draws never end.</p>
+<p>The trouble is that a row of probabilities is local and a derivation is not. A row belongs to one rule and chooses
+among that rule's productions. What a choice sets in motion does not stay there: the production chosen calls other
+rules, those call others, and around a loop the calls come back to the rule we started from. Whether a draw ends, and
+how large it grows, is settled by the whole grammar at once, and a row crafted by looking only at its own rule cannot
+see the whole grammar.</p>
+<p>So before any probabilities we would like a number at each rule that speaks for everything below it: what to
+expect from the whole derivation a visit sets off, not just from the production chosen there.
+Such a number is hard to come by. It is an average over every derivation that can start at the rule, and once there
+is a loop there are infinitely many. Around the loop it depends on itself. And an average needs the very
+probabilities we have not yet set. The expected size above is an average of this kind, and it is what ran away.</p>
+<p>The next three sections build equations that give every rule such a number, and call it the rule's expected
+charge. It is finite on every grammar whose rules can finish, however it loops, and the probabilities are read off
+these numbers. The sections after those three add the controls, and these have no bad settings: wherever they are
+put, every draw ends, and nothing has to be checked afterwards.</p>
+<p>While the equations are being introduced, the figures stay with <code>S → a | ⟨S⟩⟨S⟩</code>: one rule, two
+productions, and the loop is the whole grammar, so there is one thing to watch. The arithmetic grammar comes back at
+the bench, once the three equations are in hand.</p>
+</section>
+
+<section id="charge">
+<h2>A charge of one on every production</h2>
+<p>Charge one for every production a derivation uses: a toll of one, paid on every visit to a rule. A finished
+derivation has then paid a total, its <em>accumulated charge</em>, and with every charge at one that total is the
+size of the tree: the number of expansions the derivation took.</p>
+<p>Suppose we already knew, for each rule <i class="v">R</i>, the accumulated charge to expect from a derivation
+that starts at <i class="v">R</i>. Write it <span class="gb">Γ</span>(<i class="v">R</i>). Then we would also know
+what to expect once a particular production <i class="v">p</i> has been chosen: one for <i class="v">p</i> itself,
+plus <span class="gb">Γ</span>(<i class="v">R</i>) for every reference ⟨<i class="v">R</i>⟩ that
+<i class="v">p</i> holds.</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mn>1</mn>
+  <mo>+</mo>
+  <munder><mo>∑</mo><mrow><mo stretchy="false">⟨</mo><mi>R</mi><mo stretchy="false">⟩</mo><mtext>&nbsp;in&nbsp;</mtext><mi>p</mi></mrow></munder>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+</mrow></math>
+<span class="no">(1)</span>
+</div>
+<p>The sum takes the references inside <i class="v">p</i> one at a time, so a rule referenced twice is counted
+twice. We call <span class="gb">Γ</span>(<i class="v">p</i>) the expected charge <em>through</em>
+<i class="v">p</i>. For the recursive production <code>⟨S⟩⟨S⟩</code> it is
+1 + 2<span class="gb">Γ</span>(<i class="v">S</i>); for the exit production <code>a</code> it is just 1.</p>
+<p>Equation (1) prices a production from the rules below it. It does not yet say what a rule is worth. That is the
+second equation, and it is the core.</p>
+</section>
+
+<section id="mean">
+<h2>The rule's expected charge is a harmonic mean</h2>
+<p>A rule <i class="v">R</i> has <i class="v">n<sub>R</sub></i> productions, and (1) gives each an expected charge
+through it. The rule's own expected charge has to be some average of those. We take the harmonic mean: the number of
+productions, divided by the sum of the reciprocals. The next section shows it is the right one: with the
+probabilities it leads to, this number is the true average cost of a draw from the rule.</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <msub><mi>n</mi><mi>R</mi></msub>
+    <mstyle displaystyle="true" scriptlevel="0"><mrow><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>R</mi></mrow></munder>
+      <mfrac><mn>1</mn>
+        <mrow><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle>
+  </mfrac>
+</mrow></math>
+<span class="no">(2)</span>
+</div>
+<p>Why this mean and not the plain average? The plain average is what a 50/50 choice at the rule computes. Try it
+on the loop <code>S → a | ⟨S⟩⟨S⟩</code>. By (1) the expected charges through its two productions are 1 and
+1 + 2<span class="gb">Γ</span>(<i class="v">S</i>), and their plain average is
+1 + <span class="gb">Γ</span>(<i class="v">S</i>). The rule's expected charge would have to be one more than itself.
+Put any value in and the loop hands back one more; that goes in again and comes back larger still, and the value
+climbs without limit. No finite number will do: this is the runaway of the first section, where the expected size
+at one half was infinite.</p>
+<p>A harmonic mean does not pass the increase along. It is pulled toward its small terms. Let the expected charge
+through one production grow and grow and it pulls on the mean less and less: the rule's value never passes
+<i class="v">n<sub>R</sub></i> times the smallest expected charge through any of its productions, however large the
+others become. That limit is a ceiling over the rule. For <code>S</code> it is twice the 1 of the exit production:
+2.</p>
+<p>Now the loop again, under the harmonic mean. In <code>S → a | ⟨S⟩⟨S⟩</code> the expected charge through the
+recursive production contains <span class="gb">Γ</span>(<i class="v">S</i>) itself, twice. Put (1) into (2) and the
+rule's expected charge stands on both sides.</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <mn>2</mn>
+    <mstyle displaystyle="true" scriptlevel="0"><mrow>
+      <mfrac><mn>1</mn><mn>1</mn></mfrac>
+      <mo>+</mo>
+      <mfrac><mn>1</mn>
+        <mrow><mn>1</mn><mo>+</mo><mn>2</mn><mspace width="0.15em"></mspace><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></mfrac>
+    </mrow></mstyle>
+  </mfrac>
+</mrow></math>
+</div>
+<p>The first term below the line is the exit production, the second is the recursive production. This is a
+harmonic mean with itself among its terms: a recursive harmonic mean.</p>
+<p>The equation asks for a number that the right-hand side sends back to itself: put it in for
+<span class="gb">Γ</span>(<i class="v">S</i>) on the right, and the same number must come out on the left. Such a
+number is called a <em>fixed point</em>. We solve it iteratively. Start at zero, apply the two equations, put what
+comes out back in, and repeat; the iterations close in on the fixed point.</p>
+<p>The figure shows the rule <code>S</code> as a balance beam, where the two terms below the line are the pulls of
+the two productions. Each production sits on the beam at its expected charge and pulls down with a strength of one
+over it: the costlier, the weaker its pull. It is drawn as a circle, larger the stronger its pull. The beam balances
+at their harmonic mean, the rule's expected charge. A dashed ring marks where equation (1) wants the recursive
+production: at one plus twice the rule's expected charge. When the recursive production sits in its ring, both
+equations hold at once: that is the fixed point. Pull the recursive production away and let go, and the iterations
+run: each moves it to its ring, and the ring moves on by less, until it is back at the fixed point.</p>
+
+<div class="inst" id="w2">
+  <h3>The iteration settles at its fixed point</h3>
+  <p class="what try"><b>Drag the recursive production, hold it, and let go.</b> The arrow keys move it too, once
+  it has the focus.</p>
+  <svg id="w2-svg" viewBox="0 0 700 226" role="group" aria-label="A balance beam. The exit production is a large circle at 1. The recursive production is a smaller circle further out. The beam balances between them, below a ceiling at 2. A dashed ring marks where equation (1) wants the recursive production"></svg>
+  <table class="vals">
+    <tr><td>the recursive production's expected charge, where it sits on the beam</td><td id="w2-at"></td></tr>
+    <tr><td id="w2-l2"></td><td id="w2-h"></td></tr>
+    <tr><td id="w2-l1"></td><td id="w2-want"></td></tr>
+  </table>
+</div>
+
+<p>Now plot what comes out against what goes in. The fixed point is where the curve meets the diagonal, the line on
+which the two are equal. The iterations, started from zero, climb toward it as a staircase: up to the curve, across
+to the diagonal, and up again. The staircase follows the rule's expected charge, not the recursive production's. The
+next figure is that plot, with the plain average of the same two productions drawn beside the curve. Its two sliders
+change the grammar: each gives one production more references.</p>
+
+<div class="inst" id="w3">
+  <h3>Recursion, priced</h3>
+  <p class="what try"><b>Move the sliders.</b></p>
+  <div class="ctl">
+    <div class="f"><label for="w3-k">references in the recursive production: <output id="w3-kv" for="w3-k"></output></label>
+      <input type="range" id="w3-k" min="1" max="10" step="1" value="2"></div>
+    <div class="f"><label for="w3-e">references in the exit production, to a rule that only writes a token: <output id="w3-ev" for="w3-e"></output></label>
+      <input type="range" id="w3-e" min="0" max="10" step="1" value="0"></div>
+  </div>
+  <div class="gbox" aria-live="polite"><span class="cap">the grammar at these settings</span>
+    <span class="gram" id="w3-gram">S → a | ⟨S⟩⟨S⟩</span></div>
+  <div class="two">
+    <svg id="w3-svg" viewBox="0 0 320 300" role="img" aria-label="The value that comes out of equations (1) and (2) against the value put in, with the diagonal, the ceiling, the plain average and the iteration from zero"></svg>
+    <svg id="w3-seq" viewBox="0 0 320 300" role="img" aria-label="The value after each iteration of the equations, climbing from zero to the fixed point"></svg>
+  </div>
+  <table class="vals">
+    <tr><td>the ceiling: twice the expected charge through the exit production</td><td id="w3-ceil"></td></tr>
+    <tr><td>where the curve meets the diagonal: <span class="gb">Γ</span>(<i>S</i>)</td><td id="w3-fix"></td></tr>
+    <tr><td id="w3-nl">value after the iterations</td><td id="w3-now"></td></tr>
+    <tr><td>still to go</td><td id="w3-gap"></td></tr>
+    <tr><td>slope of the plain average</td><td id="w3-slope"></td></tr>
+    <tr><td>where the plain average meets the diagonal</td><td id="w3-line"></td></tr>
+  </table>
+</div>
+
+<p>The curve bends. As the value put in grows, so does the expected charge through the recursive production, and it
+pulls less, so the curve flattens out under the ceiling. A curve that starts above the diagonal and ends under a
+ceiling has to cross it. A curve that only flattens as it goes cannot cross back, so it crosses exactly once. Give
+the exit production references of its own and the ceiling rises, but there is always a ceiling.</p>
+<p>The plain average of the same two productions is a straight line, and every reference in the recursive
+production makes it steeper. With one reference it still meets the diagonal. From two references on, its slope is
+one or more and it never comes back to the diagonal: there is then no finite expected charge at all. The harmonic
+mean lets a loop push back on itself.</p>
+<p>For the loop as first written, <code>S → a | ⟨S⟩⟨S⟩</code>, the fixed point is <span class="gb">Γ</span>(<i
+class="v">S</i>) = 1.618. The book calls the number that the equations settle on the rule's <em>solved charge</em>;
+this page keeps to expected charge, which is what it turns out to be. Put 1.618 through the two equations and it
+comes back.</p>
+<div class="tablewrap">
+<table class="work">
+  <thead><tr><th>production</th><th>expected charge through it, by (1)</th><th>its pull: one over that</th></tr></thead>
+  <tbody>
+    <tr><td><code>a</code></td><td>1</td><td>1 ÷ 1 <span class="nb">= 1.000</span></td></tr>
+    <tr><td><code>⟨S⟩⟨S⟩</code></td><td><span class="nb">1 +</span> <span class="nb">2 × 1.618</span> <span class="nb">= 4.236</span></td><td>1 ÷ 4.236 <span class="nb">= 0.236</span></td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td>the pulls together</td><td></td><td>1.236</td></tr>
+    <tr><td>the rule's expected charge, by (2)</td><td></td><td><span class="nb">2 ÷ 1.236</span> <span class="nb">= 1.618</span></td></tr>
+  </tfoot>
+</table>
+</div>
+<p>Equation (1) took 1.618 in for the rule and equation (2) hands 1.618 back: the two hold at once. The recursive
+production costs more than four times the exit production and pulls less than a quarter as hard, which is how a rule
+that calls itself twice still settles under its ceiling of 2.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>Take any grammar in which every rule can finish a derivation. Equations (1) and (2) then have exactly one
+solution. Starting every rule at zero and applying the two equations again and again climbs to it.</p>
+<p>A rule that can never finish, such as <code>R → ⟨R⟩</code> alone, has no solution, and no probabilities could
+make its draws end either.</p>
+</div>
+</section>
+
+<section id="read">
+<h2>The probabilities, read off</h2>
+<p>Nothing so far was a probability. The probabilities come out at the end.</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mi>P</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <mrow><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow>
+    <mrow><msub><mi>n</mi><mi>R</mi></msub><mspace width="0.2em"></mspace><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow>
+  </mfrac>
+</mrow></math>
+<span class="no">(3)</span>
+</div>
+<p>A production is drawn in inverse proportion to the expected charge through it: the more there is below a
+production, the less often it is chosen. The effect is an even split. Take how often a production is chosen, times
+what a draw costs when it is: that is the production's part of the rule's expected charge. Equation (3) makes the
+parts equal, so a production with ten times the expected charge of another in its rule is chosen a tenth as
+often.</p>
+<p>Take the loop <code>S → a | ⟨S⟩⟨S⟩</code> again. The last section found its expected charge,
+<span class="gb">Γ</span>(<i class="v">S</i>) = 1.618, and (3) turns that into probabilities.</p>
+<div class="tablewrap">
+<table class="work">
+  <thead><tr><th>production</th><th>expected charge through it, by (1)</th><th>probability, by (3)</th><th>probability × expected charge</th></tr></thead>
+  <tbody>
+    <tr><td><code>a</code></td><td>1</td><td><span class="nb">1.618 ÷</span> <span class="nb">(2 × 1)</span> <span class="nb">= 0.809</span></td><td>0.809</td></tr>
+    <tr><td><code>⟨S⟩⟨S⟩</code></td><td><span class="nb">1 +</span> <span class="nb">2 × 1.618</span> <span class="nb">= 4.236</span></td><td><span class="nb">1.618 ÷</span> <span class="nb">(2 × 4.236)</span> <span class="nb">= 0.191</span></td><td>0.809</td></tr>
+  </tbody>
+  <tfoot><tr><td>together</td><td></td><td>1.000</td><td>1.618</td></tr></tfoot>
+</table>
+</div>
+<p>The two probabilities add up to one. Each production carries the same part, 0.809, and the two parts add back up
+to the rule's expected charge. The recursive production comes out at 0.191, well under the one half of the first
+section. At that probability the expected size of a draw, 1/(1 − 2<i class="v">q</i>), is 1.618: the rule's expected
+charge again.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>On every grammar whose rules can all finish, the probabilities of (3) are <em>safe</em>: in each rule they add up
+to one, every production keeps a positive probability, and a draw ends with probability one, at a finite expected
+size. The expected accumulated charge of a draw from <i class="v">R</i> is exactly <span class="gb">Γ</span>(<i
+class="v">R</i>), the number (1) and (2) computed before any probability existed.</p>
+</div>
+
+<p>In plain terms, two things come out. The grammar can be drawn from, and no draw runs away. And with every charge
+at one, <span class="gb">Γ</span>(<i class="v">R</i>) is the average size of a rule's derivations, in nodes: we know
+how large the draws will be on average, rule by rule, before making a single one.</p>
+<p>This is the number the first section asked for. When a draw arrives at a rule,
+<span class="gb">Γ</span>(<i class="v">R</i>) is the charge to expect from the whole subtree that grows from there.
+Once a production is chosen, <span class="gb">Γ</span>(<i class="v">p</i>) is the charge to expect from the whole
+subtree below that choice. A row of probabilities is still local to its rule, but it is made from numbers that speak
+for everything below it.</p>
+<p>And nothing was set to get here. The three equations were given no probabilities, no data and no prior. They read
+only the structure of the grammar: which productions each rule has, and which rules each of them references. The
+table of probabilities they return is the grammar's canonical <em>centre</em>: where the equations land when nothing
+is asked of them. The sections that follow add the controls used for modelling.</p>
+
+<p>The bench below puts (1), (2) and (3) on a whole grammar at once. It opens on the arithmetic grammar of the first
+section, the one that outgrew itself at 50/50. The selector also holds the loop of the earlier figures and two
+grammars not yet seen: Report, a small document outline, and Two mirrors, two rules that call each other.</p>
+<p>The bench lists the rules and productions of whichever is chosen. The bar beside a production is the expected
+charge through it: its own charge first, then the expected charges of the rules it references, with a tick where the
+rule's expected charge falls. The last column is the probability times the expected charge, the part of the rule's
+expected charge that each production carries; within a rule the parts are equal.</p>
+<p>The bench also reports the <em>spectral radius</em>: the long-run factor by which the expected number of open
+calls multiplies from one generation of the tree to the next. Below one, the calls die out: the subcritical case of
+the first section, where the factor was 2<i class="v">q</i>. In general it is read from the matrix of expected
+references from rule to rule, and the name is that matrix's. Under (1) to (3) it is below one. For the arithmetic
+grammar it is 0.69, where 50/50 gave 1.16.</p>
+<p>Under its rows the bench draws from the start rule, at the probabilities shown. Its plot follows the average
+accumulated charge of the draws so far. That average closes in on the dashed level, <span class="gb">Γ</span> of the start rule,
+which was computed before anything was drawn.</p>
+
+<div class="inst" id="bench-plain">
+  <h3>The bench, at the centre</h3>
+  <p class="what try"><b>Choose a grammar and draw from it.</b> There is nothing to set.</p>
+</div>
+</section>
+
+<section id="shares">
+<h2>A share for every production</h2>
+<p>The centre is one table for each grammar, and in practice a model has to be adjustable. To ask for more of one
+production and less of another, each production gets a positive number, its
+<em>share</em> <i class="v">m<sub>p</sub></i>. Raise a production's share and it is drawn more often; lower it and it
+is drawn less. Wherever the shares are put, the table that comes out is safe.</p>
+<p>A share says how much of the rule's expected charge its production is to carry. The shares of a rule add up to
+its number of productions
+<i class="v">n<sub>R</sub></i>, so that equal shares are all one, and all the shares of a grammar together are its
+<em>share vector</em>. In the harmonic mean, each share multiplies its production's pull, so equation (2) becomes
+(2′):</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <msub><mi>n</mi><mi>R</mi></msub>
+    <mstyle displaystyle="true" scriptlevel="0"><mrow><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>R</mi></mrow></munder>
+      <mfrac><msub><mi>m</mi><mi>p</mi></msub>
+        <mrow><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle>
+  </mfrac>
+</mrow></math>
+<span class="no">(2′)</span>
+</div>
+<p>A production with a larger share counts for more in the mean, so it pulls the rule's expected charge harder
+toward its own. One with a smaller share pulls less. With the pulls scaled by the shares in this way, the rule's
+expected charge is the share-weighted harmonic mean of its productions' expected charges. The shares then carry
+through to the probabilities, and equation (3) becomes (3′):</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mi>P</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <mrow><msub><mi>m</mi><mi>p</mi></msub><mspace width="0.2em"></mspace><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow>
+    <mrow><msub><mi>n</mi><mi>R</mi></msub><mspace width="0.2em"></mspace><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow>
+  </mfrac>
+</mrow></math>
+<span class="no">(3′)</span>
+</div>
+<p>The prime marks the fuller form of the same equation. With every share at one, (2′) and (3′) are (2) and (3)
+again: the canonical centre is the setting of equal shares.</p>
+<p>Multiply (3′) across and it says what a share is. The amount of the rule's expected charge that arrives by way of a
+production, its probability times the expected charge through it, was an equal part for every production. Now it is
+the fraction <i class="v">m<sub>p</sub></i>/<i class="v">n<sub>R</sub></i>. A share is a claim on the rule's expected
+charge, and the probability is whatever makes the claim come true.</p>
+<p>So a share is not a probability, and setting one does not edit a row. Change a share and the mean at its rule
+changes; that changes the expected charge through every production that references the rule, around a loop the rule's
+own included; and the probabilities are read off once all of it has settled.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>Every setting of the shares gives a safe table. Equations (1) and (2′) still have exactly one solution, reached
+from zero, and <span class="gb">Γ</span>(<i class="v">R</i>) is still the expected accumulated charge of a draw from
+<i class="v">R</i>.</p>
+</div>
+
+<p>The next section shows that it works the other way too: any safe table, however it was made, is one setting of
+the shares.</p>
+<p>On the loop, the share of the exit production decides where the curve flattens out. The ceiling was twice the
+expected charge through it; with shares it is that divided by its share. Give it more share and the ceiling comes
+down and the fixed point with it: the exit production carries a larger part of the rule's expected charge, so less
+is left for the recursive production. Take share away and the ceiling lifts.</p>
+<p>The next figure is the plot from the section on the harmonic mean, on the same loop at charge one, with (2′) in
+place of (2). Its slider sets the share of the recursive production, as the slider of the first figure set its
+probability, and the exit production has the rest. This time no setting breaks: all the way across, the probability
+of the recursive production stays under one half and the spectral radius under one.</p>
+
+<div class="inst" id="w3s">
+  <h3>Recursion, with shares</h3>
+  <p class="what try"><b>Move the slider.</b></p>
+  <div class="ctl">
+    <div class="f"><label for="w3s-m">share of the recursive production: <output id="w3s-mv" for="w3s-m"></output> (the exit production has <output id="w3s-m2"></output>)</label>
+      <input type="range" id="w3s-m" min="0.05" max="1.95" step="0.01" value="1"></div>
+  </div>
+  <div class="two">
+    <svg id="w3s-svg" viewBox="0 0 320 300" role="img" aria-label="The value that comes out of equations (1) and (2′) at the chosen shares against the value put in, with the diagonal, the ceiling and the iteration from zero"></svg>
+    <table class="vals">
+      <tr><td>the ceiling: 2 over the share of the exit production</td><td id="w3s-ceil"></td></tr>
+      <tr><td>where the curve meets the diagonal: <span class="gb">Γ</span>(<i>S</i>)</td><td id="w3s-fix"></td></tr>
+      <tr><td>probability of the recursive production, equation (3′)</td><td id="w3s-pr"></td></tr>
+      <tr><td>spectral radius</td><td id="w3s-rho"></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="exp">
+<p><strong>The edge is approached only by starving the exit production.</strong> In <code>S → a | ⟨S⟩⟨S⟩</code> the
+exit production is the only way to finish. Let its share go toward zero and the ceiling lifts away: the expected
+charge grows without bound while the spectral radius climbs toward one. It never arrives. A share is positive, so
+the setting that would break the grammar is not a setting.</p>
+<button type="button" data-exp="wall-loop">Show it: the exit production's share at 0.05</button>
+</div>
+
+<p>On a grammar with several rules a share does the same work in its own rule, and the rules above feel it. The
+bench now has a share on every production. Raising one takes from the other shares of its rule in proportion, since
+they add up to the number of productions. The last column follows the shares: a production's part of the rule's
+expected charge is in proportion to its share.</p>
+
+<div class="inst" id="bench-shares">
+  <h3>The bench, with shares</h3>
+  <p class="what try"><b>Move a share, and draw from the result.</b></p>
+</div>
+
+<div class="exp">
+<p><strong>More share, drawn more often.</strong> Move share from one production of a rule to another. The one that
+receives it is always drawn more often, and the one that gives it less often. The expected charges across the
+grammar all move in one direction, or stay put: down if the share moves to the production with the smaller expected
+charge through it, up if it moves to the one with the larger.</p>
+<button type="button" data-exp="share">Show it: half a share from <code>⟨Term⟩ * ⟨Factor⟩</code> to <code>⟨Factor⟩</code></button>
+</div>
+</section>
+
+<section id="chart">
+<h2>From probabilities back to shares</h2>
+<p>Suppose a safe table of probabilities was made some other way: by hand, or from data. Could the shares have
+produced it? They could, at exactly one setting, and the fourth equation finds it.</p>
+<p>Call the table <i class="v">Q</i>. First work out the expected charges that <i class="v">Q</i> gives. Equation
+(1) still prices each production. With the probabilities already given, a rule's expected charge is found the direct
+way: it is the average of its productions' expected charges, each weighted by the probability <i class="v">Q</i>
+gives it. At 50/50 on the loop that average is the plain one, and it ran away; for a safe table it comes out finite.
+These are linear equations and are solved directly. Then a production's share is its part of the rule's expected
+charge, as a fraction, times the number of productions.</p>
+<div class="eq">
+<math display="block"><mrow>
+  <msub><mi>m</mi><mi>p</mi></msub>
+  <mo>=</mo>
+  <msub><mi>n</mi><mi>R</mi></msub>
+  <mspace width="0.2em"></mspace>
+  <mfrac>
+    <mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>p</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mspace width="0.2em"></mspace>
+      <msub><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mi>Q</mi></msub><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow>
+    <mrow><msub><mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mi>Q</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow>
+  </mfrac>
+</mrow></math>
+<span class="no">(4)</span>
+</div>
+<p>This is (3′) solved for the share: (3′) goes from shares to probabilities, and (4) comes back.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>The share vectors and the safe tables of probabilities correspond one to one. Equation
+(3′) takes each share vector to a safe table, every safe table is reached, and (4) returns the one share vector that
+prices to it.</p>
+</div>
+
+<p>So nothing is lost by working in shares: every safe grammar anyone already has is one setting of them. A table at
+the boundary or past it, the 50/50 choice on <code>S → a | ⟨S⟩⟨S⟩</code> for one, has no share vector.</p>
+<p>The next figure takes a table of probabilities on the grammar of the bench above. Equation (4) reads off its
+shares, and the last column prices those shares again through (1), (2′) and (3′): it returns the table. Raising one
+probability takes from the others of its rule in proportion.</p>
+
+<div class="inst" id="cw">
+  <h3>Read a table back</h3>
+  <p class="what try"><b>Move a probability.</b></p>
+  <div class="ctl">
+    <button type="button" id="cw-bench">Take the bench's probabilities</button>
+    <button type="button" id="cw-coin">Equal probabilities in every rule</button>
+  </div>
+  <div class="bhead" aria-hidden="true">
+    <span>production</span><span>probability <i>Q</i>, given</span><span>expected charge through it under <i>Q</i></span>
+    <span>share read off, equation (4); the tick is share one</span><span>priced again, equation (3′)</span>
+  </div>
+  <div id="cw-rows"></div>
+  <div class="gauge">
+    <span>spectral radius of the table <b class="n" id="cw-rho"></b></span>
+    <span id="cw-verdict"></span>
+  </div>
+</div>
+</section>
+
+<section id="charges">
+<h2>Charges other than one</h2>
+<p>One thing has stayed fixed all the way here: the 1 in equation (1), the production's charge. At one, the charges
+count productions. That is why the expected charge of a rule has been the expected size of its draws all along, at
+every setting of the shares. Conveniently, it came with the solution, with nothing further to compute.</p>
+<p>The charge does not have to be one. Give every production its own positive charge
+<i class="v">γ</i>(<i class="v">p</i>), and equation (1) becomes (1′):</p>
+<div class="eq">
+<math display="block"><mrow>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mi>γ</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo>
+  <mo>+</mo>
+  <munder><mo>∑</mo><mrow><mo stretchy="false">⟨</mo><mi>R</mi><mo stretchy="false">⟩</mo><mtext>&nbsp;in&nbsp;</mtext><mi>p</mi></mrow></munder>
+  <mover><mi mathvariant="normal">Γ</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+</mrow></math>
+<span class="no">(1′)</span>
+</div>
+<p>With every charge at one, (1′) is (1) again. Equations (2′), (3′) and (4) do not change. All the equations need
+is that every charge is positive.</p>
+<p>A different charge changes what is counted. Charge each production what it costs to carry out, in time or in
+money, and the rule's expected charge is the expected cost of a whole draw from it. A charge can also be computed
+from the grammar itself. This page does not go into either.</p>
+<p>So a charge says what a production costs, not how much of it we would like. Changing a charge does move the
+probabilities, as the bench below shows, but only by changing what is counted. Favouring one production over another
+at the same costs stays the work of the shares. A model with no cost to account for leaves every charge at one.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>With any positive charge on every production, the same holds. The equations have exactly one solution, every
+setting of the shares gives a safe table, with <span class="gb">Γ</span>(<i class="v">R</i>) the expected accumulated
+charge of a draw from <i class="v">R</i>, and every safe table has exactly one setting of the shares.</p>
+</div>
+
+<p>One thing does depend on the charge: the shares of a given table. A share is a fraction of an expected charge, so
+the same table reads off at different shares under different charges.</p>
+<p>What a charge does shows on the bench. This one has a charge on every production and every share at one, so
+within a rule the parts in the last column stay equal wherever the charges are put. Under it are a few things to
+look for, with buttons that set the bench up to show them.</p>
+
+<div class="inst" id="bench-charges">
+  <h3>The bench, with charges</h3>
+  <p class="what try"><b>Move a charge.</b></p>
+</div>
+
+<div class="exp">
+<p><strong>A cheaper production is drawn more often; a costlier part below is avoided where there is a way around
+it.</strong> Lower the charge of one production among several, leave everything else alone, and it is drawn more
+often while the others of its rule are drawn less. Raise the charges in a lower part of the grammar, one that the
+rules above call into and that never calls back up, and the effect travels upward. The expected charges of
+everything that leads into it grow, and where a rule above also has a production that does not lead into the
+costlier part, that production is drawn more often. No row above was touched: the shift comes out of the equations,
+because each row is made from numbers that speak for everything below it. Where there is a way around a loop that
+grows heavy, that way is taken more often, which works against the growth instead of feeding it.</p>
+<button type="button" data-exp="cheaper">Show it: <code>Factor → x</code> at charge 0.25</button>
+<button type="button" data-exp="below">Show it: the two <code>List</code> productions at charge 4</button>
+</div>
+
+<div class="exp">
+<p><strong>Only the ratios of the charges matter.</strong> Multiply every charge by the same factor. Every expected
+charge is multiplied by that factor, and no probability moves. So starting with every charge at one cost nothing: the
+same charge on every production, whatever its size, gives the same table.</p>
+<button type="button" data-exp="scale">Show it: every charge at 3</button>
+</div>
+
+<p>However lopsided the charges are made, they cannot bring a grammar to the edge. Starving the exit production of
+its share took the loop toward it; making the exit production costlier does not. Choose the loop on the bench above
+and raise the charge of <code>a</code>: the spectral radius rises toward one half, and no further.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>With the shares held, the spectral radius stays at or under a bound that depends only on the shape of the grammar
+and the shares, and the bound is itself below one: no choice of charges brings the spectral radius to one.</p>
+</div>
+
+<p>The two controls work together. The last bench has both, a charge and a share on every production. Within a
+rule the parts in the last column stay in proportion to the shares, wherever the charges are put.</p>
+
+<div class="inst" id="bench-both">
+  <h3>The bench, with charges and shares</h3>
+  <p class="what try"><b>Move a charge or a share, and draw from the result.</b></p>
+</div>
+</section>
+
+<section id="coords">
+<h2>The coordinate system</h2>
+<p>Put the two directions together. Equations (1′), (2′) and (3′) carry every setting of the shares to a safe table.
+Equation (4) carries every safe table back to its setting. So the shares are coordinates on the safe tables, in the
+way latitude and longitude are coordinates on a globe: every place has one address, and every address is a
+place.</p>
+<p>A grammar with two rules of two productions each is small enough to draw. Such a grammar has two free shares, one
+in each rule, and a table has two free probabilities, so each fits in a square. The first square below is that of
+the share settings, ruled with a grid. The second is that of the tables. Only the part of it under the dashed curve
+is safe, and the grid from the first is drawn there as (1′) to (3′) carry it across: a curved net inside the safe
+part. The finer the grid, the nearer the net comes to the edge, and it never crosses it.</p>
+<p>The first square has straight sides and no forbidden part. The second has a curved edge that a table must not
+cross. That is the reason to work in the first, and the figure shows what that avoids.</p>
+<p>Take two safe tables and average them row by row. It is the most ordinary move there is: averaging two models,
+damping an update, smoothing toward a default. And it is not safe. The edge of the safe part bends inward, so the
+straight line between two safe tables can cross it, and the average lands past the curve. The figure opens on two
+tables that do exactly that, and mixes them in any proportion. One path mixes the tables directly, row by row, and
+leaves the safe part. The other mixes their shares instead and stays inside.</p>
+
+<div class="inst" id="mx">
+  <h3>The share square and the safe tables</h3>
+  <p class="what try"><b>Slide the mix from setting 1 to setting 2.</b> Then drag a setting in the first square, or its table in the second, to try other pairs. The arrow keys move a focused point.</p>
+  <div class="gbox"><span class="cap">the grammar, at charge one; ε writes nothing</span><span class="gram">A → ⟨B⟩⟨B⟩ | ε
+B → ⟨A⟩⟨A⟩ | ε</span></div>
+  <div class="ctl">
+    <div class="f"><label for="mx-t">mix, from all of setting 1 (0) to all of setting 2 (1): <output id="mx-tv" for="mx-t"></output></label>
+      <input type="range" id="mx-t" min="0" max="1" step="0.01" value="0.5"></div>
+  </div>
+  <svg id="mx-svg" viewBox="0 0 700 330" role="group" aria-label="The square of share settings with a grid, and the square of probability tables with the image of the grid and the boundary curve"></svg>
+  <table class="vals">
+    <tr><td>setting 1: shares, probabilities, spectral radius</td><td id="mx-a"></td></tr>
+    <tr><td>setting 2: shares, probabilities, spectral radius</td><td id="mx-b"></td></tr>
+    <tr><td>mixing the shares: probabilities, spectral radius</td><td id="mx-sm"></td></tr>
+    <tr><td>mixing the tables row by row: probabilities, spectral radius</td><td id="mx-rm"></td></tr>
+  </table>
+</div>
+
+<p>At the two settings the figure opens on, the path that mixes the tables has both ends in the safe part and its
+middle past the curve. The path that mixes the shares stays inside wherever the two settings are dragged, and the
+reason is simple. The shares of a rule add up to its number of productions, and they still do after mixing.</p>
+
+<div class="g"><span class="tag">Guaranteed</span>
+<p>Any mixture of share vectors is a share vector. So is one put together rule by rule, with each rule's shares
+taken from a different share vector. Each prices to a safe table, all the way along the mix.</p>
+</div>
+
+<p>So two tuned models can be averaged, an update can be damped, or a model can be put together from the rules of
+two others, and nothing has to be checked afterwards.</p>
+
+<p>That is the whole arrangement. A grammar is held as its shape, a positive charge on every production and a share
+vector. Its probabilities are printed from those by (1′), (2′) and (3′) and are never edited. Any change to the charges
+or the shares, however large, is followed by solving again, and what comes out is again a safe table. A table made
+elsewhere comes in through (4), as the share vector that prices to it.</p>
+<p>In practice this covers a model from start to finish. With no input but its structure, a context-free grammar
+whose rules can finish becomes a stochastic one, ready to draw from: the centre. Data or judgement then steer it
+through the shares and the charges, and from nothing set to everything set, every draw ends.</p>
+</section>
+
+<section id="more">
+<h2>Where to read more</h2>
+<p>This page describes the four equations and shows none of the proofs. Four companions go further. The links work
+in a copy of the repository, where this page stands in <code>pages/</code>.</p>
+<ul class="more">
+  <li><a href="Grammar%20Calculator.html">The grammar calculator</a>. Type in a grammar with its charges and shares, and it
+  solves the equations and prints the probabilities. Type it with probabilities and the calculator reads that
+  table instead. A token is written in quotes there, as in <code>S → "a" | ⟨S⟩⟨S⟩</code>; a rule's expected charge is
+  called its solved charge, and a table of probabilities a law. Like this page, it is a single file.</li>
+  <li>The book, <a href="../books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.html"><cite>Stochastic Context-Free Grammars and the Harmonic
+  Mean</cite></a>. The full account: the four
+  equations with their hypotheses and proofs, and the operations built on them. In its HTML edition every result
+  links to its machine-checked proof.</li>
+  <li><a href="../lean/README.md">The Lean proofs</a>. Every statement set off on this page under the word <em>Guaranteed</em> is a theorem in the
+  Lean&nbsp;4 library <code>priced-grammars</code>, where its proof is checked by machine.</li>
+  <li><a href="../python/README.md">The reference implementation</a>. The Python package <code>scfg</code> carries out the equations and the
+  operations of the book.</li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+  Copyright &copy; 2015&ndash;2026 Matthew T. Reynolds. All rights reserved.
+</footer>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* ================= the engine ================= */
+// A grammar is {rules: [{name, prods: [{syms: [{ref: i} | {tok: s}], refs: {i: count}}]}]}; rule 0 is the start.
+// charge[i][k] > 0; share[i][k] > 0 with each rule's shares summing to its production count.
+
+function linsolve(A, b) {
+  var n = b.length, a = A.map(function (r, i) { return r.concat([b[i]]); }), c, r, k;
+  for (c = 0; c < n; c++) {
+    var p = c;
+    for (r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+    if (Math.abs(a[p][c]) < 1e-14) return null;
+    if (p !== c) { var t = a[p]; a[p] = a[c]; a[c] = t; }
+    for (r = c + 1; r < n; r++) {
+      var f = a[r][c] / a[c][c];
+      if (f !== 0) for (k = c; k <= n; k++) a[r][k] -= f * a[c][k];
+    }
+  }
+  var x = new Array(n);
+  for (r = n - 1; r >= 0; r--) {
+    var s = a[r][n];
+    for (k = r + 1; k < n; k++) s -= a[r][k] * x[k];
+    x[r] = s / a[r][r];
+  }
+  return x;
+}
+
+// Equation (1′) at a state G.
+function through(g, ch, i, k, G) {
+  var p = g.rules[i].prods[k], v = ch[i][k];
+  for (var j in p.refs) v += p.refs[j] * G[j];
+  return v;
+}
+
+function meanMatrix(g, P) {
+  var n = g.rules.length;
+  return g.rules.map(function (r, i) {
+    var row = new Array(n).fill(0);
+    r.prods.forEach(function (p, k) { for (var j in p.refs) row[j] += P[i][k] * p.refs[j]; });
+    return row;
+  });
+}
+
+// Spectral radius of a nonnegative matrix: rho < s exactly when (sI - M) x = 1 has a solution with x > 0.
+function growth(M) {
+  var n = M.length, hi = 0;
+  M.forEach(function (r) { hi = Math.max(hi, r.reduce(function (a, b) { return a + b; }, 0)); });
+  if (hi === 0) return 0;
+  if (n === 1) return M[0][0];
+  var ones = new Array(n).fill(1), lo = 0;
+  hi *= 1 + 1e-9;
+  function below(s) {
+    var x = linsolve(M.map(function (r, i) { return r.map(function (v, j) { return (i === j ? s : 0) - v; }); }), ones);
+    return !!x && x.every(function (v) { return v > 0 && isFinite(v); });
+  }
+  for (var it = 0; it < 70; it++) { var mid = (lo + hi) / 2; if (below(mid)) hi = mid; else lo = mid; }
+  return (lo + hi) / 2;
+}
+
+// Equations (1′)-(2′) by iteration from zero, then (3′). Near the edge the iteration is slow, and Newton steps finish it:
+// the mean is concave, so a step that stays positive lands at or above the solution and the next ones fall to it.
+function solve(g, ch, sh) {
+  var n = g.rules.length, G = new Array(n).fill(0), steps = 0, ok = false, last = Infinity, round;
+  function sweep(times) {
+    for (var it = 0; it < times; it++) {
+      var d = 0;
+      for (var i = 0; i < n; i++) {
+        var r = g.rules[i], s = 0;
+        for (var k = 0; k < r.prods.length; k++) s += sh[i][k] / through(g, ch, i, k, G);
+        var v = r.prods.length / s;
+        d = Math.max(d, Math.abs(v - G[i]) / v);
+        G[i] = v;
+      }
+      steps++;
+      if (d < 1e-14) return true;
+    }
+    return false;
+  }
+  function newton() {
+    var A = [], b = [];
+    g.rules.forEach(function (r, i) {
+      var row = new Array(n).fill(0), t = r.prods.map(function (p, k) { return through(g, ch, i, k, G); });
+      var mean = r.prods.length / t.reduce(function (a, v, k) { return a + sh[i][k] / v; }, 0);
+      row[i] = 1;
+      r.prods.forEach(function (p, k) { for (var j in p.refs) row[j] -= mean * mean * sh[i][k] * p.refs[j] / (r.prods.length * t[k] * t[k]); });
+      A.push(row); b.push(mean - G[i]);
+    });
+    return linsolve(A, b);
+  }
+  ok = sweep(400);
+  for (round = 0; !ok && round < 400; round++) {
+    var move = newton(), far = 0;
+    if (!move || !move.every(function (v, i) { return G[i] + v > 0 && isFinite(v); })) { ok = sweep(400); last = Infinity; continue; }
+    move.forEach(function (v, i) { G[i] += v; far = Math.max(far, Math.abs(v) / G[i]); });
+    steps++;
+    ok = far < 1e-14 || (far < 1e-9 && far > last / 2);
+    last = far;
+  }
+  var Gp = g.rules.map(function (r, i) { return r.prods.map(function (p, k) { return through(g, ch, i, k, G); }); });
+  var P = g.rules.map(function (r, i) { return r.prods.map(function (p, k) { return sh[i][k] * G[i] / (r.prods.length * Gp[i][k]); }); });
+  var M = meanMatrix(g, P);
+  return { G: G, Gp: Gp, P: P, M: M, rho: growth(M), ok: ok, steps: steps };
+}
+
+// Equation (4): the share vector of a table Q, when the table's spectral radius is below one.
+function readOff(g, ch, Q) {
+  var n = g.rules.length, M = meanMatrix(g, Q), rho = growth(M);
+  if (!(rho < 1 - 1e-9)) return { ok: false, rho: rho };
+  var d = g.rules.map(function (r, i) { return r.prods.reduce(function (a, p, k) { return a + Q[i][k] * ch[i][k]; }, 0); });
+  var A = M.map(function (r, i) { return r.map(function (v, j) { return (i === j ? 1 : 0) - v; }); });
+  var G = linsolve(A, d);
+  if (!G) return { ok: false, rho: rho };
+  var Gp = g.rules.map(function (r, i) { return r.prods.map(function (p, k) { return through(g, ch, i, k, G); }); });
+  var m = g.rules.map(function (r, i) { return r.prods.map(function (p, k) { return r.prods.length * Q[i][k] * Gp[i][k] / G[i]; }); });
+  return { ok: true, rho: rho, G: G, Gp: Gp, m: m };
+}
+
+function draw(g, P, ch, cap) {
+  var stack = [0], size = 0, bill = 0;
+  while (stack.length) {
+    var i = stack.pop(), r = g.rules[i], u = Math.random(), k = 0;
+    while (k < r.prods.length - 1 && u >= P[i][k]) { u -= P[i][k]; k++; }
+    size++; bill += ch[i][k];
+    var syms = r.prods[k].syms;
+    for (var t = 0; t < syms.length; t++) if (syms[t].ref !== undefined) stack.push(syms[t].ref);
+    if (size > cap) return { size: size, bill: bill, cut: true };
+  }
+  return { size: size, bill: bill, cut: false };
+}
+
+function parseGrammar(text) {
+  var raw = [], idx = {}, cur = null;
+  function strip(s) { return s.replace(/^[<⟨]/, "").replace(/[>⟩]$/, ""); }
+  text.split(/\r?\n/).forEach(function (line) {
+    line = line.replace(/#.*$/, "").trim();
+    if (!line) return;
+    var body;
+    if (line[0] === "|") {
+      if (!cur) throw new Error("A line that starts with | continues the rule above it, and there is no rule above.");
+      body = line.slice(1);
+    } else {
+      var m = line.match(/^(\S+?)\s*(?:->|→|::=)\s*(.*)$/);
+      if (!m) throw new Error("Cannot read the line “" + line + "”. Write a rule as  Name -> alternative | alternative");
+      var name = strip(m[1]);
+      if (!(name in idx)) { idx[name] = raw.length; raw.push({ name: name, alts: [] }); }
+      cur = raw[idx[name]]; body = m[2];
+    }
+    body.split("|").forEach(function (a) { cur.alts.push(a.trim().split(/\s+/).filter(Boolean)); });
+  });
+  if (!raw.length) throw new Error("There is no rule here yet.");
+  var rules = raw.map(function (r) {
+    return { name: r.name, prods: r.alts.map(function (alt) {
+      var syms = [], refs = {};
+      alt.forEach(function (s) {
+        if (s === "ε" || s === '""' || s === "''") return;
+        var quoted = /^["']/.test(s), bare = strip(s);
+        if (!quoted && (bare in idx)) { syms.push({ ref: idx[bare] }); refs[idx[bare]] = (refs[idx[bare]] || 0) + 1; }
+        else syms.push({ tok: s.replace(/^["']|["']$/g, "") });
+      });
+      return { syms: syms, refs: refs };
+    }) };
+  });
+  // keep the rules the start reaches
+  var seen = new Array(rules.length).fill(false), todo = [0];
+  seen[0] = true;
+  while (todo.length) { var i = todo.pop(); rules[i].prods.forEach(function (p) { for (var j in p.refs) if (!seen[j]) { seen[j] = true; todo.push(+j); } }); }
+  var dropped = rules.filter(function (r, i) { return !seen[i]; }).map(function (r) { return r.name; });
+  if (dropped.length) {
+    var map = {}, kept = [];
+    rules.forEach(function (r, i) { if (seen[i]) { map[i] = kept.length; kept.push(r); } });
+    kept.forEach(function (r) { r.prods.forEach(function (p) {
+      var nr = {}; for (var j in p.refs) nr[map[j]] = p.refs[j]; p.refs = nr;
+      p.syms.forEach(function (s) { if (s.ref !== undefined) s.ref = map[s.ref]; });
+    }); });
+    rules = kept;
+  }
+  // the test: every rule can finish a derivation
+  var fin = new Array(rules.length).fill(false), moved = true;
+  while (moved) {
+    moved = false;
+    rules.forEach(function (r, i) {
+      if (fin[i]) return;
+      if (r.prods.some(function (p) { for (var j in p.refs) if (!fin[j]) return false; return true; })) { fin[i] = true; moved = true; }
+    });
+  }
+  var stuck = rules.filter(function (r, i) { return !fin[i]; }).map(function (r) { return r.name; });
+  if (stuck.length) throw new Error("No derivation from " + stuck.join(", ") + " can ever finish: every alternative leads back into a rule that cannot finish. Equations (1) and (2) have no solution on such a grammar. Give " + (stuck.length > 1 ? "these rules" : "this rule") + " a way to stop.");
+  var count = rules.reduce(function (a, r) { return a + r.prods.length; }, 0);
+  if (rules.length > 10 || count > 30) throw new Error("The bench holds up to 10 rules and 30 productions; this grammar has " + rules.length + " and " + count + ".");
+  return { rules: rules, dropped: dropped };
+}
+
+/* ================= small helpers ================= */
+var $ = function (id) { return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, parent, text) {
+  var e = document.createElementNS(NS, tag);
+  for (var a in attrs) e.setAttribute(a, attrs[a]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function num(x, d) {
+  if (!isFinite(x)) return "∞";
+  var a = Math.abs(x);
+  if (d !== undefined) return x.toFixed(d);
+  if (a > 0 && a < 5e-4) return "<0.001";
+  if (a >= 10000) return Math.round(x).toLocaleString("en-US");
+  if (a >= 100) return x.toFixed(1);
+  if (a >= 10) return x.toFixed(2);
+  return x.toFixed(3);
+}
+// The numbers below never round into what they are not: a positive probability is not written 0, nor one below one 1.
+function prob3(p) { return share3(p, 1); }
+function share3(m, n) { return m > 0 && m < 5e-4 ? "<0.001" : m < n && m > n - 5e-4 ? ">" + (n - 0.001).toFixed(3) : m.toFixed(3); }
+// a spectral radius: as many digits as it takes to tell it from one
+function radius(r) {
+  var d = 3, text = r.toFixed(d);
+  if (Math.abs(r - 1) < 1e-9) return text;
+  while (+text === 1 && d < 12) text = r.toFixed(++d);
+  return text;
+}
+// text in a picture that names an expected charge: Γ with its bar, drawn as an overline
+function gammaText(attrs, parent, before, after) {
+  var e = S("text", attrs, parent, before);
+  S("tspan", { "text-decoration": "overline" }, e, "Γ");
+  S("tspan", {}, e, after);
+  return e;
+}
+function pts(list) { return list.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); }
+function niceCeil(x) {
+  var e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e;
+}
+// Round tick values for an axis from zero to a niceCeil value.
+function ticks(max) {
+  var lead = Math.round(max / Math.pow(10, Math.floor(Math.log10(max) + 1e-9))), parts = lead === 2 ? 4 : 5, out = [];
+  for (var i = 0; i <= parts; i++) out.push(max * i / parts);
+  return out;
+}
+function tickLabel(v, max) { return max >= 5 ? String(Math.round(v)) : (Math.round(v * 100) / 100).toString(); }
+// Set one coordinate of a vector with a fixed total; the others give way in proportion.
+function setOnSimplex(vec, k, v, total, floor) {
+  var n = vec.length;
+  v = Math.min(total - floor * (n - 1), Math.max(floor, v));
+  var rest = 0, j;
+  for (j = 0; j < n; j++) if (j !== k) rest += vec[j];
+  for (j = 0; j < n; j++) if (j !== k) vec[j] = rest > 0 ? vec[j] * (total - v) / rest : (total - v) / (n - 1);
+  vec[k] = v;
+}
+function prodHTML(g, p) {
+  if (!p.syms.length) return '<span class="tok">ε</span>';
+  return p.syms.map(function (s) {
+    return s.ref !== undefined ? '<span class="ref">⟨' + esc(g.rules[s.ref].name) + '⟩</span>' : '<span class="tok">' + esc(s.tok) + '</span>';
+  }).join(" ");
+}
+
+var PRESETS = [
+  { name: "The loop", text: "S -> a | S S" },
+  { name: "Arithmetic", text: "Expr -> Expr + Term | Term\nTerm -> Term * Factor | Factor\nFactor -> x | ( Expr )" },
+  { name: "Report", text: "Doc -> Section | Section Doc\nSection -> heading | heading List\nList -> item | item List" },
+  { name: "Two mirrors", text: "A -> B B | ε\nB -> A A | ε" }
+];
+PRESETS.forEach(function (p) { p.g = parseGrammar(p.text); });
+function ones(g) { return g.rules.map(function (r) { return r.prods.map(function () { return 1; }); }); }
+
+/* ================= 1. one rule, one probability ================= */
+(function () {
+  var q = $("w1-q"), sizeSvg = $("w1-curve"), endsSvg = $("w1-ends");
+  var L = 38, R = 310, T = 14, B = 196, YMAX = 40;
+  function X(v) { return L + (R - L) * v; }
+  function Ys(v) { return B - (B - T) * Math.min(v, YMAX) / YMAX; }
+  function Ye(v) { return B - (B - T) * v; }
+  // the plot area of either picture: the supercritical half shaded, the boundary at one half, a tick at the current q
+  function frame(svg, Y, yticks, v) {
+    clear(svg);
+    S("rect", { x: X(0.5), y: T, width: R - X(0.5), height: B - T, "class": "shade" }, svg);
+    yticks.forEach(function (y) { S("line", { x1: L, y1: Y(y), x2: R, y2: Y(y), "class": "grid" }, svg); S("text", { x: L - 6, y: Y(y) + 4, "text-anchor": "end", "class": "m" }, svg, String(y)); });
+    S("text", { x: L - 6, y: Y(0) + 4, "text-anchor": "end", "class": "m" }, svg, "0");
+    S("line", { x1: L, y1: B, x2: R, y2: B, "class": "ax" }, svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (x) { S("text", { x: X(x), y: B + 15, "text-anchor": "middle", "class": "m" }, svg, String(x)); });
+    S("text", { x: (L + R) / 2, y: B + 30, "text-anchor": "middle" }, svg, "q");
+    S("line", { x1: X(0.5), y1: T - 4, x2: X(0.5), y2: B, "class": "wall" }, svg);
+    S("line", { x1: X(v), y1: B - 5, x2: X(v), y2: B + 5, style: "stroke:var(--ink);stroke-width:2" }, svg);
+  }
+  function words(svg, x, y, anchor, lines) {
+    lines.forEach(function (t, i) { S("text", { x: x, y: y + 15 * i, "text-anchor": anchor }, svg, t); });
+  }
+  function render() {
+    var v = +q.value, sub = v < 0.5, size = sub ? 1 / (1 - 2 * v) : Infinity, chance = v <= 0.5 ? 1 : (1 - v) / v, x, line;
+    // expected size
+    frame(sizeSvg, Ys, [10, 20, 30, 40], v);
+    words(sizeSvg, X(0.22), Ys(22), "middle", ["subcritical"]);
+    words(sizeSvg, X(0.75), Ys(25), "middle", ["supercritical:", "expected size", "infinite"]);
+    line = [];
+    for (x = 0; x < 0.48751; x += 0.0025) line.push([X(x), Ys(1 / (1 - 2 * x))]);
+    S("polyline", { points: pts(line), "class": "l1" }, sizeSvg);
+    if (sub) {
+      S("circle", { cx: X(v), cy: Ys(size), r: 5.5, "class": "d1 ringed" }, sizeSvg);
+      if (size > YMAX) S("text", { x: X(v) - 9, y: Ys(size) + 16, "text-anchor": "end" }, sizeSvg, "off the scale: " + num(size, 1));
+    }
+    // chance that a draw ends
+    frame(endsSvg, Ye, [0.5, 1], v);
+    words(endsSvg, X(0.22), Ye(0.55), "middle", ["subcritical"]);
+    words(endsSvg, X(0.975), Ye(0.9), "end", ["supercritical"]);
+    line = [[X(0), Ye(1)], [X(0.5), Ye(1)]];
+    for (x = 0.51; x < 1.0001; x += 0.01) line.push([X(x), Ye((1 - x) / x)]);
+    S("polyline", { points: pts(line), "class": "l1" }, endsSvg);
+    S("circle", { cx: X(v), cy: Ye(chance), r: 5.5, "class": "d1 ringed" }, endsSvg);
+    $("w1-qv").textContent = v.toFixed(3);
+    $("w1-phase").textContent = sub ? "subcritical" : v === 0.5 ? "critical" : "supercritical";
+    $("w1-calls").textContent = (2 * v).toFixed(2);
+    $("w1-size").innerHTML = sub ? num(size, 2) + " nodes" : '<span class="bad">infinite</span>';
+    $("w1-chance").innerHTML = chance < 1 ? '<span class="bad">' + chance.toFixed(3) + "</span>" : "1";
+  }
+  q.addEventListener("input", render);
+  render();
+  // the arithmetic grammar at 50/50 in every rule
+  var g = PRESETS[1].g, coin = g.rules.map(function (r) { return r.prods.map(function () { return 1 / r.prods.length; }); });
+  $("arith-rho").textContent = growth(meanMatrix(g, coin)).toFixed(2);
+})();
+
+// the two widest pictures have a second layout for a phone
+var PHONE = window.matchMedia("(max-width: 540px)");
+
+/* ================= 2. the iteration on a balance beam ================= */
+// S -> a | <S><S> at charge one. A production is a circle that sits at its expected charge and pulls with one over it,
+// so the beam balances at the harmonic mean, equation (2). Equation (1) wants the recursive production at
+// 1 + 2 x the rule's expected charge. A pass moves it there; the beam is in balance all the way.
+(function () {
+  var svg = $("w2-svg"), W, L, R, MAX = 10, B, ROW, R0 = 24, EY;   // the width, the axis and the heights: layout() sets them
+  var X = function (v) { return L + (R - L) * v / MAX; };
+  var REST = 2 + Math.sqrt(5);   // where the recursive production settles: 1 + 2 x the rule's expected charge
+  var d = REST, raf = null, wait = null, drag = false, i;
+  var still = !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bal(at) { return 2 / (1 + 1 / at); }   // equation (2) on the pulls 1 and 1/at
+  function want(at) { return 1 + 2 * bal(at); }   // equation (1) at that expected charge of the rule
+  function clamp(v) { return Math.min(MAX, Math.max(1, v)); }
+  function settled() { return Math.abs(want(d) - d) < 5e-4; }
+
+  var back = S("g", {}, svg), dyn = S("g", {}, svg), front = S("g", {}, svg);
+  function layout() {
+    W = PHONE.matches ? 360 : 700; L = PHONE.matches ? 20 : 170; R = PHONE.matches ? 345 : 670;
+    B = PHONE.matches ? 226 : 168; ROW = PHONE.matches ? 80 : 76; EY = B - 8 - R0;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + (B + 58));
+    clear(back); clear(front);
+    S("line", { x1: X(0), y1: B, x2: X(MAX), y2: B, "class": "ax" }, back);
+    for (i = 0; i <= MAX; i++) S("line", { x1: X(i), y1: B, x2: X(i), y2: B + 5, "class": "ax" }, back);
+    S("line", { x1: X(2), y1: 10, x2: X(2), y2: B, "class": "wall" }, back);
+    // the exit production: at 1, pull 1
+    S("line", { x1: X(1), y1: EY, x2: X(1), y2: B, "class": "ax" }, front);
+    S("circle", { cx: X(1), cy: EY, r: R0, "class": "d1 ringed" }, front);
+    var side = PHONE.matches ? { x: 8, y: EY - R0 - 22, "text-anchor": "start" } : { x: X(1) - R0 - 8, y: EY - 2, "text-anchor": "end" };
+    S("text", { x: side.x, y: side.y, "text-anchor": side["text-anchor"], "class": "pl mask" }, front, "exit production");
+    S("text", { x: side.x, y: side.y + 15, "text-anchor": side["text-anchor"], "class": "mask" }, front, "at 1, pulls 1");
+    S("text", { x: X(2) + 6, y: B - 10, "class": "mask", style: "fill:var(--stop)" }, front, "ceiling");
+  }
+  layout();
+  var grip = S("circle", { r: 26, "class": "grip handle", tabindex: 0, role: "slider", "aria-valuemin": 1, "aria-valuemax": MAX,
+    "aria-label": "expected charge through the recursive production; arrow keys move it, Home and End take it to the ends" }, svg);
+
+  function render() {
+    var H = bal(d), wish = want(d), rest = settled(), r = R0 / Math.sqrt(d), rw = R0 / Math.sqrt(wish);
+    var inside = function (x, half) { return Math.min(Math.max(x, half), W - half); };
+    var lx = inside(X(d), 72), wx = inside(X(wish), 72), k;
+    clear(dyn);
+    for (k = 0; k <= MAX; k++) if (Math.abs(X(k) - X(H)) > 15) S("text", { x: X(k), y: B + 19, "text-anchor": "middle", "class": "m" }, dyn, String(k));
+    // where the beam balances
+    S("polygon", { points: pts([[X(H), B + 1], [X(H) - 11, B + 21], [X(H) + 11, B + 21]]), "class": "dk" }, dyn);
+    S("text", { x: X(H), y: B + 37, "text-anchor": "middle", "class": "pl" }, dyn, "balances at " + num(H));
+    S("text", { x: inside(X(H), 76), y: B + 51, "text-anchor": "middle" }, dyn, "the rule's expected charge");
+    // the recursive production, and where equation (1) wants it
+    S("line", { x1: X(d), y1: ROW, x2: X(d), y2: B, "class": "ax" }, dyn);
+    S("circle", { cx: X(wish), cy: ROW, r: rw + 4, "class": "ring" }, dyn);
+    S("text", { x: wx, y: ROW + rw + 21, "text-anchor": "middle", "class": "mask" }, dyn, "equation (1) wants the");
+    S("text", { x: wx, y: ROW + rw + 35, "text-anchor": "middle", "class": "mask" }, dyn, "recursive production here");
+    // at rest, two small arrowheads beside the circle say it can be moved
+    if (rest && !drag) [-1, 1].forEach(function (s) { var x0 = X(d) + s * (rw + 11); S("polygon", { points: pts([[x0 + s * 6, ROW], [x0, ROW - 5], [x0, ROW + 5]]), "class": "nudge" }, dyn); });
+    S("circle", { cx: X(d), cy: ROW, r: r, "class": "d1 ringed" }, dyn);
+    S("text", { x: lx, y: 28, "text-anchor": "middle", "class": "pl mask" }, dyn, "recursive production");
+    S("text", { x: lx, y: 42, "text-anchor": "middle", "class": "mask" }, dyn, "at " + num(d, 2) + ", pulls " + num(1 / d, 2));
+    grip.setAttribute("cx", X(d)); grip.setAttribute("cy", ROW); grip.setAttribute("aria-valuenow", d.toFixed(2));
+    grip.setAttribute("aria-valuetext", "at " + num(d, 2) + "; the beam balances at " + num(H));
+    // the two equations, with the numbers of this moment in them
+    $("w2-at").textContent = num(d);
+    $("w2-l2").textContent = "equation (2): the beam balances at 2 ÷ (1/1 + 1/" + num(d) + ")"; $("w2-h").textContent = num(H);
+    $("w2-l1").textContent = "equation (1): the ring sits at 1 + 2 × " + num(H); $("w2-want").textContent = num(wish);
+  }
+
+  function halt() { if (raf !== null) cancelAnimationFrame(raf); if (wait !== null) clearTimeout(wait); raf = wait = null; }
+  // slide the recursive production to a place, then go on
+  function glide(to, then) {
+    var from = d, t0 = null;
+    if (still || Math.abs(to - from) < 1e-9) { d = to; render(); if (then) then(); return; }
+    function frame(t) {
+      if (t0 === null) t0 = t;
+      var u = Math.min(1, (t - t0) / 520);
+      d = from + (to - from) * u * u * (3 - 2 * u); render();
+      if (u < 1) raf = requestAnimationFrame(frame); else { raf = null; if (then) then(); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  // the passes: each moves the recursive production to where equation (1) wants it, until it is there
+  function run() { halt(); if (settled()) { d = REST; render(); return; } glide(want(d), function () { wait = setTimeout(run, still ? 0 : 180); }); }
+
+  function at(ev) { var b = svg.getBoundingClientRect(); return clamp(((ev.clientX - b.left) * W / b.width - L) * MAX / (R - L)); }
+  grip.addEventListener("pointerdown", function (ev) { halt(); drag = true; grip.setPointerCapture(ev.pointerId); ev.preventDefault(); grip.focus(); });
+  grip.addEventListener("pointermove", function (ev) { if (drag) { d = at(ev); render(); } });
+  grip.addEventListener("pointerup", function () { if (drag) { drag = false; run(); } });
+  grip.addEventListener("pointercancel", function () { drag = false; });
+  // the arrow keys move it; letting go of them lets the loop take over, as letting go of a drag does
+  var ARROWS = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1, Home: -MAX, End: MAX };
+  grip.addEventListener("keydown", function (ev) { var s = ARROWS[ev.key]; if (!s) return; ev.preventDefault(); halt(); d = clamp(d + s); render(); });
+  grip.addEventListener("keyup", function (ev) { if (ARROWS[ev.key]) { halt(); wait = setTimeout(run, 500); } });
+  PHONE.addEventListener("change", function () { layout(); render(); });
+  render();
+})();
+
+/* ================= 3. recursion, priced ================= */
+var EXPS = {};   // the experiments, by the name on their buttons
+
+// Put a label at the first of its candidate places that keeps clear of what is already drawn. A place is
+// [x, y, text-anchor]; marks are points sampled along the lines; boxes are the labels placed so far; frame is the
+// plot area the label has to stay inside. If no place is clear the last one is used.
+function placeLabel(svg, text, places, marks, boxes, frame) {
+  var t = S("text", { x: 0, y: 0, "class": "mask" }, svg, text), m = t.getBBox(), k, i, b, ok = false;
+  for (k = 0; k < places.length && !ok; k++) {
+    b = { x: places[k][0] + m.x - (places[k][2] === "end" ? m.width : 0), y: places[k][1] + m.y, width: m.width, height: m.height };
+    ok = b.x >= frame[0] && b.x + b.width <= frame[2] && b.y >= frame[1] && b.y + b.height <= frame[3];
+    for (i = 0; ok && i < marks.length; i++)
+      ok = !(marks[i][0] > b.x - 4 && marks[i][0] < b.x + b.width + 4 && marks[i][1] > b.y - 3 && marks[i][1] < b.y + b.height + 3);
+    for (i = 0; ok && i < boxes.length; i++)
+      ok = b.x > boxes[i].x + boxes[i].width + 4 || boxes[i].x > b.x + b.width + 4 || b.y > boxes[i].y + boxes[i].height + 2 || boxes[i].y > b.y + b.height + 2;
+  }
+  k--;
+  t.setAttribute("x", places[k][0].toFixed(1)); t.setAttribute("y", places[k][1].toFixed(1)); t.setAttribute("text-anchor", places[k][2]);
+  boxes.push(b);
+  return t;
+}
+// Points every few pixels along a run of straight pieces, for placeLabel to keep clear of.
+function sampled(list, into) {
+  for (var i = 1; i < list.length; i++) {
+    var a = list[i - 1], b = list[i], n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 3));
+    for (var j = 0; j <= n; j++) into.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]);
+  }
+  return into;
+}
+
+// One rule S -> a | <S>...<S>: what the equations o.eq return for the rule against what is put in, with the
+// diagonal, the ceiling, the iteration from zero and, where o.slope is given, a plain average (the line
+// b + slope x). Every mark is named in the picture. Returns where the plain average meets the diagonal.
+var LOOP = { L: 40, R: 274, T: 26, B: 260 };   // a square plot; the margin on its right holds the ceiling's name
+function loopPicture(svg, o) {
+  var L = LOOP.L, R = LOOP.R, T = LOOP.T, B = LOOP.B, max = o.max, plain = o.slope !== undefined, i;
+  var X = function (v) { return L + (R - L) * v / max; }, Y = function (v) { return B - (B - T) * v / max; };
+  var marks = [], boxes = [], frame = [L + 3, T + 2, R - 3, B - 3];
+  clear(svg);
+  (o.ticks || ticks(max)).forEach(function (v) {
+    var lab = o.ticks ? String(v) : tickLabel(v, max);
+    S("line", { x1: L, y1: Y(v), x2: R, y2: Y(v), "class": "grid" }, svg);
+    S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "class": "m" }, svg, lab);
+    S("text", { x: X(v), y: B + 15, "text-anchor": "middle", "class": "m" }, svg, lab);
+  });
+  S("line", { x1: L, y1: B, x2: R, y2: B, "class": "ax" }, svg); S("line", { x1: L, y1: T, x2: L, y2: B, "class": "ax" }, svg);
+  gammaText({ x: (L + R) / 2, y: B + 32, "text-anchor": "middle" }, svg, "value put in for ", "(S)");
+  S("text", { x: L, y: T - 10 }, svg, "value that comes out of " + o.eq);
+  S("line", { x1: X(0), y1: Y(0), x2: X(max), y2: Y(max), "class": "ax" }, svg);
+  sampled([[X(0), Y(0)], [X(max), Y(max)]], marks);
+  if (o.ceil <= max) {
+    S("line", { x1: L, y1: Y(o.ceil), x2: R, y2: Y(o.ceil), "class": "wall" }, svg);
+    S("text", { x: R + 5, y: Y(o.ceil) + 4, style: "fill:var(--stop)" }, svg, "ceiling");
+    sampled([[L, Y(o.ceil)], [R, Y(o.ceil)]], marks);
+  }
+  var xe = plain ? (o.slope > 0 ? Math.min(max, (max - o.b) / o.slope) : max) : 0, ends = null;
+  if (plain && o.b < max) {
+    ends = [[X(0), Y(o.b)], [X(xe), Y(o.b + o.slope * xe)]];
+    S("line", { x1: ends[0][0], y1: ends[0][1], x2: ends[1][0], y2: ends[1][1], "class": "l2d" }, svg);
+    sampled(ends, marks);
+  }
+  var cv = [];
+  for (i = 0; i <= 200; i++) { var x = max * i / 200; cv.push([X(x), Y(Math.min(max, o.F(x)))]); }
+  S("polyline", { points: pts(cv), "class": "l1" }, svg);
+  sampled(cv, marks);
+  var st = [[X(0), Y(0)]], at = 0;
+  for (i = 0; i < o.passes; i++) { var y = o.F(at); st.push([X(at), Y(y)]); st.push([X(y), Y(y)]); at = y; }
+  if (st.length > 1) { S("polyline", { points: pts(st), "class": "l1t" }, svg); sampled(st, marks); }
+  S("circle", { cx: X(o.fix), cy: Y(o.fix), r: 5.5, "class": "d1 ringed" }, svg);
+  var meet = plain && o.slope < 1 ? o.b / (1 - o.slope) : Infinity, dots = [o.fix];
+  if (meet <= max) { S("circle", { cx: X(meet), cy: Y(meet), r: 5, "class": "hollow", stroke: "var(--below)" }, svg); dots.push(meet); }
+  dots.forEach(function (v) { for (i = 0; i < 8; i++) marks.push([X(v) + 7 * Math.cos(i * Math.PI / 4), Y(v) + 7 * Math.sin(i * Math.PI / 4)]); });
+  // the diagonal's name goes under it, low down, where nothing else is drawn
+  placeLabel(svg, "out = in", [0.2, 0.13, 0.28, 0.36].map(function (f) { return [X(f * max) + 9, Y(f * max) + 14, "start"]; }), marks, boxes, frame);
+  // the plain average's name goes beside its line: to its left where there is room, as near the middle of the line
+  // and as close to it as it fits, and otherwise to its right, as high as it fits
+  if (ends && ends[0][1] - ends[1][1] > 1) {
+    var x0 = ends[0][0], y0 = ends[0][1], x1 = ends[1][0], y1 = ends[1][1], mid = (y0 + y1) / 2, places = [], yb, d;
+    var xAt = function (py) { return x0 + (py - y0) * (x1 - x0) / (y1 - y0); };   // the line's x at a height in pixels
+    for (d = 0; d <= 48; d += 8) {
+      for (yb = y1 + 16; yb <= y0; yb += 4) places.push([xAt(yb + 4) - 7 - d, yb, "end", Math.abs(yb - mid) + 1.5 * d]);
+      for (yb = y1 + 16; yb <= y0 + 12; yb += 4) places.push([xAt(Math.max(y1, yb - 12)) + 7 + d, yb, "start", 1000 + (yb - y1) + 1.5 * d]);
+    }
+    places.sort(function (p, q) { return p[3] - q[3]; });
+    placeLabel(svg, "plain average", places, marks, boxes, frame);
+  }
+  return meet;
+}
+function meetHTML(meet) { return isFinite(meet) ? "at " + num(meet) : '<span class="bad">nowhere</span>'; }
+
+// The plain forms: charge one, the plain harmonic mean. The recursive production holds k references to S. The exit
+// production holds j references to a rule T -> t, whose expected charge is 1, so by equation (1) the expected charge
+// through the exit production is e = 1 + j. Ten passes from zero are drawn.
+(function () {
+  var sk = $("w3-k"), se = $("w3-e"), seq = $("w3-seq"), N = 10;
+  function render() {
+    var k = +sk.value, j = +se.value, e = 1 + j, n = N, F = function (x) { return 2 / (1 / e + 1 / (1 + k * x)); };
+    var vals = [0], fix = 0, refs = "", outs = "", i, ceil = 2 * e;
+    // an axis a little taller than the ceiling, in round steps: at most seven of them
+    var step = [0.5, 1, 2, 5, 10].find(function (s) { return 1.1 * ceil / s <= 7; }), MAX = step * Math.ceil(1.1 * ceil / step), TICKS = [];
+    for (i = 0; i * step <= MAX + 1e-9; i++) TICKS.push(i * step);
+    for (i = 0; i < N; i++) vals.push(F(vals[i]));
+    for (i = 0; i < 400; i++) fix = F(fix);
+    for (i = 0; i < k; i++) refs += "⟨S⟩";
+    for (i = 0; i < j; i++) outs += "⟨T⟩";
+    $("w3-gram").textContent = "S → a" + (j ? " " + outs : "") + " | " + refs + (j ? "\nT → t" : "");
+    $("w3-kv").textContent = String(k); $("w3-ev").textContent = String(j);
+    $("w3-ceil").textContent = "2 × " + e + " = " + ceil;
+    var meet = loopPicture($("w3-svg"), { F: F, max: MAX, ticks: TICKS, ceil: ceil, b: (e + 1) / 2, slope: k / 2, passes: n, fix: fix, eq: "(1) and (2)" });
+    // the value after each pass, on the height and the vertical scale of the picture beside it
+    var L = 40, R = 310, T = LOOP.T, B = LOOP.B;
+    var X = function (j) { return L + (R - L) * j / N; }, Y = function (v) { return B - (B - T) * v / MAX; };
+    clear(seq);
+    TICKS.forEach(function (v) { S("line", { x1: L, y1: Y(v), x2: R, y2: Y(v), "class": "grid" }, seq); S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "class": "m" }, seq, String(v)); });
+    S("line", { x1: L, y1: B, x2: R, y2: B, "class": "ax" }, seq);
+    for (i = 0; i <= N; i += 2) S("text", { x: X(i), y: B + 15, "text-anchor": "middle", "class": "m" }, seq, String(i));
+    S("text", { x: (L + R) / 2, y: B + 32, "text-anchor": "middle" }, seq, "iterations");
+    S("text", { x: L, y: T - 10 }, seq, "value after each iteration");
+    S("line", { x1: L, y1: Y(fix), x2: R, y2: Y(fix), "class": "wall", style: "stroke:var(--ink2)" }, seq);
+    S("text", { x: R - 4, y: Y(fix) - 8, "text-anchor": "end" }, seq, "the fixed point: " + fix.toFixed(3));
+    var line = vals.slice(0, n + 1).map(function (v, j) { return [X(j), Y(v)]; });
+    if (line.length > 1) S("polyline", { points: pts(line), "class": "l1t" }, seq);
+    line.forEach(function (p) { S("circle", { cx: p[0], cy: p[1], r: 4, "class": "d1 ringed" }, seq); });
+    var gap = fix - vals[n];
+    $("w3-fix").textContent = fix.toFixed(6);
+    $("w3-nl").textContent = "value after " + (n === 1 ? "1 iteration" : n + " iterations");
+    $("w3-now").textContent = vals[n].toFixed(6);
+    $("w3-gap").textContent = gap < 5e-7 ? "less than a millionth" : gap.toFixed(6);
+    $("w3-slope").textContent = (k / 2).toFixed(2);
+    $("w3-line").innerHTML = meetHTML(meet);
+  }
+  sk.addEventListener("input", render); se.addEventListener("input", render);
+  render();
+})();
+
+// The full forms on the same loop: a share on each production of S -> a | <S><S>, at charge one. The slider is the
+// share of the recursive production, so that it runs the way the probability of the first figure does.
+(function () {
+  var sm = $("w3s-m"), g = PRESETS[0].g;
+  function render() {
+    var ms = +sm.value, ma = 2 - ms, F = function (x) { return 2 / (ma + ms / (1 + 2 * x)); };
+    var sol = solve(g, [[1, 1]], [[ma, ms]]), fix = sol.G[0], ceil = 2 / ma;
+    $("w3s-mv").textContent = ms.toFixed(2); $("w3s-m2").textContent = ma.toFixed(2);
+    var want = Math.max(2, ceil <= 3 * fix ? 1.12 * ceil : 1.7 * fix), max = want <= 2.5 ? 2.5 : niceCeil(want);
+    loopPicture($("w3s-svg"), { F: F, max: max, ceil: ceil, passes: 60, fix: fix, eq: "(1) and (2′)" });
+    $("w3s-ceil").textContent = num(ceil);
+    $("w3s-fix").textContent = num(fix);
+    $("w3s-pr").textContent = prob3(sol.P[0][1]);
+    $("w3s-rho").textContent = radius(sol.rho);
+  }
+  sm.addEventListener("input", render);
+  EXPS["wall-loop"] = function () { sm.value = 1.95; render(); $("w3s").scrollIntoView({ block: "nearest" }); };
+  render();
+})();
+
+/* ================= the bench ================= */
+// One instrument, built four times: with nothing to set, with a share on every production, with a charge on every
+// production, and with both. opt: {charges, shares, draws, centre: the sentence naming what changes are marked
+// against, centreLabel: the words on the button that returns there, exps: {name: set-up(bench) -> sentence}, the
+// experiments that the "Show it" buttons in the text run on this bench, onLoad, onUpdate}.
+function deltaHTML(now, was) {
+  var d = now - was, small = Math.abs(d) < 5e-4;
+  if (Math.abs(d) <= 1e-9 * Math.max(1, Math.abs(was))) return '<span class="dl same">no change</span>';
+  return '<span class="dl">' + (d > 0 ? "▲ " : "▼ ") + (small ? "&lt;0.001" : (d > 0 ? "+" : "−") + num(Math.abs(d))) + "</span>";
+}
+
+function makeBench(root, opt) {
+  var id = root.id, moves = !!(opt.charges || opt.shares), exps = opt.exps || {}, keys = Object.keys(exps);
+  var b = { g: null, ch: null, sh: null, ref: null, sol: null, rows: [], heads: [], dr: null };
+  // the forms of the equations this bench runs: the primed ones carry the charges (1′) and the shares (2′), (3′)
+  var e1 = opt.charges ? "(1′)" : "(1)", e2 = moves ? "(2′)" : "(2)", e3 = moves ? "(3′)" : "(3)";
+  var h = '<div class="ctl"><div class="f" style="flex:0 1 11rem"><label for="' + id + '-g">Grammar</label><select id="' + id + '-g"></select></div>';
+  if (moves) h += '<button type="button" data-do="centre">' + opt.centreLabel + '</button>';
+  h += "</div>";
+  if (moves) h += '<p class="what" data-is="note" aria-live="polite"></p>';
+  h += '<div class="bhead b4" aria-hidden="true"><span>production</span>' +
+    "<span>expected charge through it, equation " + e1 + "</span><span>probability, equation " + e3 + (moves ? ", and its change" : "") + "</span>" +
+    "<span>its part of the rule's expected charge</span></div>";
+  h += '<div data-is="rows"></div>';
+  h += '<div class="gauge"><span>spectral radius <b class="n" data-is="rho"></b></span><span class="m0">0</span>' +
+    '<div class="track" title="from zero to one"><div class="fill" data-is="rhobar"></div></div><span class="m0">1</span><span>below one: every draw ends</span></div>';
+  if (opt.draws) h += '<div class="sub"><h3>Draw from it</h3>' +
+    '<div class="ctl"><button type="button" data-do="d100">Draw 100</button><button type="button" data-do="d1000">Draw 1,000</button>' +
+    '<button type="button" data-do="dreset">Clear the draws</button></div><div class="two">' +
+    '<svg data-is="run" viewBox="0 0 320 204" role="img" aria-label="Running average of the accumulated charge of the draws, against the expected charge of the start rule"></svg>' +
+    '<table class="vals"><tr><td>expected charge of the start rule, <span class="gb">Γ</span></td><td data-is="exp"></td></tr>' +
+    '<tr><td>average accumulated charge of the draws</td><td data-is="avg"></td></tr><tr><td>draws, and how many ended</td><td data-is="ended"></td></tr>' +
+    '<tr><td>largest draw, in nodes</td><td data-is="max"></td></tr></table></div></div>';
+  root.insertAdjacentHTML("beforeend", h);
+  function el(name) { return root.querySelector('[data-is="' + name + '"]'); }
+  var sel = $(id + "-g"), box = el("rows"), note = el("note");
+
+  function build() {
+    var g = b.g;
+    box.innerHTML = ""; b.rows = []; b.heads = [];
+    g.rules.forEach(function (r, i) {
+      var hd = document.createElement("div"); hd.className = "rhead";
+      hd.innerHTML = "<b>" + esc(r.name) + '</b><span>expected charge, equation ' + e2 + ': <span class="gb">Γ</span>(' + esc(r.name) + ') = <b class="n"></b> <span class="dlh"></span></span>';
+      box.appendChild(hd); b.heads.push({ val: hd.querySelector("b.n"), dl: hd.querySelector(".dlh") });
+      b.rows.push(r.prods.map(function (p, k) {
+        var row = document.createElement("div"), n = r.prods.length, what = esc(r.name) + " production " + (k + 1);
+        var knobs =
+          (opt.charges ? '<label class="sl"><span class="kl">charge <i>γ</i></span><input type="range" data-is="c" min="-1" max="1" step="0.01" value="0" aria-label="charge of ' + what + '"><output data-is="cv"></output></label>' : "") +
+          (!opt.shares ? "" : n > 1
+            ? '<label class="sl"><span class="kl">share <i>m</i></span><input type="range" data-is="s" min="0.02" max="' + (n - 0.02 * (n - 1)).toFixed(2) + '" step="0.01" value="1" aria-label="share of ' + what + '"><output data-is="sv"></output></label>'
+            : '<div class="sl"><span class="kl">share <i>m</i></span><output data-is="sv">1.00</output></div>');
+        row.className = "brow b4";
+        row.innerHTML =
+          '<div class="prod">' + prodHTML(g, p) + "</div>" +
+          '<div class="bar wide"><span class="lab">expected charge through it</span><span class="n" data-is="gn"></span><div class="track"><div class="segs"></div><i class="mean"></i></div></div>' +
+          '<div class="bar wide"><span class="lab">probability</span><span class="n" data-is="pn"></span><div class="track"><div class="fill"></div></div>' + (moves ? '<span class="dlp"></span>' : "") + "</div>" +
+          '<div class="part wide"><span class="lab">its part of the rule\'s expected charge</span><span class="n" data-is="xn"></span></div>' +
+          (knobs ? '<div class="knobs">' + knobs + "</div>" : "");
+        box.appendChild(row);
+        var q = function (s) { return row.querySelector(s); };
+        var o = { c: q('input[data-is="c"]'), cOut: q('[data-is="cv"]'), s: q('input[data-is="s"]'), sOut: q('[data-is="sv"]'),
+                  gN: q('[data-is="gn"]'), segs: q(".segs"), mean: q(".mean"), pN: q('[data-is="pn"]'), fill: q(".fill"), dl: q(".dlp"), xN: q('[data-is="xn"]') };
+        if (o.c) o.c.addEventListener("input", function () { b.ch[i][k] = Math.pow(10, +o.c.value); update(); });
+        if (o.s) o.s.addEventListener("input", function () { setOnSimplex(b.sh[i], k, +o.s.value, n, 0.02); sync(); update(); });
+        return o;
+      }));
+    });
+  }
+  // write the state into the sliders
+  function sync() {
+    b.g.rules.forEach(function (r, i) { r.prods.forEach(function (p, k) {
+      var o = b.rows[i][k];
+      if (o.c) o.c.value = Math.log10(b.ch[i][k]);
+      if (o.s && document.activeElement !== o.s) o.s.value = b.sh[i][k];
+    }); });
+  }
+  function hold() { var s = solve(b.g, b.ch, b.sh); b.ref = { G: s.G.slice(), P: s.P.map(function (r) { return r.slice(); }) }; }
+  function update() {
+    var g = b.g, s = solve(g, b.ch, b.sh), max = 0;
+    b.sol = s;
+    s.Gp.forEach(function (r) { r.forEach(function (v) { max = Math.max(max, v); }); });
+    g.rules.forEach(function (r, i) {
+      b.heads[i].val.textContent = num(s.G[i]);
+      if (moves) b.heads[i].dl.innerHTML = deltaHTML(s.G[i], b.ref.G[i]);
+      r.prods.forEach(function (p, k) {
+        var o = b.rows[i][k], html = "";
+        if (o.cOut) o.cOut.textContent = b.ch[i][k].toFixed(2);
+        if (o.sOut) o.sOut.textContent = b.sh[i][k].toFixed(2);
+        o.gN.textContent = num(s.Gp[i][k]);
+        html += '<span class="own" style="width:' + (100 * b.ch[i][k] / max).toFixed(3) + '%" title="its own charge: ' + num(b.ch[i][k]) + '"></span>';
+        for (var j in p.refs) html += '<span class="blw" style="width:' + (100 * p.refs[j] * s.G[j] / max).toFixed(3) + '%" title="' + (p.refs[j] > 1 ? p.refs[j] + " × " : "") + "expected charge of " + esc(g.rules[j].name) + ": " + num(p.refs[j] * s.G[j]) + '"></span>';
+        o.segs.innerHTML = html;
+        o.mean.style.left = "calc(" + (100 * s.G[i] / max).toFixed(3) + "% - 1px)";
+        o.mean.title = "expected charge of " + r.name + ": " + num(s.G[i]);
+        o.pN.textContent = prob3(s.P[i][k]);
+        o.xN.textContent = num(s.P[i][k] * s.Gp[i][k]);   // probability x expected charge: (share / count) x the rule's expected charge
+        o.fill.style.width = (100 * s.P[i][k]).toFixed(2) + "%";
+        if (o.dl) o.dl.innerHTML = deltaHTML(s.P[i][k], b.ref.P[i][k]);
+      });
+    });
+    el("rho").textContent = radius(s.rho);
+    el("rhobar").style.width = (100 * Math.min(1, s.rho)).toFixed(2) + "%";
+    if (opt.draws) drawsReset();
+    if (opt.onUpdate) opt.onUpdate();
+  }
+  b.load = function (i) {
+    sel.value = i; b.g = PRESETS[i].g; b.ch = ones(b.g); b.sh = ones(b.g);
+    build(); hold(); sync();
+    if (opt.onLoad) opt.onLoad();
+    update();
+    if (note) note.textContent = opt.centre;
+  };
+
+  /* draws */
+  function drawsReset() { b.dr = { n: 0, sumB: 0, sumS: 0, max: 0, cut: 0, run: [] }; drawsRender(); }
+  b.addDraws = function (count) {
+    var d = b.dr, s = b.sol;
+    for (var i = 0; i < count; i++) {
+      var one = draw(b.g, s.P, b.ch, 200000);
+      if (one.cut) { d.cut++; continue; }
+      d.n++; d.sumB += one.bill; d.sumS += one.size; d.max = Math.max(d.max, one.size); d.run.push(d.sumB / d.n);
+    }
+    drawsRender();
+  };
+  function drawsRender() {
+    var d = b.dr, s = b.sol, svg = el("run"), G0 = s.G[0];
+    el("exp").textContent = num(G0);
+    el("avg").textContent = d.n ? num(d.sumB / d.n) : "no draws yet";
+    el("ended").innerHTML = d.n + d.cut ? (d.cut ? (d.n + d.cut).toLocaleString("en-US") + "; " + d.cut + " stopped by the page at 200,000 nodes" : d.n.toLocaleString("en-US") + "; all of them") : "no draws yet";
+    el("max").textContent = d.n ? d.max.toLocaleString("en-US") : "no draws yet";
+    clear(svg);
+    var L = 40, R = 310, T = 26, B = 164, N = Math.max(100, d.run.length);
+    var top = G0 * 1.6; d.run.forEach(function (v) { top = Math.max(top, v * 1.05); });
+    top = niceCeil(top);
+    var X = function (i) { return L + (R - L) * i / N; }, Y = function (v) { return B - (B - T) * v / top; };
+    ticks(top).forEach(function (v) { S("line", { x1: L, y1: Y(v), x2: R, y2: Y(v), "class": "grid" }, svg); S("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end", "class": "m" }, svg, tickLabel(v, top)); });
+    S("line", { x1: L, y1: B, x2: R, y2: B, "class": "ax" }, svg);
+    S("text", { x: L, y: B + 15, "class": "m" }, svg, "1"); S("text", { x: R, y: B + 15, "text-anchor": "end", "class": "m" }, svg, N.toLocaleString("en-US"));
+    S("text", { x: (L + R) / 2, y: B + 30, "text-anchor": "middle" }, svg, "draws");
+    S("text", { x: L, y: T - 10 }, svg, "average accumulated charge of the draws so far");
+    S("line", { x1: L, y1: Y(G0), x2: R, y2: Y(G0), "class": "wall", style: "stroke:var(--ink2)" }, svg);
+    var under = d.run.length && d.run[d.run.length - 1] > G0;
+    gammaText({ x: R - 4, y: Y(G0) + (under ? 15 : -6), "text-anchor": "end" }, svg, "", " of the start rule: " + num(G0));
+    if (d.run.length) {
+      var step = Math.max(1, Math.floor(d.run.length / 400)), line = [];
+      for (var i = 0; i < d.run.length; i += step) line.push([X(i + 1), Y(d.run[i])]);
+      line.push([X(d.run.length), Y(d.run[d.run.length - 1])]);
+      S("polyline", { points: pts(line), "class": "l1" }, svg);
+      S("circle", { cx: X(d.run.length), cy: Y(d.run[d.run.length - 1]), r: 4.5, "class": "d1 ringed" }, svg);
+    } else S("text", { x: (L + R) / 2, y: B - 12, "text-anchor": "middle", "class": "m" }, svg, "No draws yet");
+  }
+
+  /* wiring */
+  PRESETS.forEach(function (p, i) { var o = document.createElement("option"); o.value = i; o.textContent = p.name; sel.appendChild(o); });
+  sel.addEventListener("change", function () { b.load(+sel.value); });
+  root.addEventListener("click", function (ev) {
+    var t = ev.target.closest("button[data-do]");
+    if (!t) return;
+    var what = t.getAttribute("data-do");
+    if (what === "centre") { b.ch = ones(b.g); b.sh = ones(b.g); hold(); sync(); update(); note.textContent = opt.centre; }
+    else if (what === "d100") b.addDraws(100);
+    else if (what === "d1000") b.addDraws(1000);
+    else if (what === "dreset") drawsReset();
+  });
+  keys.forEach(function (k) {
+    EXPS[k] = function (btn) {
+      var said = exps[k](b); sync(); update();
+      note.textContent = said + " " + opt.centre;
+      if (!root.contains(btn)) root.scrollIntoView({ block: "start" });
+    };
+  });
+  return b;
+}
+
+/* ================= 4. read a table back ================= */
+var bench = null;   // the bench with shares; the table is read at its grammar, at charge one
+var chartW = { Q: null, rows: [] };
+
+function chartBuild() {
+  var g = bench.g, box = $("cw-rows");
+  box.innerHTML = ""; chartW.rows = [];
+  g.rules.forEach(function (r, i) {
+    var h = document.createElement("div"); h.className = "rhead"; h.innerHTML = "<b>" + esc(r.name) + "</b>"; box.appendChild(h);
+    chartW.rows.push(r.prods.map(function (p, k) {
+      var row = document.createElement("div"), n = r.prods.length; row.className = "brow";
+      row.innerHTML =
+        '<div class="prod">' + prodHTML(g, p) + "</div>" +
+        (n > 1 ? '<label class="sl"><span class="lab">probability, given</span><input type="range" id="cw-q-' + i + "-" + k + '" min="0.01" max="' + (1 - 0.01 * (n - 1)).toFixed(2) + '" step="0.005" aria-label="given probability of ' + esc(r.name) + " production " + (k + 1) + '"><output></output></label>'
+               : '<div class="sl"><span class="lab">probability, given</span><output style="flex:1;text-align:right">1.000</output></div>') +
+        '<div class="sl"><span class="lab">expected charge through it</span><output style="flex:1;text-align:right;font-weight:400"></output></div>' +
+        '<div class="bar wide"><span class="lab">share read off</span><span class="n"></span><div class="track"><div class="fill" style="background:var(--own)"></div><i class="mean" style="background:var(--ink3)"></i></div></div>' +
+        '<div class="bar wide"><span class="lab">priced again</span><span class="n"></span></div>';
+      box.appendChild(row);
+      var outs = row.querySelectorAll("output"), bars = row.querySelectorAll(".bar");
+      var o = { q: row.querySelector("input"), qOut: outs[0], gOut: outs[1], mN: bars[0].querySelector(".n"), fill: bars[0].querySelector(".fill"), tick: bars[0].querySelector(".mean"), back: bars[1].querySelector(".n") };
+      o.tick.style.left = "calc(" + (100 / n).toFixed(3) + "% - 1px)";
+      o.tick.title = "share one";
+      if (o.q) o.q.addEventListener("input", function () { setOnSimplex(chartW.Q[i], k, +o.q.value, 1, 0.01); chartSync(); chartUpdate(); });
+      return o;
+    }));
+  });
+  if (g === PRESETS[1].g) chartW.Q = [[0.3, 0.7], [0.3, 0.7], [0.7, 0.3]];
+  else chartW.Q = solve(g, bench.ch, bench.sh).P;
+  chartSync();
+}
+function chartSync() {
+  bench.g.rules.forEach(function (r, i) { r.prods.forEach(function (p, k) { var o = chartW.rows[i][k]; if (o.q && document.activeElement !== o.q) o.q.value = chartW.Q[i][k]; }); });
+}
+function chartUpdate() {
+  var g = bench.g, Q = chartW.Q, r = readOff(g, bench.ch, Q), back = r.ok ? solve(g, bench.ch, r.m).P : null, gap = 0;
+  g.rules.forEach(function (rule, i) { rule.prods.forEach(function (p, k) {
+    var o = chartW.rows[i][k], n = rule.prods.length;
+    o.qOut.textContent = Q[i][k].toFixed(3);
+    if (r.ok) {
+      o.gOut.textContent = num(r.Gp[i][k]); o.mN.textContent = share3(r.m[i][k], n);
+      o.fill.style.width = (100 * r.m[i][k] / n).toFixed(2) + "%"; o.back.textContent = prob3(back[i][k]);
+      gap = Math.max(gap, Math.abs(back[i][k] - Q[i][k]));
+    } else {
+      // on the grammars here every reference leads into the loop that has no finite expected charge; a production without one keeps its own charge
+      o.gOut.textContent = Object.keys(p.refs).length ? "∞" : num(bench.ch[i][k]);
+      o.mN.textContent = "none"; o.fill.style.width = "0"; o.back.textContent = "—"; }
+  }); });
+  $("cw-rho").textContent = radius(r.rho);
+  $("cw-verdict").innerHTML = r.ok
+    ? '<span class="good">✓ A safe table.</span> It is the pricing of exactly these shares; priced again, it returns to within ' + (gap < 1e-9 ? "a billionth" : gap.toExponential(1)) + "."
+    : '<span class="bad">✕ No share vector prices to this table.</span> Its spectral radius is ' + (Math.abs(r.rho - 1) < 1e-9 ? "one" : "above one") + ", so the expected charge of every rule here is infinite.";
+}
+
+/* ================= the four benches and the experiments ================= */
+(function () {
+  var plain = makeBench($("bench-plain"), { draws: true });
+  bench = makeBench($("bench-shares"), {
+    shares: true, draws: true, centreLabel: "Every share back to one", centre: "Changes are marked against the setting with every share at one.",
+    onLoad: chartBuild, onUpdate: chartUpdate,
+    exps: {
+      share: function (b) { b.load(1); b.sh[1] = [0.5, 1.5]; return "In Term, half a share has moved from ⟨Term⟩ * ⟨Factor⟩ to ⟨Factor⟩."; }
+    }
+  });
+  var priced = makeBench($("bench-charges"), {
+    charges: true, centreLabel: "Every charge back to one", centre: "Changes are marked against the setting with every charge at one.",
+    exps: {
+      cheaper: function (b) { b.load(1); b.ch[2][0] = 0.25; return "Factor → x is at charge 0.25."; },
+      below: function (b) { b.load(2); b.ch[2][0] = 4; b.ch[2][1] = 4; return "The two List productions are at charge 4."; },
+      scale: function (b) { b.load(1); b.ch = b.ch.map(function (r) { return r.map(function () { return 3; }); }); return "Every charge is at 3."; }
+    }
+  });
+  var both = makeBench($("bench-both"), {
+    charges: true, shares: true, draws: true, centreLabel: "Every charge and share back to one", centre: "Changes are marked against the setting with every charge and every share at one."
+  });
+  plain.load(1); plain.addDraws(200);
+  bench.load(1); bench.addDraws(200);
+  priced.load(1);
+  both.load(1); both.addDraws(200);
+  $("cw-bench").addEventListener("click", function () { chartW.Q = bench.sol.P.map(function (r) { return r.slice(); }); chartSync(); chartUpdate(); });
+  $("cw-coin").addEventListener("click", function () { chartW.Q = bench.g.rules.map(function (r) { return r.prods.map(function () { return 1 / r.prods.length; }); }); chartSync(); chartUpdate(); });
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-exp]"), function (btn) {
+    btn.addEventListener("click", function () { EXPS[btn.getAttribute("data-exp")](btn); });
+  });
+})();
+
+/* ================= 5. the share square and the safe tables ================= */
+(function () {
+  var svg = $("mx-svg"), tS = $("mx-t"), g = PRESETS[3].g, ch = ones(g);
+  var pt = { a: [1.98, 1.68], b: [1.68, 1.98] }, drag = null;
+  // the square of shares (BL to BR, T to B) and the square of tables (SL to SR, ST to SB): beside it, or under it on a phone
+  var BL = 56, BR = 316, T = 18, B = 278, W, HIGH, SL, SR, ST, SB, HIT;
+  var bx = function (m) { return BL + (BR - BL) * m / 2; }, by = function (m) { return B - (B - T) * m / 2; };
+  var sx = function (p) { return SL + (SR - SL) * p; }, sy = function (p) { return SB - (SB - ST) * p; };
+  function price(m) { var s = solve(g, ch, [[m[0], 2 - m[0]], [m[1], 2 - m[1]]]); return { P: [s.P[0][0], s.P[1][0]], rho: s.rho }; }
+  function shares(P) { var r = readOff(g, ch, [[P[0], 1 - P[0]], [P[1], 1 - P[1]]]); return r.ok && r.rho < 0.995 ? [r.m[0][0], r.m[1][0]] : null; }
+  var back = S("g", {}, svg), dyn = S("g", {}, svg), hands = S("g", {}, svg);
+  function layout() {
+    var phone = PHONE.matches;
+    W = phone ? 360 : 700; HIGH = phone ? 674 : 330; HIT = phone ? 24 : 16;
+    SL = phone ? BL : 414; SR = SL + 260; ST = phone ? 362 : T; SB = ST + 260;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + HIGH);
+    clear(back);
+    // the grid of share settings, and the same grid carried across by equations (1′) to (3′)
+    var u, v, line;
+    for (v = 0.25; v < 1.99; v += 0.25) {
+      S("line", { x1: bx(v), y1: T, x2: bx(v), y2: B, "class": "net" }, back);
+      S("line", { x1: BL, y1: by(v), x2: BR, y2: by(v), "class": "net" }, back);
+      line = []; for (u = 0.02; u <= 1.981; u += 0.07) line.push(price([v, u]).P);
+      S("polyline", { points: pts(line.map(function (p) { return [sx(p[0]), sy(p[1])]; })), "class": "net" }, back);
+      line = []; for (u = 0.02; u <= 1.981; u += 0.07) line.push(price([u, v]).P);
+      S("polyline", { points: pts(line.map(function (p) { return [sx(p[0]), sy(p[1])]; })), "class": "net" }, back);
+    }
+    S("rect", { x: BL, y: T, width: BR - BL, height: B - T, "class": "ax" }, back);
+    S("rect", { x: SL, y: ST, width: SR - SL, height: SB - ST, "class": "ax" }, back);
+    [0, 1, 2].forEach(function (v) { S("text", { x: bx(v), y: B + 15, "text-anchor": "middle", "class": "m" }, back, String(v)); S("text", { x: BL - 6, y: by(v) + 4, "text-anchor": "end", "class": "m" }, back, String(v)); });
+    [0, 0.5, 1].forEach(function (v) { S("text", { x: sx(v), y: SB + 15, "text-anchor": "middle", "class": "m" }, back, String(v)); S("text", { x: SL - 6, y: sy(v) + 4, "text-anchor": "end", "class": "m" }, back, String(v)); });
+    S("text", { x: (BL + BR) / 2, y: B + 32, "text-anchor": "middle" }, back, "share of A → ⟨B⟩⟨B⟩");
+    S("text", { x: BL - 34, y: (T + B) / 2, "text-anchor": "middle", transform: "rotate(-90 " + (BL - 34) + " " + (T + B) / 2 + ")" }, back, "share of B → ⟨A⟩⟨A⟩");
+    S("text", { x: (SL + SR) / 2, y: SB + 32, "text-anchor": "middle" }, back, "probability of A → ⟨B⟩⟨B⟩");
+    S("text", { x: SL - 34, y: (ST + SB) / 2, "text-anchor": "middle", transform: "rotate(-90 " + (SL - 34) + " " + (ST + SB) / 2 + ")" }, back, "probability of B → ⟨A⟩⟨A⟩");
+    if (phone) {
+      S("text", { x: (BL + BR) / 2 - 20, y: B + 60, "text-anchor": "end" }, back, "↓ (1′) (2′) (3′)");
+      S("text", { x: (BL + BR) / 2 + 20, y: B + 60 }, back, "↑ (4)");
+    } else {
+      S("text", { x: (BR + SL) / 2, y: B + 24, "text-anchor": "middle" }, back, "(1′) (2′) (3′) →");
+      S("text", { x: (BR + SL) / 2, y: B + 42, "text-anchor": "middle" }, back, "← (4)");
+    }
+    var crit = [];
+    for (var x = 0.25; x <= 1.0001; x += 0.005) crit.push([sx(x), sy(Math.min(1, 1 / (4 * x)))]);
+    S("polygon", { points: pts(crit.concat([[sx(1), sy(1)]])), "class": "shade" }, back);
+    S("polyline", { points: pts(crit), "class": "wall" }, back);
+    S("text", { x: sx(0.985), y: sy(0.93), "text-anchor": "end" }, back, "past the curve,");
+    S("text", { x: sx(0.985), y: sy(0.93) + 15, "text-anchor": "end" }, back, "some draws never end");
+    if (H) ["a", "b"].forEach(function (k) { H[k].forEach(function (h) { h.setAttribute("r", HIT); }); });
+  }
+  // a handle is a circle wide enough for a finger, over the dot that shows its place
+  var dots = {}, H = null;
+  function handle(k, label, side) {
+    (dots[k] = dots[k] || []).push(S("circle", { r: 8, "class": (side ? "dk" : "d1") + " ringed" }, hands));
+    return S("circle", { r: HIT, "class": "grip handle", tabindex: 0, role: "slider", "aria-valuemin": 0, "aria-valuemax": side ? 1 : 2, "aria-label": label + "; arrow keys move it" }, svg);
+  }
+  layout();
+  H = { a: [handle("a", "setting 1, its shares", 0), handle("a", "setting 1, its table", 1)], b: [handle("b", "setting 2, its shares", 0), handle("b", "setting 2, its table", 1)] };
+  var lab = { a: [S("text", { "class": "pl" }, hands, "1"), S("text", { "class": "pl" }, hands, "1")], b: [S("text", { "class": "pl" }, hands, "2"), S("text", { "class": "pl" }, hands, "2")] };
+  function render() {
+    var t = +tS.value, A = price(pt.a), Bp = price(pt.b);
+    var mix = [pt.a[0] + (pt.b[0] - pt.a[0]) * t, pt.a[1] + (pt.b[1] - pt.a[1]) * t], SM = price(mix);
+    var RM = [A.P[0] + (Bp.P[0] - A.P[0]) * t, A.P[1] + (Bp.P[1] - A.P[1]) * t], rhoRM = 2 * Math.sqrt(RM[0] * RM[1]);
+    $("mx-tv").textContent = t.toFixed(2);
+    clear(dyn);
+    S("line", { x1: bx(pt.a[0]), y1: by(pt.a[1]), x2: bx(pt.b[0]), y2: by(pt.b[1]), "class": "l1" }, dyn);
+    S("circle", { cx: bx(mix[0]), cy: by(mix[1]), r: 4.5, "class": "d1 ringed" }, dyn);
+    var seg = [];
+    for (var u = 0; u <= 1.0001; u += 0.025) seg.push(price([pt.a[0] + (pt.b[0] - pt.a[0]) * u, pt.a[1] + (pt.b[1] - pt.a[1]) * u]).P);
+    S("line", { x1: sx(A.P[0]), y1: sy(A.P[1]), x2: sx(Bp.P[0]), y2: sy(Bp.P[1]), "class": "l2d" }, dyn);
+    S("polyline", { points: pts(seg.map(function (p) { return [sx(p[0]), sy(p[1])]; })), "class": "l1" }, dyn);
+    S("circle", { cx: sx(SM.P[0]), cy: sy(SM.P[1]), r: 4.5, "class": "d1 ringed" }, dyn);
+    S("circle", { cx: sx(RM[0]), cy: sy(RM[1]), r: 5.5, "class": "hollow", stroke: rhoRM < 1 ? "var(--below)" : "var(--stop)" }, dyn);
+    // name the two mixes where they fall, except where they sit on a setting's own label
+    if (t > 0.08 && t < 0.92) {
+      S("text", { x: sx(SM.P[0]) - 9, y: sy(SM.P[1]) + 16, "text-anchor": "end", "class": "mask" }, dyn, "shares mixed");
+      S("text", { x: sx(RM[0]) + 10, y: sy(RM[1]) - 8, "class": "mask", style: rhoRM < 1 ? "" : "fill:var(--stop)" }, dyn, "tables mixed");
+    }
+    [["a", A], ["b", Bp]].forEach(function (e) {
+      var k = e[0], P = e[1].P;
+      [[bx(pt[k][0]), by(pt[k][1])], [sx(P[0]), sy(P[1])]].forEach(function (c, side) {
+        [H[k][side], dots[k][side]].forEach(function (e) { e.setAttribute("cx", c[0]); e.setAttribute("cy", c[1]); });
+        var v = side ? P : pt[k];
+        H[k][side].setAttribute("aria-valuenow", v[0].toFixed(2));
+        H[k][side].setAttribute("aria-valuetext", (side ? "probabilities " + prob3(v[0]) + " and " + prob3(v[1]) : "shares " + v[0].toFixed(2) + " and " + v[1].toFixed(2)));
+      });
+      lab[k][0].setAttribute("x", bx(pt[k][0]) - 22); lab[k][0].setAttribute("y", by(pt[k][1]) + 4);
+      lab[k][1].setAttribute("x", sx(P[0]) + 12); lab[k][1].setAttribute("y", sy(P[1]) - 9);
+    });
+    var f = prob3;
+    $("mx-a").textContent = "(" + pt.a[0].toFixed(2) + ", " + pt.a[1].toFixed(2) + ")  →  (" + f(A.P[0]) + ", " + f(A.P[1]) + "),  " + radius(A.rho);
+    $("mx-b").textContent = "(" + pt.b[0].toFixed(2) + ", " + pt.b[1].toFixed(2) + ")  →  (" + f(Bp.P[0]) + ", " + f(Bp.P[1]) + "),  " + radius(Bp.rho);
+    $("mx-sm").textContent = "(" + f(SM.P[0]) + ", " + f(SM.P[1]) + "),  " + radius(SM.rho) + "  ✓";
+    $("mx-rm").innerHTML = "(" + esc(f(RM[0])) + ", " + esc(f(RM[1])) + "),  " + (rhoRM < 1 ? radius(rhoRM) : '<span class="bad">' + radius(rhoRM) + "  ✕ not safe</span>");
+  }
+  function clampM(v) { return Math.min(1.99, Math.max(0.01, v)); }
+  function clampP(v) { return Math.min(0.99, Math.max(0.01, v)); }
+  function at(ev, side) {
+    var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * HIGH / r.height;
+    return side ? [clampP((x - SL) / (SR - SL)), clampP((SB - y) / (SB - ST))] : [clampM((x - BL) * 2 / (BR - BL)), clampM((B - y) * 2 / (B - T))];
+  }
+  // a move on the left sets the shares; a move on the right sets the table, and equation (4) reads its shares
+  function moveTo(k, side, where) {
+    if (!side) { pt[k] = where; render(); return; }
+    var m = shares(where);
+    if (m && m[0] > 0.01 && m[0] < 1.99 && m[1] > 0.01 && m[1] < 1.99) { pt[k] = m; render(); }
+  }
+  ["a", "b"].forEach(function (k) { [0, 1].forEach(function (side) {
+    var h = H[k][side];
+    // where two handles overlap, the press takes the nearer one
+    h.addEventListener("pointerdown", function (ev) {
+      var gone = function (e) { var b = e.getBoundingClientRect(); return Math.hypot(b.left + b.width / 2 - ev.clientX, b.top + b.height / 2 - ev.clientY); };
+      var near = gone(H.a[side]) < gone(H.b[side]) ? "a" : gone(H.a[side]) > gone(H.b[side]) ? "b" : k;
+      drag = { by: h, k: near }; h.setPointerCapture(ev.pointerId); ev.preventDefault(); H[near][side].focus();
+    });
+    h.addEventListener("pointermove", function (ev) { if (drag && drag.by === h) moveTo(drag.k, side, at(ev, side)); });
+    h.addEventListener("pointerup", function () { drag = null; });
+    h.addEventListener("pointercancel", function () { drag = null; });
+    h.addEventListener("keydown", function (ev) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], Home: [-1, 0], End: [1, 0] }[ev.key], far = ev.key === "Home" || ev.key === "End";
+      if (!d) return;
+      ev.preventDefault();
+      // Home and End go as far as the shares, or the safe tables, reach
+      for (var step = 0; step < (far ? 100 : 1); step++)
+      if (!side) moveTo(k, 0, [clampM(pt[k][0] + 0.02 * d[0]), clampM(pt[k][1] + 0.02 * d[1])]);
+      else { var P = price(pt[k]).P; moveTo(k, 1, [clampP(P[0] + 0.01 * d[0]), clampP(P[1] + 0.01 * d[1])]); }
+    });
+  }); });
+  tS.addEventListener("input", render);
+  PHONE.addEventListener("change", function () { layout(); render(); });
+  render();
+})();
+
+window.PricingPage = { parseGrammar: parseGrammar, solve: solve, readOff: readOff, growth: growth, meanMatrix: meanMatrix, presets: PRESETS };
+})();
+</script>
+</body>
+</html>

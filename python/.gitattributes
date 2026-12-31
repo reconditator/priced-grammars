@@ -1,0 +1,3 @@
+grammars/real/antlr/** linguist-vendored
+grammars/real/*.json linguist-generated
+docs/BOOK_LABELS.tsv linguist-generated

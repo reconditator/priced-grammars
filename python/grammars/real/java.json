@@ -1,0 +1,3075 @@
+{
+"<compilationunit>": [
+[
+"<packageDeclaration_opt>",
+"<compilationunit_group_1_star>",
+"<compilationunit_group_2_star>",
+"EOF"
+],
+[
+"<modularCompulationUnit>",
+"EOF"
+]
+],
+"<packageDeclaration_opt>": [
+[
+"<packageDeclaration>"
+],
+[]
+],
+"<compilationunit_group_1>": [
+[
+"<importDeclaration>"
+],
+[
+";"
+]
+],
+"<compilationunit_group_1_star>": [
+[
+"<compilationunit_group_1>",
+"<compilationunit_group_1_star>"
+],
+[]
+],
+"<compilationunit_group_2>": [
+[
+"<typeDeclaration>"
+],
+[
+";"
+]
+],
+"<compilationunit_group_2_star>": [
+[
+"<compilationunit_group_2>",
+"<compilationunit_group_2_star>"
+],
+[]
+],
+"<importDeclaration_star>": [
+[
+"<importDeclaration>",
+"<importDeclaration_star>"
+],
+[]
+],
+"<modularCompulationUnit>": [
+[
+"<importDeclaration_star>",
+"<moduleDeclaration>"
+]
+],
+"<annotation_star>": [
+[
+"<annotation>",
+"<annotation_star>"
+],
+[]
+],
+"<packageDeclaration>": [
+[
+"<annotation_star>",
+"package",
+"<qualifiedName>",
+";"
+]
+],
+"<static_opt>": [
+[
+"static"
+],
+[]
+],
+"<importDeclaration_group_1>": [
+[
+".",
+"*"
+]
+],
+"<importDeclaration_group_1_opt>": [
+[
+"<importDeclaration_group_1>"
+],
+[]
+],
+"<importDeclaration>": [
+[
+"import",
+"<static_opt>",
+"<qualifiedName>",
+"<importDeclaration_group_1_opt>",
+";"
+]
+],
+"<classOrInterfaceModifier_star>": [
+[
+"<classOrInterfaceModifier>",
+"<classOrInterfaceModifier_star>"
+],
+[]
+],
+"<typeDeclaration_group_1>": [
+[
+"<classDeclaration>"
+],
+[
+"<enumDeclaration>"
+],
+[
+"<interfaceDeclaration>"
+],
+[
+"<annotationTypeDeclaration>"
+],
+[
+"<recordDeclaration>"
+]
+],
+"<typeDeclaration>": [
+[
+"<classOrInterfaceModifier_star>",
+"<typeDeclaration_group_1>"
+]
+],
+"<modifier>": [
+[
+"<classOrInterfaceModifier>"
+],
+[
+"native"
+],
+[
+"synchronized"
+],
+[
+"transient"
+],
+[
+"volatile"
+]
+],
+"<classOrInterfaceModifier>": [
+[
+"<annotation>"
+],
+[
+"public"
+],
+[
+"protected"
+],
+[
+"private"
+],
+[
+"static"
+],
+[
+"abstract"
+],
+[
+"final"
+],
+[
+"strictfp"
+],
+[
+"sealed"
+],
+[
+"non-sealed"
+]
+],
+"<variableModifier>": [
+[
+"final"
+],
+[
+"<annotation>"
+]
+],
+"<typeParameters_opt>": [
+[
+"<typeParameters>"
+],
+[]
+],
+"<classDeclaration_group_1>": [
+[
+"extends",
+"<typeType>"
+]
+],
+"<classDeclaration_group_1_opt>": [
+[
+"<classDeclaration_group_1>"
+],
+[]
+],
+"<classDeclaration_group_2>": [
+[
+"implements",
+"<typeList>"
+]
+],
+"<classDeclaration_group_2_opt>": [
+[
+"<classDeclaration_group_2>"
+],
+[]
+],
+"<classDeclaration_group_3>": [
+[
+"permits",
+"<typeList>"
+]
+],
+"<classDeclaration_group_3_opt>": [
+[
+"<classDeclaration_group_3>"
+],
+[]
+],
+"<classDeclaration>": [
+[
+"class",
+"<identifier>",
+"<typeParameters_opt>",
+"<classDeclaration_group_1_opt>",
+"<classDeclaration_group_2_opt>",
+"<classDeclaration_group_3_opt>",
+"<classBody>"
+]
+],
+"<typeParameters_group_1>": [
+[
+",",
+"<typeParameter>"
+]
+],
+"<typeParameters_group_1_star>": [
+[
+"<typeParameters_group_1>",
+"<typeParameters_group_1_star>"
+],
+[]
+],
+"<typeParameters>": [
+[
+"<",
+"<typeParameter>",
+"<typeParameters_group_1_star>",
+">"
+]
+],
+"<typeParameter_group_1>": [
+[
+"extends",
+"<annotation_star>",
+"<typeBound>"
+]
+],
+"<typeParameter_group_1_opt>": [
+[
+"<typeParameter_group_1>"
+],
+[]
+],
+"<typeParameter>": [
+[
+"<annotation_star>",
+"<identifier>",
+"<typeParameter_group_1_opt>"
+]
+],
+"<typeBound_group_1>": [
+[
+"&",
+"<typeType>"
+]
+],
+"<typeBound_group_1_star>": [
+[
+"<typeBound_group_1>",
+"<typeBound_group_1_star>"
+],
+[]
+],
+"<typeBound>": [
+[
+"<typeType>",
+"<typeBound_group_1_star>"
+]
+],
+"<enumDeclaration_group_1>": [
+[
+"implements",
+"<typeList>"
+]
+],
+"<enumDeclaration_group_1_opt>": [
+[
+"<enumDeclaration_group_1>"
+],
+[]
+],
+"<enumConstants_opt>": [
+[
+"<enumConstants>"
+],
+[]
+],
+"<lit_x2c_opt>": [
+[
+","
+],
+[]
+],
+"<enumBodyDeclarations_opt>": [
+[
+"<enumBodyDeclarations>"
+],
+[]
+],
+"<enumDeclaration>": [
+[
+"enum",
+"<identifier>",
+"<enumDeclaration_group_1_opt>",
+"{",
+"<enumConstants_opt>",
+"<lit_x2c_opt>",
+"<enumBodyDeclarations_opt>",
+"}"
+]
+],
+"<enumConstants_group_1>": [
+[
+",",
+"<enumConstant>"
+]
+],
+"<enumConstants_group_1_star>": [
+[
+"<enumConstants_group_1>",
+"<enumConstants_group_1_star>"
+],
+[]
+],
+"<enumConstants>": [
+[
+"<enumConstant>",
+"<enumConstants_group_1_star>"
+]
+],
+"<arguments_opt>": [
+[
+"<arguments>"
+],
+[]
+],
+"<classBody_opt>": [
+[
+"<classBody>"
+],
+[]
+],
+"<enumConstant>": [
+[
+"<annotation_star>",
+"<identifier>",
+"<arguments_opt>",
+"<classBody_opt>"
+]
+],
+"<classBodyDeclaration_star>": [
+[
+"<classBodyDeclaration>",
+"<classBodyDeclaration_star>"
+],
+[]
+],
+"<enumBodyDeclarations>": [
+[
+";",
+"<classBodyDeclaration_star>"
+]
+],
+"<interfaceDeclaration_group_1>": [
+[
+"extends",
+"<typeList>"
+]
+],
+"<interfaceDeclaration_group_1_opt>": [
+[
+"<interfaceDeclaration_group_1>"
+],
+[]
+],
+"<interfaceDeclaration_group_2>": [
+[
+"permits",
+"<typeList>"
+]
+],
+"<interfaceDeclaration_group_2_opt>": [
+[
+"<interfaceDeclaration_group_2>"
+],
+[]
+],
+"<interfaceDeclaration>": [
+[
+"interface",
+"<identifier>",
+"<typeParameters_opt>",
+"<interfaceDeclaration_group_1_opt>",
+"<interfaceDeclaration_group_2_opt>",
+"<interfaceBody>"
+]
+],
+"<classBody>": [
+[
+"{",
+"<classBodyDeclaration_star>",
+"}"
+]
+],
+"<interfaceBodyDeclaration_star>": [
+[
+"<interfaceBodyDeclaration>",
+"<interfaceBodyDeclaration_star>"
+],
+[]
+],
+"<interfaceBody>": [
+[
+"{",
+"<interfaceBodyDeclaration_star>",
+"}"
+]
+],
+"<modifier_star>": [
+[
+"<modifier>",
+"<modifier_star>"
+],
+[]
+],
+"<classBodyDeclaration>": [
+[
+";"
+],
+[
+"<static_opt>",
+"<block>"
+],
+[
+"<modifier_star>",
+"<memberDeclaration>"
+]
+],
+"<memberDeclaration>": [
+[
+"<recordDeclaration>"
+],
+[
+"<methodDeclaration>"
+],
+[
+"<genericMethodDeclaration>"
+],
+[
+"<fieldDeclaration>"
+],
+[
+"<constructorDeclaration>"
+],
+[
+"<genericConstructorDeclaration>"
+],
+[
+"<interfaceDeclaration>"
+],
+[
+"<annotationTypeDeclaration>"
+],
+[
+"<classDeclaration>"
+],
+[
+"<enumDeclaration>"
+]
+],
+"<methodDeclaration_group_1>": [
+[
+"[",
+"]"
+]
+],
+"<methodDeclaration_group_1_star>": [
+[
+"<methodDeclaration_group_1>",
+"<methodDeclaration_group_1_star>"
+],
+[]
+],
+"<methodDeclaration_group_2>": [
+[
+"throws",
+"<qualifiedNameList>"
+]
+],
+"<methodDeclaration_group_2_opt>": [
+[
+"<methodDeclaration_group_2>"
+],
+[]
+],
+"<methodDeclaration>": [
+[
+"<typeTypeOrVoid>",
+"<identifier>",
+"<formalParameters>",
+"<methodDeclaration_group_1_star>",
+"<methodDeclaration_group_2_opt>",
+"<methodBody>"
+]
+],
+"<methodBody>": [
+[
+"<block>"
+],
+[
+";"
+]
+],
+"<typeTypeOrVoid>": [
+[
+"<typeType>"
+],
+[
+"void"
+]
+],
+"<genericMethodDeclaration>": [
+[
+"<typeParameters>",
+"<methodDeclaration>"
+]
+],
+"<genericConstructorDeclaration>": [
+[
+"<typeParameters>",
+"<constructorDeclaration>"
+]
+],
+"<constructorDeclaration_group_1>": [
+[
+"throws",
+"<qualifiedNameList>"
+]
+],
+"<constructorDeclaration_group_1_opt>": [
+[
+"<constructorDeclaration_group_1>"
+],
+[]
+],
+"<constructorDeclaration>": [
+[
+"<identifier>",
+"<formalParameters>",
+"<constructorDeclaration_group_1_opt>",
+"<block>"
+]
+],
+"<compactConstructorDeclaration>": [
+[
+"<modifier_star>",
+"<identifier>",
+"<block>"
+]
+],
+"<fieldDeclaration>": [
+[
+"<typeType>",
+"<variableDeclarators>",
+";"
+]
+],
+"<interfaceBodyDeclaration>": [
+[
+"<modifier_star>",
+"<interfaceMemberDeclaration>"
+],
+[
+";"
+]
+],
+"<interfaceMemberDeclaration>": [
+[
+"<recordDeclaration>"
+],
+[
+"<constDeclaration>"
+],
+[
+"<interfaceMethodDeclaration>"
+],
+[
+"<genericInterfaceMethodDeclaration>"
+],
+[
+"<interfaceDeclaration>"
+],
+[
+"<annotationTypeDeclaration>"
+],
+[
+"<classDeclaration>"
+],
+[
+"<enumDeclaration>"
+]
+],
+"<constDeclaration_group_1>": [
+[
+",",
+"<constantDeclarator>"
+]
+],
+"<constDeclaration_group_1_star>": [
+[
+"<constDeclaration_group_1>",
+"<constDeclaration_group_1_star>"
+],
+[]
+],
+"<constDeclaration>": [
+[
+"<typeType>",
+"<constantDeclarator>",
+"<constDeclaration_group_1_star>",
+";"
+]
+],
+"<constantDeclarator_group_1>": [
+[
+"[",
+"]"
+]
+],
+"<constantDeclarator_group_1_star>": [
+[
+"<constantDeclarator_group_1>",
+"<constantDeclarator_group_1_star>"
+],
+[]
+],
+"<constantDeclarator>": [
+[
+"<identifier>",
+"<constantDeclarator_group_1_star>",
+"=",
+"<variableInitializer>"
+]
+],
+"<interfaceMethodModifier_star>": [
+[
+"<interfaceMethodModifier>",
+"<interfaceMethodModifier_star>"
+],
+[]
+],
+"<interfaceMethodDeclaration>": [
+[
+"<interfaceMethodModifier_star>",
+"<interfaceCommonBodyDeclaration>"
+]
+],
+"<interfaceMethodModifier>": [
+[
+"<annotation>"
+],
+[
+"public"
+],
+[
+"abstract"
+],
+[
+"default"
+],
+[
+"static"
+],
+[
+"strictfp"
+]
+],
+"<genericInterfaceMethodDeclaration>": [
+[
+"<interfaceMethodModifier_star>",
+"<typeParameters>",
+"<interfaceCommonBodyDeclaration>"
+]
+],
+"<interfaceCommonBodyDeclaration_group_1>": [
+[
+"[",
+"]"
+]
+],
+"<interfaceCommonBodyDeclaration_group_1_star>": [
+[
+"<interfaceCommonBodyDeclaration_group_1>",
+"<interfaceCommonBodyDeclaration_group_1_star>"
+],
+[]
+],
+"<interfaceCommonBodyDeclaration_group_2>": [
+[
+"throws",
+"<qualifiedNameList>"
+]
+],
+"<interfaceCommonBodyDeclaration_group_2_opt>": [
+[
+"<interfaceCommonBodyDeclaration_group_2>"
+],
+[]
+],
+"<interfaceCommonBodyDeclaration>": [
+[
+"<annotation_star>",
+"<typeTypeOrVoid>",
+"<identifier>",
+"<formalParameters>",
+"<interfaceCommonBodyDeclaration_group_1_star>",
+"<interfaceCommonBodyDeclaration_group_2_opt>",
+"<methodBody>"
+]
+],
+"<variableDeclarators_group_1>": [
+[
+",",
+"<variableDeclarator>"
+]
+],
+"<variableDeclarators_group_1_star>": [
+[
+"<variableDeclarators_group_1>",
+"<variableDeclarators_group_1_star>"
+],
+[]
+],
+"<variableDeclarators>": [
+[
+"<variableDeclarator>",
+"<variableDeclarators_group_1_star>"
+]
+],
+"<variableDeclarator_group_1>": [
+[
+"=",
+"<variableInitializer>"
+]
+],
+"<variableDeclarator_group_1_opt>": [
+[
+"<variableDeclarator_group_1>"
+],
+[]
+],
+"<variableDeclarator>": [
+[
+"<variableDeclaratorId>",
+"<variableDeclarator_group_1_opt>"
+]
+],
+"<variableDeclaratorId_group_1>": [
+[
+"[",
+"]"
+]
+],
+"<variableDeclaratorId_group_1_star>": [
+[
+"<variableDeclaratorId_group_1>",
+"<variableDeclaratorId_group_1_star>"
+],
+[]
+],
+"<variableDeclaratorId>": [
+[
+"<identifier>",
+"<variableDeclaratorId_group_1_star>"
+]
+],
+"<variableInitializer>": [
+[
+"<arrayInitializer>"
+],
+[
+"<expression>"
+]
+],
+"<arrayInitializer_group_2>": [
+[
+",",
+"<variableInitializer>"
+]
+],
+"<arrayInitializer_group_2_star>": [
+[
+"<arrayInitializer_group_2>",
+"<arrayInitializer_group_2_star>"
+],
+[]
+],
+"<arrayInitializer_group_1>": [
+[
+"<variableInitializer>",
+"<arrayInitializer_group_2_star>",
+"<lit_x2c_opt>"
+]
+],
+"<arrayInitializer_group_1_opt>": [
+[
+"<arrayInitializer_group_1>"
+],
+[]
+],
+"<arrayInitializer>": [
+[
+"{",
+"<arrayInitializer_group_1_opt>",
+"}"
+]
+],
+"<classType_group_2>": [
+[
+"<packageName>",
+".",
+"<annotation_star>"
+]
+],
+"<classType_group_2_opt>": [
+[
+"<classType_group_2>"
+],
+[]
+],
+"<typeArguments_opt>": [
+[
+"<typeArguments>"
+],
+[]
+],
+"<classType_group_1>": [
+[
+"<classType_group_2_opt>",
+"<typeIdentifier>",
+"<typeArguments_opt>"
+]
+],
+"<classType_group_1_star>": [
+[
+"<classType_group_1>",
+"<classType_group_1_star>"
+],
+[]
+],
+"<classType_group_1_plus>": [
+[
+"<classType_group_1>",
+"<classType_group_1_star>"
+]
+],
+"<classType_group_3>": [
+[
+".",
+"<annotation_star>",
+"<typeIdentifier>",
+"<typeArguments_opt>"
+]
+],
+"<classType_group_3_star>": [
+[
+"<classType_group_3>",
+"<classType_group_3_star>"
+],
+[]
+],
+"<classType>": [
+[
+"<classType_group_1_plus>",
+"<classType_group_3_star>"
+]
+],
+"<packageName_group_1>": [
+[
+".",
+"<identifier>"
+]
+],
+"<packageName_group_1_star>": [
+[
+"<packageName_group_1>",
+"<packageName_group_1_star>"
+],
+[]
+],
+"<packageName>": [
+[
+"<identifier>",
+"<packageName_group_1_star>"
+]
+],
+"<typeArgument_group_2>": [
+[
+"extends"
+],
+[
+"super"
+]
+],
+"<typeArgument_group_1>": [
+[
+"<typeArgument_group_2>",
+"<typeType>"
+]
+],
+"<typeArgument_group_1_opt>": [
+[
+"<typeArgument_group_1>"
+],
+[]
+],
+"<typeArgument>": [
+[
+"<typeType>"
+],
+[
+"<annotation_star>",
+"?",
+"<typeArgument_group_1_opt>"
+]
+],
+"<qualifiedNameList_group_1>": [
+[
+",",
+"<qualifiedName>"
+]
+],
+"<qualifiedNameList_group_1_star>": [
+[
+"<qualifiedNameList_group_1>",
+"<qualifiedNameList_group_1_star>"
+],
+[]
+],
+"<qualifiedNameList>": [
+[
+"<qualifiedName>",
+"<qualifiedNameList_group_1_star>"
+]
+],
+"<formalParameters_group_2>": [
+[
+"<receiverParameter>"
+],
+[
+"<formalParameter>"
+]
+],
+"<formalParameters_group_3>": [
+[
+",",
+"<formalParameterList>"
+]
+],
+"<formalParameters_group_3_star>": [
+[
+"<formalParameters_group_3>",
+"<formalParameters_group_3_star>"
+],
+[]
+],
+"<formalParameters_group_1>": [
+[
+"<formalParameters_group_2>",
+"<formalParameters_group_3_star>"
+]
+],
+"<formalParameters_group_1_opt>": [
+[
+"<formalParameters_group_1>"
+],
+[]
+],
+"<formalParameters>": [
+[
+"(",
+"<formalParameters_group_1_opt>",
+")"
+]
+],
+"<receiverParameter_group_1>": [
+[
+"<identifier>",
+"."
+]
+],
+"<receiverParameter_group_1_star>": [
+[
+"<receiverParameter_group_1>",
+"<receiverParameter_group_1_star>"
+],
+[]
+],
+"<receiverParameter>": [
+[
+"<typeType>",
+"<receiverParameter_group_1_star>",
+"this"
+]
+],
+"<formalParameterList_group_1>": [
+[
+",",
+"<formalParameter>"
+]
+],
+"<formalParameterList_group_1_star>": [
+[
+"<formalParameterList_group_1>",
+"<formalParameterList_group_1_star>"
+],
+[]
+],
+"<formalParameterList>": [
+[
+"<formalParameter>",
+"<formalParameterList_group_1_star>"
+]
+],
+"<variableModifier_star>": [
+[
+"<variableModifier>",
+"<variableModifier_star>"
+],
+[]
+],
+"<formalParameter_group_1>": [
+[
+"<annotation_star>",
+"..."
+]
+],
+"<formalParameter_group_1_opt>": [
+[
+"<formalParameter_group_1>"
+],
+[]
+],
+"<formalParameter>": [
+[
+"<variableModifier_star>",
+"<typeType>",
+"<formalParameter_group_1_opt>",
+"<variableDeclaratorId>"
+]
+],
+"<lambdaLVTIList_group_1>": [
+[
+",",
+"<lambdaLVTIParameter>"
+]
+],
+"<lambdaLVTIList_group_1_star>": [
+[
+"<lambdaLVTIList_group_1>",
+"<lambdaLVTIList_group_1_star>"
+],
+[]
+],
+"<lambdaLVTIList>": [
+[
+"<lambdaLVTIParameter>",
+"<lambdaLVTIList_group_1_star>"
+]
+],
+"<lambdaLVTIParameter>": [
+[
+"<variableModifier_star>",
+"var",
+"<identifier>"
+]
+],
+"<qualifiedName_group_1>": [
+[
+".",
+"<identifier>"
+]
+],
+"<qualifiedName_group_1_star>": [
+[
+"<qualifiedName_group_1>",
+"<qualifiedName_group_1_star>"
+],
+[]
+],
+"<qualifiedName>": [
+[
+"<identifier>",
+"<qualifiedName_group_1_star>"
+]
+],
+"<literal>": [
+[
+"<integerLiteral>"
+],
+[
+"<floatLiteral>"
+],
+[
+"CHAR_LITERAL"
+],
+[
+"STRING_LITERAL"
+],
+[
+"BOOL_LITERAL"
+],
+[
+"null"
+],
+[
+"TEXT_BLOCK"
+]
+],
+"<integerLiteral>": [
+[
+"DECIMAL_LITERAL"
+],
+[
+"HEX_LITERAL"
+],
+[
+"OCT_LITERAL"
+],
+[
+"BINARY_LITERAL"
+]
+],
+"<floatLiteral>": [
+[
+"FLOAT_LITERAL"
+],
+[
+"HEX_FLOAT_LITERAL"
+]
+],
+"<altAnnotationQualifiedName_group_1>": [
+[
+"<identifier>",
+"."
+]
+],
+"<altAnnotationQualifiedName_group_1_star>": [
+[
+"<altAnnotationQualifiedName_group_1>",
+"<altAnnotationQualifiedName_group_1_star>"
+],
+[]
+],
+"<altAnnotationQualifiedName>": [
+[
+"<altAnnotationQualifiedName_group_1_star>",
+"@",
+"<identifier>"
+]
+],
+"<annotationFieldValues_opt>": [
+[
+"<annotationFieldValues>"
+],
+[]
+],
+"<annotation>": [
+[
+"@",
+"<qualifiedName>",
+"<annotationFieldValues_opt>"
+]
+],
+"<annotationFieldValues_group_2>": [
+[
+",",
+"<annotationFieldValue>"
+]
+],
+"<annotationFieldValues_group_2_star>": [
+[
+"<annotationFieldValues_group_2>",
+"<annotationFieldValues_group_2_star>"
+],
+[]
+],
+"<annotationFieldValues_group_1>": [
+[
+"<annotationFieldValue>",
+"<annotationFieldValues_group_2_star>"
+]
+],
+"<annotationFieldValues_group_1_opt>": [
+[
+"<annotationFieldValues_group_1>"
+],
+[]
+],
+"<annotationFieldValues>": [
+[
+"(",
+"<annotationFieldValues_group_1_opt>",
+")"
+]
+],
+"<annotationFieldValue>": [
+[
+"<annotationValue>"
+],
+[
+"<identifier>",
+"=",
+"<annotationValue>"
+]
+],
+"<annotationValue_group_2>": [
+[
+",",
+"<annotationValue>"
+]
+],
+"<annotationValue_group_2_star>": [
+[
+"<annotationValue_group_2>",
+"<annotationValue_group_2_star>"
+],
+[]
+],
+"<annotationValue_group_1>": [
+[
+"<annotationValue>",
+"<annotationValue_group_2_star>"
+]
+],
+"<annotationValue_group_1_opt>": [
+[
+"<annotationValue_group_1>"
+],
+[]
+],
+"<annotationValue>": [
+[
+"<expression>"
+],
+[
+"<annotation>"
+],
+[
+"{",
+"<annotationValue_group_1_opt>",
+"<lit_x2c_opt>",
+"}"
+]
+],
+"<elementValue>": [
+[
+"<expression>"
+],
+[
+"<annotation>"
+],
+[
+"<elementValueArrayInitializer>"
+]
+],
+"<elementValueArrayInitializer_group_2>": [
+[
+",",
+"<elementValue>"
+]
+],
+"<elementValueArrayInitializer_group_2_star>": [
+[
+"<elementValueArrayInitializer_group_2>",
+"<elementValueArrayInitializer_group_2_star>"
+],
+[]
+],
+"<elementValueArrayInitializer_group_1>": [
+[
+"<elementValue>",
+"<elementValueArrayInitializer_group_2_star>"
+]
+],
+"<elementValueArrayInitializer_group_1_opt>": [
+[
+"<elementValueArrayInitializer_group_1>"
+],
+[]
+],
+"<elementValueArrayInitializer>": [
+[
+"{",
+"<elementValueArrayInitializer_group_1_opt>",
+"<lit_x2c_opt>",
+"}"
+]
+],
+"<annotationTypeDeclaration>": [
+[
+"@",
+"interface",
+"<identifier>",
+"<annotationTypeBody>"
+]
+],
+"<annotationTypeElementDeclaration_star>": [
+[
+"<annotationTypeElementDeclaration>",
+"<annotationTypeElementDeclaration_star>"
+],
+[]
+],
+"<annotationTypeBody>": [
+[
+"{",
+"<annotationTypeElementDeclaration_star>",
+"}"
+]
+],
+"<annotationTypeElementDeclaration>": [
+[
+"<modifier_star>",
+"<annotationTypeElementRest>"
+],
+[
+";"
+]
+],
+"<lit_x3b_opt>": [
+[
+";"
+],
+[]
+],
+"<annotationTypeElementRest>": [
+[
+"<typeType>",
+"<annotationMethodOrConstantRest>",
+";"
+],
+[
+"<classDeclaration>",
+"<lit_x3b_opt>"
+],
+[
+"<interfaceDeclaration>",
+"<lit_x3b_opt>"
+],
+[
+"<enumDeclaration>",
+"<lit_x3b_opt>"
+],
+[
+"<annotationTypeDeclaration>",
+"<lit_x3b_opt>"
+],
+[
+"<recordDeclaration>",
+"<lit_x3b_opt>"
+]
+],
+"<annotationMethodOrConstantRest>": [
+[
+"<annotationMethodRest>"
+],
+[
+"<annotationConstantRest>"
+]
+],
+"<defaultValue_opt>": [
+[
+"<defaultValue>"
+],
+[]
+],
+"<annotationMethodRest>": [
+[
+"<identifier>",
+"(",
+")",
+"<defaultValue_opt>"
+]
+],
+"<annotationConstantRest>": [
+[
+"<variableDeclarators>"
+]
+],
+"<defaultValue>": [
+[
+"default",
+"<elementValue>"
+]
+],
+"<open_opt>": [
+[
+"open"
+],
+[]
+],
+"<moduleDirective_star>": [
+[
+"<moduleDirective>",
+"<moduleDirective_star>"
+],
+[]
+],
+"<moduleDeclaration>": [
+[
+"<annotation_star>",
+"<open_opt>",
+"module",
+"<qualifiedName>",
+"{",
+"<moduleDirective_star>",
+"}"
+]
+],
+"<requiresModifier_star>": [
+[
+"<requiresModifier>",
+"<requiresModifier_star>"
+],
+[]
+],
+"<moduleDirective_group_2>": [
+[
+",",
+"<qualifiedName>"
+]
+],
+"<moduleDirective_group_2_star>": [
+[
+"<moduleDirective_group_2>",
+"<moduleDirective_group_2_star>"
+],
+[]
+],
+"<moduleDirective_group_1>": [
+[
+"to",
+"<qualifiedName>",
+"<moduleDirective_group_2_star>"
+]
+],
+"<moduleDirective_group_1_opt>": [
+[
+"<moduleDirective_group_1>"
+],
+[]
+],
+"<moduleDirective_group_4>": [
+[
+",",
+"<qualifiedName>"
+]
+],
+"<moduleDirective_group_4_star>": [
+[
+"<moduleDirective_group_4>",
+"<moduleDirective_group_4_star>"
+],
+[]
+],
+"<moduleDirective_group_3>": [
+[
+"to",
+"<qualifiedName>",
+"<moduleDirective_group_4_star>"
+]
+],
+"<moduleDirective_group_3_opt>": [
+[
+"<moduleDirective_group_3>"
+],
+[]
+],
+"<moduleDirective_group_5>": [
+[
+",",
+"<qualifiedName>"
+]
+],
+"<moduleDirective_group_5_star>": [
+[
+"<moduleDirective_group_5>",
+"<moduleDirective_group_5_star>"
+],
+[]
+],
+"<moduleDirective>": [
+[
+"requires",
+"<requiresModifier_star>",
+"<qualifiedName>",
+";"
+],
+[
+"exports",
+"<qualifiedName>",
+"<moduleDirective_group_1_opt>",
+";"
+],
+[
+"opens",
+"<qualifiedName>",
+"<moduleDirective_group_3_opt>",
+";"
+],
+[
+"uses",
+"<qualifiedName>",
+";"
+],
+[
+"provides",
+"<qualifiedName>",
+"with",
+"<qualifiedName>",
+"<moduleDirective_group_5_star>",
+";"
+]
+],
+"<requiresModifier>": [
+[
+"transitive"
+],
+[
+"static"
+]
+],
+"<recordDeclaration_group_1>": [
+[
+"implements",
+"<typeList>"
+]
+],
+"<recordDeclaration_group_1_opt>": [
+[
+"<recordDeclaration_group_1>"
+],
+[]
+],
+"<recordDeclaration>": [
+[
+"record",
+"<identifier>",
+"<typeParameters_opt>",
+"<recordHeader>",
+"<recordDeclaration_group_1_opt>",
+"<recordBody>"
+]
+],
+"<recordComponentList_opt>": [
+[
+"<recordComponentList>"
+],
+[]
+],
+"<recordHeader>": [
+[
+"(",
+"<recordComponentList_opt>",
+")"
+]
+],
+"<recordComponentList_group_1>": [
+[
+",",
+"<recordComponent>"
+]
+],
+"<recordComponentList_group_1_star>": [
+[
+"<recordComponentList_group_1>",
+"<recordComponentList_group_1_star>"
+],
+[]
+],
+"<recordComponentList>": [
+[
+"<recordComponent>",
+"<recordComponentList_group_1_star>"
+]
+],
+"<recordComponent_group_1>": [
+[
+"<annotation_star>",
+"..."
+]
+],
+"<recordComponent_group_1_opt>": [
+[
+"<recordComponent_group_1>"
+],
+[]
+],
+"<recordComponent>": [
+[
+"<annotation_star>",
+"<typeType>",
+"<recordComponent_group_1_opt>",
+"<identifier>"
+]
+],
+"<recordBody_group_1>": [
+[
+"<classBodyDeclaration>"
+],
+[
+"<compactConstructorDeclaration>"
+]
+],
+"<recordBody_group_1_star>": [
+[
+"<recordBody_group_1>",
+"<recordBody_group_1_star>"
+],
+[]
+],
+"<recordBody>": [
+[
+"{",
+"<recordBody_group_1_star>",
+"}"
+]
+],
+"<blockStatement_star>": [
+[
+"<blockStatement>",
+"<blockStatement_star>"
+],
+[]
+],
+"<block>": [
+[
+"{",
+"<blockStatement_star>",
+"}"
+]
+],
+"<blockStatement>": [
+[
+"<localVariableDeclaration>",
+";"
+],
+[
+"<localTypeDeclaration>"
+],
+[
+"<statement>"
+]
+],
+"<localVariableDeclaration_group_1>": [
+[
+"var",
+"<identifier>",
+"=",
+"<expression>"
+],
+[
+"<typeType>",
+"<variableDeclarators>"
+]
+],
+"<localVariableDeclaration>": [
+[
+"<variableModifier_star>",
+"<localVariableDeclaration_group_1>"
+]
+],
+"<identifier>": [
+[
+"IDENTIFIER"
+],
+[
+"module"
+],
+[
+"open"
+],
+[
+"requires"
+],
+[
+"exports"
+],
+[
+"opens"
+],
+[
+"to"
+],
+[
+"uses"
+],
+[
+"provides"
+],
+[
+"when"
+],
+[
+"with"
+],
+[
+"transitive"
+],
+[
+"yield"
+],
+[
+"sealed"
+],
+[
+"permits"
+],
+[
+"record"
+],
+[
+"var"
+]
+],
+"<typeIdentifier>": [
+[
+"IDENTIFIER"
+],
+[
+"module"
+],
+[
+"open"
+],
+[
+"requires"
+],
+[
+"exports"
+],
+[
+"opens"
+],
+[
+"to"
+],
+[
+"uses"
+],
+[
+"provides"
+],
+[
+"with"
+],
+[
+"transitive"
+],
+[
+"sealed"
+]
+],
+"<localTypeDeclaration_group_1>": [
+[
+"<classDeclaration>"
+],
+[
+"<interfaceDeclaration>"
+],
+[
+"<recordDeclaration>"
+],
+[
+"<enumDeclaration>"
+]
+],
+"<localTypeDeclaration>": [
+[
+"<classOrInterfaceModifier_star>",
+"<localTypeDeclaration_group_1>"
+]
+],
+"<statement_group_1>": [
+[
+":",
+"<expression>"
+]
+],
+"<statement_group_1_opt>": [
+[
+"<statement_group_1>"
+],
+[]
+],
+"<statement_group_2>": [
+[
+"else",
+"<statement>"
+]
+],
+"<statement_group_2_opt>": [
+[
+"<statement_group_2>"
+],
+[]
+],
+"<catchClause_star>": [
+[
+"<catchClause>",
+"<catchClause_star>"
+],
+[]
+],
+"<catchClause_plus>": [
+[
+"<catchClause>",
+"<catchClause_star>"
+]
+],
+"<finallyBlock_opt>": [
+[
+"<finallyBlock>"
+],
+[]
+],
+"<statement_group_3>": [
+[
+"<catchClause_plus>",
+"<finallyBlock_opt>"
+],
+[
+"<finallyBlock>"
+]
+],
+"<switchBlockStatementGroup_star>": [
+[
+"<switchBlockStatementGroup>",
+"<switchBlockStatementGroup_star>"
+],
+[]
+],
+"<switchLabel_star>": [
+[
+"<switchLabel>",
+"<switchLabel_star>"
+],
+[]
+],
+"<expression_opt>": [
+[
+"<expression>"
+],
+[]
+],
+"<identifier_opt>": [
+[
+"<identifier>"
+],
+[]
+],
+"<statement>": [
+[
+"<block>"
+],
+[
+"assert",
+"<expression>",
+"<statement_group_1_opt>",
+";"
+],
+[
+"if",
+"(",
+"<expression>",
+")",
+"<statement>",
+"<statement_group_2_opt>"
+],
+[
+"for",
+"(",
+"<forControl>",
+")",
+"<statement>"
+],
+[
+"while",
+"(",
+"<expression>",
+")",
+"<statement>"
+],
+[
+"do",
+"<statement>",
+"while",
+"(",
+"<expression>",
+")",
+";"
+],
+[
+"try",
+"<block>",
+"<statement_group_3>"
+],
+[
+"try",
+"<resourceSpecification>",
+"<block>",
+"<catchClause_star>",
+"<finallyBlock_opt>"
+],
+[
+"switch",
+"(",
+"<expression>",
+")",
+"{",
+"<switchBlockStatementGroup_star>",
+"<switchLabel_star>",
+"}"
+],
+[
+"synchronized",
+"(",
+"<expression>",
+")",
+"<block>"
+],
+[
+"return",
+"<expression_opt>",
+";"
+],
+[
+"throw",
+"<expression>",
+";"
+],
+[
+"break",
+"<identifier_opt>",
+";"
+],
+[
+"continue",
+"<identifier_opt>",
+";"
+],
+[
+"yield",
+"<expression>",
+";"
+],
+[
+";"
+],
+[
+"<expression>",
+";"
+],
+[
+"<switchExpression>",
+"<lit_x3b_opt>"
+],
+[
+"<identifier>",
+":",
+"<statement>"
+]
+],
+"<catchClause>": [
+[
+"catch",
+"(",
+"<variableModifier_star>",
+"<catchType>",
+"<identifier>",
+")",
+"<block>"
+]
+],
+"<catchType_group_1>": [
+[
+"|",
+"<qualifiedName>"
+]
+],
+"<catchType_group_1_star>": [
+[
+"<catchType_group_1>",
+"<catchType_group_1_star>"
+],
+[]
+],
+"<catchType>": [
+[
+"<qualifiedName>",
+"<catchType_group_1_star>"
+]
+],
+"<finallyBlock>": [
+[
+"finally",
+"<block>"
+]
+],
+"<resourceSpecification>": [
+[
+"(",
+"<resources>",
+"<lit_x3b_opt>",
+")"
+]
+],
+"<resources_group_1>": [
+[
+";",
+"<resource>"
+]
+],
+"<resources_group_1_star>": [
+[
+"<resources_group_1>",
+"<resources_group_1_star>"
+],
+[]
+],
+"<resources>": [
+[
+"<resource>",
+"<resources_group_1_star>"
+]
+],
+"<resource_group_1>": [
+[
+"<classOrInterfaceType>",
+"<variableDeclaratorId>"
+],
+[
+"var",
+"<identifier>"
+]
+],
+"<resource>": [
+[
+"<variableModifier_star>",
+"<resource_group_1>",
+"=",
+"<expression>"
+],
+[
+"<qualifiedName>"
+]
+],
+"<switchBlockStatementGroup_group_1>": [
+[
+"<switchLabel>",
+":"
+]
+],
+"<switchBlockStatementGroup_group_1_star>": [
+[
+"<switchBlockStatementGroup_group_1>",
+"<switchBlockStatementGroup_group_1_star>"
+],
+[]
+],
+"<switchBlockStatementGroup_group_1_plus>": [
+[
+"<switchBlockStatementGroup_group_1>",
+"<switchBlockStatementGroup_group_1_star>"
+]
+],
+"<blockStatement_plus>": [
+[
+"<blockStatement>",
+"<blockStatement_star>"
+]
+],
+"<switchBlockStatementGroup>": [
+[
+"<switchBlockStatementGroup_group_1_plus>",
+"<blockStatement_plus>"
+]
+],
+"<switchLabel_group_1>": [
+[
+"<expression>"
+],
+[
+"IDENTIFIER"
+],
+[
+"<typeType>",
+"<identifier>"
+]
+],
+"<switchLabel>": [
+[
+"case",
+"<switchLabel_group_1>"
+],
+[
+"default"
+]
+],
+"<forInit_opt>": [
+[
+"<forInit>"
+],
+[]
+],
+"<expressionList_opt>": [
+[
+"<expressionList>"
+],
+[]
+],
+"<forControl>": [
+[
+"<enhancedForControl>"
+],
+[
+"<forInit_opt>",
+";",
+"<expression_opt>",
+";",
+"<expressionList_opt>"
+]
+],
+"<forInit>": [
+[
+"<localVariableDeclaration>"
+],
+[
+"<expressionList>"
+]
+],
+"<enhancedForControl_group_1>": [
+[
+"<typeType>"
+],
+[
+"var"
+]
+],
+"<enhancedForControl>": [
+[
+"<variableModifier_star>",
+"<enhancedForControl_group_1>",
+"<variableDeclaratorId>",
+":",
+"<expression>"
+]
+],
+"<expressionList_group_1>": [
+[
+",",
+"<expression>"
+]
+],
+"<expressionList_group_1_star>": [
+[
+"<expressionList_group_1>",
+"<expressionList_group_1_star>"
+],
+[]
+],
+"<expressionList>": [
+[
+"<expression>",
+"<expressionList_group_1_star>"
+]
+],
+"<methodCall_group_1>": [
+[
+"<identifier>"
+],
+[
+"this"
+],
+[
+"super"
+]
+],
+"<methodCall>": [
+[
+"<methodCall_group_1>",
+"<arguments>"
+]
+],
+"<nonWildcardTypeArguments_opt>": [
+[
+"<nonWildcardTypeArguments>"
+],
+[]
+],
+"<expression_group_1>": [
+[
+"<identifier>"
+],
+[
+"<methodCall>"
+],
+[
+"this"
+],
+[
+"new",
+"<nonWildcardTypeArguments_opt>",
+"<innerCreator>"
+],
+[
+"super",
+"<superSuffix>"
+],
+[
+"<explicitGenericInvocation>"
+]
+],
+"<expression_group_2>": [
+[
+"<typeArguments_opt>",
+"<identifier>"
+],
+[
+"new"
+]
+],
+"<expression_group_3>": [
+[
+"++"
+],
+[
+"--"
+]
+],
+"<expression_group_4>": [
+[
+"+"
+],
+[
+"-"
+],
+[
+"++"
+],
+[
+"--"
+],
+[
+"~"
+],
+[
+"!"
+]
+],
+"<expression_group_5>": [
+[
+"&",
+"<typeType>"
+]
+],
+"<expression_group_5_star>": [
+[
+"<expression_group_5>",
+"<expression_group_5_star>"
+],
+[]
+],
+"<expression_group_6>": [
+[
+"*"
+],
+[
+"/"
+],
+[
+"%"
+]
+],
+"<expression_group_7>": [
+[
+"+"
+],
+[
+"-"
+]
+],
+"<expression_group_8>": [
+[
+"<",
+"<"
+],
+[
+">",
+">",
+">"
+],
+[
+">",
+">"
+]
+],
+"<expression_group_9>": [
+[
+"<="
+],
+[
+">="
+],
+[
+">"
+],
+[
+"<"
+]
+],
+"<expression_group_10>": [
+[
+"<typeType>"
+],
+[
+"<pattern>"
+]
+],
+"<expression_group_11>": [
+[
+"=="
+],
+[
+"!="
+]
+],
+"<expression_group_12>": [
+[
+"="
+],
+[
+"+="
+],
+[
+"-="
+],
+[
+"*="
+],
+[
+"/="
+],
+[
+"&="
+],
+[
+"|="
+],
+[
+"^="
+],
+[
+">>="
+],
+[
+">>>="
+],
+[
+"<<="
+],
+[
+"%="
+]
+],
+"<expression>": [
+[
+"<primary>"
+],
+[
+"<expression>",
+"[",
+"<expression>",
+"]"
+],
+[
+"<expression>",
+".",
+"<expression_group_1>"
+],
+[
+"<methodCall>"
+],
+[
+"<expression>",
+"::",
+"<typeArguments_opt>",
+"<identifier>"
+],
+[
+"<typeType>",
+"::",
+"<expression_group_2>"
+],
+[
+"<classType>",
+"::",
+"<typeArguments_opt>",
+"new"
+],
+[
+"<switchExpression>"
+],
+[
+"<expression>",
+"<expression_group_3>"
+],
+[
+"<expression_group_4>",
+"<expression>"
+],
+[
+"(",
+"<annotation_star>",
+"<typeType>",
+"<expression_group_5_star>",
+")",
+"<expression>"
+],
+[
+"new",
+"<creator>"
+],
+[
+"<expression>",
+"<expression_group_6>",
+"<expression>"
+],
+[
+"<expression>",
+"<expression_group_7>",
+"<expression>"
+],
+[
+"<expression>",
+"<expression_group_8>",
+"<expression>"
+],
+[
+"<expression>",
+"<expression_group_9>",
+"<expression>"
+],
+[
+"<expression>",
+"instanceof",
+"<expression_group_10>"
+],
+[
+"<expression>",
+"<expression_group_11>",
+"<expression>"
+],
+[
+"<expression>",
+"&",
+"<expression>"
+],
+[
+"<expression>",
+"^",
+"<expression>"
+],
+[
+"<expression>",
+"|",
+"<expression>"
+],
+[
+"<expression>",
+"&&",
+"<expression>"
+],
+[
+"<expression>",
+"||",
+"<expression>"
+],
+[
+"<expression>",
+"?",
+"<expression>",
+":",
+"<expression>"
+],
+[
+"<expression>",
+"<expression_group_12>",
+"<expression>"
+],
+[
+"<lambdaExpression>"
+]
+],
+"<componentPatternList_opt>": [
+[
+"<componentPatternList>"
+],
+[]
+],
+"<pattern>": [
+[
+"<variableModifier_star>",
+"<typeType>",
+"<annotation_star>",
+"<variableDeclarators>"
+],
+[
+"<typeType>",
+"(",
+"<componentPatternList_opt>",
+")"
+]
+],
+"<componentPatternList_group_1>": [
+[
+",",
+"<componentPattern>"
+]
+],
+"<componentPatternList_group_1_star>": [
+[
+"<componentPatternList_group_1>",
+"<componentPatternList_group_1_star>"
+],
+[]
+],
+"<componentPatternList>": [
+[
+"<componentPattern>",
+"<componentPatternList_group_1_star>"
+]
+],
+"<componentPattern>": [
+[
+"<pattern>"
+]
+],
+"<lambdaExpression>": [
+[
+"<lambdaParameters>",
+"->",
+"<lambdaBody>"
+]
+],
+"<formalParameterList_opt>": [
+[
+"<formalParameterList>"
+],
+[]
+],
+"<lambdaParameters_group_1>": [
+[
+",",
+"<identifier>"
+]
+],
+"<lambdaParameters_group_1_star>": [
+[
+"<lambdaParameters_group_1>",
+"<lambdaParameters_group_1_star>"
+],
+[]
+],
+"<lambdaLVTIList_opt>": [
+[
+"<lambdaLVTIList>"
+],
+[]
+],
+"<lambdaParameters>": [
+[
+"<identifier>"
+],
+[
+"(",
+"<formalParameterList_opt>",
+")"
+],
+[
+"(",
+"<identifier>",
+"<lambdaParameters_group_1_star>",
+")"
+],
+[
+"(",
+"<lambdaLVTIList_opt>",
+")"
+]
+],
+"<lambdaBody>": [
+[
+"<expression>"
+],
+[
+"<block>"
+]
+],
+"<primary_group_1>": [
+[
+"<explicitGenericInvocationSuffix>"
+],
+[
+"this",
+"<arguments>"
+]
+],
+"<primary>": [
+[
+"(",
+"<expression>",
+")"
+],
+[
+"this"
+],
+[
+"super"
+],
+[
+"<literal>"
+],
+[
+"<identifier>"
+],
+[
+"<typeTypeOrVoid>",
+".",
+"class"
+],
+[
+"<nonWildcardTypeArguments>",
+"<primary_group_1>"
+]
+],
+"<switchLabeledRule_star>": [
+[
+"<switchLabeledRule>",
+"<switchLabeledRule_star>"
+],
+[]
+],
+"<switchExpression>": [
+[
+"switch",
+"(",
+"<expression>",
+")",
+"{",
+"<switchLabeledRule_star>",
+"}"
+]
+],
+"<switchLabeledRule_group_2>": [
+[
+",",
+"default"
+]
+],
+"<switchLabeledRule_group_2_opt>": [
+[
+"<switchLabeledRule_group_2>"
+],
+[]
+],
+"<switchLabeledRule_group_3>": [
+[
+",",
+"<casePattern>"
+]
+],
+"<switchLabeledRule_group_3_star>": [
+[
+"<switchLabeledRule_group_3>",
+"<switchLabeledRule_group_3_star>"
+],
+[]
+],
+"<guard_opt>": [
+[
+"<guard>"
+],
+[]
+],
+"<switchLabeledRule_group_1>": [
+[
+"<expressionList>"
+],
+[
+"null",
+"<switchLabeledRule_group_2_opt>"
+],
+[
+"<casePattern>",
+"<switchLabeledRule_group_3_star>",
+"<guard_opt>"
+]
+],
+"<switchLabeledRule_group_4>": [
+[
+"->"
+],
+[
+":"
+]
+],
+"<switchLabeledRule_group_5>": [
+[
+"->"
+],
+[
+":"
+]
+],
+"<switchLabeledRule>": [
+[
+"case",
+"<switchLabeledRule_group_1>",
+"<switchLabeledRule_group_4>",
+"<switchRuleOutcome>"
+],
+[
+"default",
+"<switchLabeledRule_group_5>",
+"<switchRuleOutcome>"
+]
+],
+"<guard>": [
+[
+"when",
+"<expression>"
+]
+],
+"<casePattern>": [
+[
+"<pattern>"
+]
+],
+"<switchRuleOutcome>": [
+[
+"<block>"
+],
+[
+"<blockStatement_star>"
+]
+],
+"<classOrInterfaceType>": [
+[
+"<classType>"
+]
+],
+"<creator>": [
+[
+"<nonWildcardTypeArguments_opt>",
+"<createdName>",
+"<classCreatorRest>"
+],
+[
+"<createdName>",
+"<arrayCreatorRest>"
+]
+],
+"<typeArgumentsOrDiamond_opt>": [
+[
+"<typeArgumentsOrDiamond>"
+],
+[]
+],
+"<createdName_group_1>": [
+[
+".",
+"<identifier>",
+"<typeArgumentsOrDiamond_opt>"
+]
+],
+"<createdName_group_1_star>": [
+[
+"<createdName_group_1>",
+"<createdName_group_1_star>"
+],
+[]
+],
+"<createdName>": [
+[
+"<identifier>",
+"<typeArgumentsOrDiamond_opt>",
+"<createdName_group_1_star>"
+],
+[
+"<primitiveType>"
+]
+],
+"<nonWildcardTypeArgumentsOrDiamond_opt>": [
+[
+"<nonWildcardTypeArgumentsOrDiamond>"
+],
+[]
+],
+"<innerCreator>": [
+[
+"<identifier>",
+"<nonWildcardTypeArgumentsOrDiamond_opt>",
+"<classCreatorRest>"
+]
+],
+"<arrayCreatorRest_group_1>": [
+[
+"[",
+"]"
+]
+],
+"<arrayCreatorRest_group_1_star>": [
+[
+"<arrayCreatorRest_group_1>",
+"<arrayCreatorRest_group_1_star>"
+],
+[]
+],
+"<arrayCreatorRest_group_1_plus>": [
+[
+"<arrayCreatorRest_group_1>",
+"<arrayCreatorRest_group_1_star>"
+]
+],
+"<arrayCreatorRest_group_2>": [
+[
+"[",
+"<expression>",
+"]"
+]
+],
+"<arrayCreatorRest_group_2_star>": [
+[
+"<arrayCreatorRest_group_2>",
+"<arrayCreatorRest_group_2_star>"
+],
+[]
+],
+"<arrayCreatorRest_group_2_plus>": [
+[
+"<arrayCreatorRest_group_2>",
+"<arrayCreatorRest_group_2_star>"
+]
+],
+"<arrayCreatorRest_group_3>": [
+[
+"[",
+"]"
+]
+],
+"<arrayCreatorRest_group_3_star>": [
+[
+"<arrayCreatorRest_group_3>",
+"<arrayCreatorRest_group_3_star>"
+],
+[]
+],
+"<arrayCreatorRest>": [
+[
+"<arrayCreatorRest_group_1_plus>",
+"<arrayInitializer>"
+],
+[
+"<arrayCreatorRest_group_2_plus>",
+"<arrayCreatorRest_group_3_star>"
+]
+],
+"<classCreatorRest>": [
+[
+"<arguments>",
+"<classBody_opt>"
+]
+],
+"<explicitGenericInvocation>": [
+[
+"<nonWildcardTypeArguments>",
+"<explicitGenericInvocationSuffix>"
+]
+],
+"<typeArgumentsOrDiamond>": [
+[
+"<",
+">"
+],
+[
+"<typeArguments>"
+]
+],
+"<nonWildcardTypeArgumentsOrDiamond>": [
+[
+"<",
+">"
+],
+[
+"<nonWildcardTypeArguments>"
+]
+],
+"<nonWildcardTypeArguments>": [
+[
+"<",
+"<typeList>",
+">"
+]
+],
+"<typeList_group_1>": [
+[
+",",
+"<typeType>"
+]
+],
+"<typeList_group_1_star>": [
+[
+"<typeList_group_1>",
+"<typeList_group_1_star>"
+],
+[]
+],
+"<typeList>": [
+[
+"<typeType>",
+"<typeList_group_1_star>"
+]
+],
+"<typeType_group_1>": [
+[
+"<classOrInterfaceType>"
+],
+[
+"<primitiveType>"
+]
+],
+"<typeType_group_2>": [
+[
+"<annotation_star>",
+"[",
+"]"
+]
+],
+"<typeType_group_2_star>": [
+[
+"<typeType_group_2>",
+"<typeType_group_2_star>"
+],
+[]
+],
+"<typeType>": [
+[
+"<annotation_star>",
+"<typeType_group_1>",
+"<typeType_group_2_star>"
+]
+],
+"<primitiveType>": [
+[
+"boolean"
+],
+[
+"char"
+],
+[
+"byte"
+],
+[
+"short"
+],
+[
+"int"
+],
+[
+"long"
+],
+[
+"float"
+],
+[
+"double"
+]
+],
+"<typeArguments_group_1>": [
+[
+",",
+"<typeArgument>"
+]
+],
+"<typeArguments_group_1_star>": [
+[
+"<typeArguments_group_1>",
+"<typeArguments_group_1_star>"
+],
+[]
+],
+"<typeArguments>": [
+[
+"<",
+"<typeArgument>",
+"<typeArguments_group_1_star>",
+">"
+]
+],
+"<superSuffix>": [
+[
+"<arguments>"
+],
+[
+".",
+"<typeArguments_opt>",
+"<identifier>",
+"<arguments_opt>"
+]
+],
+"<explicitGenericInvocationSuffix>": [
+[
+"super",
+"<superSuffix>"
+],
+[
+"<identifier>",
+"<arguments>"
+]
+],
+"<arguments>": [
+[
+"(",
+"<expressionList_opt>",
+")"
+]
+]
+}

@@ -1,0 +1,28 @@
+name = "priced-grammars"
+version = "0.1.0"
+description = "Stochastic context-free grammars that cannot leave subcriticality, proved in Lean 4 over mathlib"
+license = "Apache-2.0"
+keywords = ["math", "stochastic-context-free-grammars", "grammars", "fixed-points", "branching-processes"]
+defaultTargets = ["PricedGrammars", "Book"]
+lintDriver = "batteries/runLinter"
+srcDir = "lean"
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.0"
+
+[[lean_lib]]
+name = "PricedGrammars"
+
+[[lean_lib]]
+name = "Book"
+# The statement layer: one theorem per clause of the book, each proved by a term naming declarations
+# of PricedGrammars. Imports PricedGrammars; never imported by it.

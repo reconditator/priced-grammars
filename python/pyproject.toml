@@ -1,0 +1,55 @@
+[project]
+name = "scfg"
+version = "0.1.0"
+description = "Reference implementation: stochastic context-free grammars priced in charges and shares"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Matthew T. Reynolds"}]
+keywords = ["context-free grammar", "stochastic context-free grammar", "probabilistic context-free grammar", "PCFG",
+            "random generation", "grammar-based fuzzing", "branching process", "parsing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "threadpoolctl>=3.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3"]
+dev = ["ruff==0.17.3"]  # the lint the repository is kept clean under (docs/TESTS.md)
+
+[build-system]
+requires = ["setuptools>=77"]  # the first with a licence given as an SPDX expression
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["scfg*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: test (or its fixture) takes more than ~5 s; the default run deselects it",
+    "timing: asserts a wall-clock budget; deselected by default, run alone on an idle machine with `-m timing`",
+]
+addopts = "-m 'not slow and not timing'"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+# The rule set the package is kept clean under. Ignored on purpose: E501 (long docstring lines carry formulas),
+# RUF001–RUF003 (Unicode in prose is the book's notation), B008/B905/B023/B007, SIM102/103/105/108/114 (the plain
+# form is sometimes the longer one), RUF005/RUF012/RUF015/RUF022/RUF046/RUF059, UP037, E741, C408, PERF401.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PIE", "PERF", "C4"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008", "B905", "SIM108", "SIM102", "RUF005", "RUF012", "UP037",
+          "RUF022", "E741", "C408", "B023", "PERF401", "SIM105", "SIM114", "SIM103", "B007", "RUF015", "RUF059", "RUF046"]

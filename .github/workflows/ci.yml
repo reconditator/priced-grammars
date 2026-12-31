@@ -1,0 +1,74 @@
+name: CI
+
+# The quick checks of the three parts, on a push to the default branch or by hand. Pull requests are not built: this
+# repository takes no contributions, and a fork's read-only token cannot use the caches the Lean build needs.
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350        # a ceiling for a cold build on a small runner
+    steps:
+      - uses: actions/checkout@v5
+
+      # mathlib's build tree is ~12 GB and this package's ~6 GB, against a
+      # standard runner's ~14 GB of free disk. Drop the preinstalled
+      # toolchains we do not use before the build starts.
+      - name: Free disk space
+        run: |
+          set -eux
+          df -h /
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf /usr/local/share/powershell
+          sudo docker image prune --all --force || true
+          df -h /
+
+      # Toolchain, mathlib cache, the build of the default target and `lake lint`
+      # (the lakefile's `lintDriver`, batteries' runLinter).
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          lint: true
+
+      - name: The checks of the library
+        run: bash lean/checks/check.sh
+
+      - name: The links from the books into the library
+        run: python3 lean/checks/links.py
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]    # the oldest and the newest the package supports
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,dev]"
+      - name: Lint
+        run: ruff check scfg examples tools tests
+      - name: Tests
+        run: python -m pytest -n auto -q -p no:cacheprovider

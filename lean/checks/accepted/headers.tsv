@@ -1,0 +1,2 @@
+# Modules that lack a section of the module docstring; read by headers.py.
+# module<TAB>missing sections (main-results, modeling-decisions, scope; joined by commas)<TAB>reason

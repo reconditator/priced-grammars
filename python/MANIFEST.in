@@ -1,0 +1,9 @@
+# What the source archive holds beside the package: the documents, the tests and everything the tests read.
+include ARCHITECTURE.md CHANGELOG.md CITATION.cff requirements-lock.txt
+graft docs
+graft grammars
+graft tests
+recursive-include examples *.py
+recursive-include tools *.py
+prune examples/out
+global-exclude *.py[cod] __pycache__ .DS_Store

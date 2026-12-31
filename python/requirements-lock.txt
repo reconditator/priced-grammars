@@ -1,0 +1,17 @@
+# The tested environment, pinned: the package's dependencies, the test runners and the lint.
+# `pip install -r requirements-lock.txt -e .` installs it on every Python the package supports (3.11 and later). numpy 2.5
+# and scipy 1.18 no longer run on Python 3.11, so 3.11 takes the last versions that do.
+# The numbers in the documents were measured on Python 3.13.5, Linux x86-64; pyproject.toml carries the looser bounds.
+execnet==2.1.2
+iniconfig==2.3.0
+numpy==2.4.6; python_version < "3.12"
+numpy==2.5.3; python_version >= "3.12"
+packaging==26.3
+pluggy==1.6.0
+Pygments==2.21.0
+pytest==9.1.1
+pytest-xdist==3.8.0
+ruff==0.17.3
+scipy==1.17.1; python_version < "3.12"
+scipy==1.18.1; python_version >= "3.12"
+threadpoolctl==3.7.0

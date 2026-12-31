@@ -1,0 +1,6 @@
+# Generated files: collapsed in diffs and left out of the language statistics (regenerated and checked by
+# scripts/check_generated.sh).
+corpus/tree_index.txt linguist-generated=true -diff
+PricedGrammars/Audit.lean linguist-generated=true -diff
+Book/Audit.lean linguist-generated=true -diff
+docs/BOOK_LABELS.md linguist-generated=true -diff

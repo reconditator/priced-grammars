@@ -1,0 +1,4 @@
+# The books are documentation, not source: left out of the language statistics and of diffs
+books/** linguist-documentation -diff
+*.pdf binary
+*.woff2 binary

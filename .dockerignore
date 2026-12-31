@@ -1,0 +1,4 @@
+# The image takes two files; the repository itself is mounted when the container runs.
+*
+!lean-toolchain
+!python/requirements-lock.txt

@@ -1,0 +1,496 @@
+/-
+Copyright (c) 2026 Matthew T. Reynolds. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matthew T. Reynolds
+-/
+module
+
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.ProductMeasure
+public import PricedGrammars.Classical.Probability.GaltonWatson.ProbGenFun
+import Mathlib.Probability.Independence.InfinitePi
+import PricedGrammars.Classical.Probability.GaltonWatson.KolmogorovSurvival
+import PricedGrammars.Classical.Probability.GaltonWatson.RandomSum
+
+/-!
+# The Galton–Watson process
+
+The single-type Galton–Watson process started from one individual, built as random variables
+on the canonical sample space of offspring arrays `ω : ℕ → ℕ → ℕ` (`ω n i` is the number of
+children of individual `i` of generation `n`), under the law making all entries independent
+with a common offspring law `μ` on `ℕ`. The generation sizes are `Z 0 = 1` and
+`Z (n + 1) = ∑_{i < Z n} ω n i`. The generating-function statements of
+`PricedGrammars/Classical/Probability/GaltonWatson/ProbGenFun.lean` and
+`PricedGrammars/Classical/Probability/GaltonWatson/KolmogorovSurvival.lean` become statements about
+this process:
+`𝔼[s ^ Z n] = f^[n](s)`, `ℙ(Z n = 0) = f^[n](0)`, the extinction probability, Kolmogorov's
+estimate for `ℙ(Z n > 0)`, the mean `m ^ n` and the martingale `Z n / m ^ n`. Each step of the
+induction is the random-sum lemma or Wald's identity of
+`PricedGrammars/Classical/Probability/GaltonWatson/RandomSum.lean`, applied to row `n` and the
+independent count
+`Z n`.
+
+## Main definitions
+
+* `GaltonWatson.offspringArrayLaw` — the law of the offspring array: all entries independent,
+  each with law `μ`.
+* `GaltonWatson.generationSize` — the generation sizes `Z n` of the process driven by `ω`.
+* `GaltonWatson.filtration` — the filtration by generations: time `n` knows the rows `m < n`.
+* `GaltonWatson.offspringMeasure` — a law `p` on `ℕ` as a measure.
+
+## Main results
+
+All results take a probability measure `μ` on `ℕ`; those reading `genFun p` also take
+`p : ℕ → ℝ` with `μ.real {k} = p k` for every `k`.
+
+* `GaltonWatson.iIndepFun_offspring`, `GaltonWatson.map_offspring`,
+  `GaltonWatson.indep_filtration_row` — under `offspringArrayLaw μ` the entries of a row are
+  independent with law `μ`, and row `n` is independent of the rows before it.
+* `GaltonWatson.measurable_generationSize_filtration`,
+  `GaltonWatson.stronglyAdapted_generationSize` — `Z n` is measurable with respect to the rows
+  before `n`.
+* `GaltonWatson.integral_pow_generationSize` — for `s ∈ [0, 1]`,
+  `∫ s ^ Z n = (genFun p)^[n] s`.
+* `GaltonWatson.measure_generationSize_eq_zero`, `GaltonWatson.measure_generationSize_pos`,
+  `GaltonWatson.measure_exists_generationSize_eq_zero` — `ℙ(Z n = 0) = (genFun p)^[n] 0`,
+  `ℙ(Z n > 0) = survivalProb p n`, and `ℙ(∃ n, Z n = 0) = extinctionProb p`.
+* `GaltonWatson.tendsto_mul_measure_generationSize_pos_critical` — **Kolmogorov's estimate as
+  a probability**: at mean `1` and finite variance `σ ^ 2 ≠ 0`, `n · ℙ(Z n > 0) → 2 / σ ^ 2`.
+* `GaltonWatson.lintegral_generationSize`, `GaltonWatson.integral_generationSize` —
+  `𝔼[Z n] = (𝔼 ξ) ^ n` in `ℝ≥0∞` for every offspring law; `𝔼[Z n] = m ^ n` under a finite
+  mean `m` (`HasSum (fun k ↦ k * p k) m`).
+* `GaltonWatson.condExp_generationSize_succ` — under a finite mean `m`,
+  `𝔼[Z (n + 1) | filtration n] = m · Z n` almost surely.
+* `GaltonWatson.martingale_generationSize_div` — under a finite mean `m ≠ 0`, `Z n / m ^ n` is
+  a martingale for `filtration`.
+* `GaltonWatson.ae_tendsto_generationSize_div` — under a finite mean `m ≠ 0`, `Z n / m ^ n`
+  converges almost surely (to the martingale's `Filtration.limitProcess`), by Doob's theorem,
+  the martingale being nonnegative of mean `1`.
+
+## Modeling decisions
+
+* The offspring law is a probability measure `μ` on `ℕ`, of finite or infinite support. The
+  statements that read the generating-function layer take a function `p : ℕ → ℝ` with
+  `μ.real {k} = p k` for all `k`; for every `p ≥ 0` with `HasSum p 1`, the measure
+  `offspringMeasure p` is such a `μ` (a probability measure by Mathlib's
+  `HasSum.isProbabilityMeasure_sum_dirac`; point masses by
+  `GaltonWatson.measureReal_offspringMeasure_singleton`), so every law of that layer is covered.
+* The sample space is the canonical one, `ℕ → ℕ → ℕ` with the product σ-algebra, and the
+  probability is `offspringArrayLaw μ`, a product (`Measure.infinitePi`) over generations of
+  products over individuals. Individual `i` of generation `n` is the `i`-th position of row
+  `n`; generation `n + 1` uses the first `Z n` entries of row `n`, and the remaining entries are
+  never read. This is the standard construction; any process with the same offspring law has
+  the same finite-dimensional laws of `(Z n)`, but that transfer is not stated here.
+* The filtration is generated by the rows `m < n`, which is larger than the natural filtration
+  of `(Z n)`; the conditional-mean and martingale statements are for this filtration.
+* Moments enter as `HasSum` hypotheses on `p`, as in the generating-function layer; the
+  `ℝ≥0∞` statements need no moment hypothesis.
+
+## Scope
+
+* Single-type processes started from one individual only; the multitype process is in
+  `PricedGrammars/Classical/Probability/GaltonWatson/Multitype/Process.lean`.
+* Only the identities above are process statements. Harris's backbone decomposition
+  (`PricedGrammars/Classical/Probability/GaltonWatson/HarrisBackbone.lean`) stays at the
+  generating-function level;
+  no process-level backbone or dual process is constructed.
+* The extinction probability is identified with `extinctionProb p`; the criterion
+  `extinctionProb p < 1` for mean `> 1` is `GaltonWatson.extinctionProb_lt_one` in
+  `PricedGrammars/Classical/Probability/GaltonWatson/KestenStigumVariance.lean`.
+* The limit `W` of `Z n / m ^ n` is identified under a finite second factorial moment in
+  `KestenStigumVariance.lean` (`𝔼[W] = 1`, `{W > 0}` is survival up to a null set) and under the
+  `L log L` criterion of Kesten and Stigum, both directions, in `KestenStigum.lean`; the conditional
+  limit law (Yaglom) is not treated here; it is proved in `YaglomDistribution.lean`
+  (`GaltonWatson.tendsto_cond_generationSize_div_expMeasure`).
+
+## References
+
+* K. B. Athreya, P. E. Ney, *Branching Processes*, Springer, 1972, Chapter I.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory Finset Filter Topology
+open scoped ENNReal
+
+namespace GaltonWatson
+
+open ProbabilityTheory
+
+section OffspringMeasure
+
+/-- The offspring law `p` as a measure on `ℕ`: mass `p k` at `k`, and mass `0` where `p k < 0`. -/
+def offspringMeasure (p : ℕ → ℝ) : Measure ℕ :=
+  Measure.sum fun k => ENNReal.ofReal (p k) • Measure.dirac k
+
+/-- The offspring measure of a nonnegative `p` has point masses `p k`; it is a measure `μ` with
+`∀ k, μ.real {k} = p k`, the link that the statements reading `genFun p` take as hypothesis. -/
+theorem measureReal_offspringMeasure_singleton {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k) (k : ℕ) :
+    (offspringMeasure p).real {k} = p k := by
+  rw [measureReal_def, offspringMeasure, Measure.sum_smul_dirac_singleton,
+    ENNReal.toReal_ofReal (hp k)]
+
+/-- The point masses `p k = μ.real {k}` of a probability measure `μ` on `ℕ` form a law:
+`HasSum p 1`. -/
+theorem hasSum_of_measureReal_singleton_eq {μ : Measure ℕ} [IsProbabilityMeasure μ]
+    {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) : HasSum p 1 := by
+  have h : ∑' k : ℕ, μ {k} = 1 := by
+    simpa using (lintegral_countable' (μ := μ) fun _ => (1 : ℝ≥0∞)).symm
+  have hs := ENNReal.summable_toReal (h ▸ ENNReal.one_ne_top)
+  have ht : ∑' k, (μ {k}).toReal = 1 := by
+    rw [← ENNReal.tsum_toReal_eq fun k => measure_ne_top μ _, h, ENNReal.toReal_one]
+  rw [← funext hμ]
+  exact ht ▸ hs.hasSum
+
+end OffspringMeasure
+
+section Process
+
+variable (μ : Measure ℕ) [IsProbabilityMeasure μ]
+
+/-- The law of the offspring array `ω n i` (generation `n`, individual `i`) of a Galton–Watson
+process with offspring law `μ`: all entries independent, each with law `μ`. -/
+def offspringArrayLaw : Measure (ℕ → ℕ → ℕ) :=
+  Measure.infinitePi fun _ : ℕ => Measure.infinitePi fun _ : ℕ => μ
+
+/-- The law of the offspring array is a probability measure. -/
+instance isProbabilityMeasure_offspringArrayLaw : IsProbabilityMeasure (offspringArrayLaw μ) := by
+  unfold offspringArrayLaw; infer_instance
+
+/-- The size of generation `n` of the Galton–Watson process driven by the offspring array `ω`,
+started from one individual: generation `n + 1` is the total offspring of the first
+`generationSize n ω` individuals of row `n`. -/
+def generationSize : ℕ → (ℕ → ℕ → ℕ) → ℕ
+  | 0, _ => 1
+  | n + 1, ω => ∑ i ∈ range (generationSize n ω), ω n i
+
+@[simp] theorem generationSize_zero (ω : ℕ → ℕ → ℕ) : generationSize 0 ω = 1 := rfl
+
+theorem generationSize_succ (n : ℕ) (ω : ℕ → ℕ → ℕ) :
+    generationSize (n + 1) ω = ∑ i ∈ range (generationSize n ω), ω n i := rfl
+
+/-- The filtration of the offspring array by generations: `filtration n` is generated by the
+rows `ω m` with `m < n`. -/
+def filtration : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → ℕ → ℕ)) where
+  seq n := ⨆ m ∈ Set.Iio n, MeasurableSpace.comap (fun ω : ℕ → ℕ → ℕ => ω m) inferInstance
+  mono' _ _ h := biSup_mono fun _ hm => lt_of_lt_of_le hm h
+  le' _ := iSup₂_le fun m _ => (measurable_pi_apply m).comap_le
+
+variable {μ}
+
+/-- Row `m` of the offspring array is known at every time `n > m`. -/
+theorem measurable_filtration_apply {m n : ℕ} (h : m < n) :
+    Measurable[filtration n] fun ω : ℕ → ℕ → ℕ => ω m :=
+  measurable_iff_comap_le.2 (le_iSup₂ (f := fun m (_ : m ∈ Set.Iio n) =>
+    MeasurableSpace.comap (fun ω : ℕ → ℕ → ℕ => ω m) inferInstance) m h)
+
+/-- **Measurability**: `Z n` is a measurable function of the rows `ω m`, `m < n`. -/
+theorem measurable_generationSize_filtration (n : ℕ) :
+    Measurable[filtration n] (generationSize n) := by
+  induction n with
+  | zero => exact measurable_const
+  | succ n ih =>
+    exact Measurable.sum_range_nat (mΩ := filtration (n + 1))
+      (ih.mono (filtration.mono n.le_succ) le_rfl)
+      fun i => (measurable_pi_apply i).comp (measurable_filtration_apply n.lt_succ_self)
+
+theorem measurable_generationSize (n : ℕ) : Measurable (generationSize n) :=
+  (measurable_generationSize_filtration n).mono (filtration.le n) le_rfl
+
+/-- The process `(Z n)` is adapted to the filtration by generations. -/
+theorem stronglyAdapted_generationSize :
+    StronglyAdapted filtration fun n ω => (generationSize n ω : ℝ) := fun n =>
+  (measurable_from_nat.comp (measurable_generationSize_filtration n)).stronglyMeasurable
+
+variable (μ)
+
+/-- The rows of the offspring array are independent. -/
+theorem iIndepFun_row :
+    iIndepFun (fun n (ω : ℕ → ℕ → ℕ) => ω n) (offspringArrayLaw μ) :=
+  iIndepFun_infinitePi (X := fun _ => id) fun _ => measurable_id
+
+/-- The entries of each row of the offspring array are independent. -/
+theorem iIndepFun_offspring (n : ℕ) :
+    iIndepFun (fun i (ω : ℕ → ℕ → ℕ) => ω n i) (offspringArrayLaw μ) :=
+  (iIndepFun_uncurry_infinitePi' (fun _ _ => μ) (X := fun _ _ => id)
+    fun _ _ => measurable_id).precomp (g := fun i => (n, i)) fun _ _ h => (Prod.mk.inj h).2
+
+/-- Row `n` of the offspring array is independent of the rows before it. -/
+theorem indep_filtration_row (n : ℕ) :
+    Indep (filtration n) (MeasurableSpace.comap (fun ω : ℕ → ℕ → ℕ => ω n) inferInstance)
+      (offspringArrayLaw μ) := by
+  have h := indep_iSup_of_disjoint (fun m => (measurable_pi_apply m).comap_le)
+    ((iIndepFun_iff_iIndep _ _ _).1 (iIndepFun_row μ)) (S := Set.Iio n) (T := {n})
+    (Set.disjoint_singleton_right.2 (lt_irrefl n))
+  simp only [Set.mem_singleton_iff, iSup_iSup_eq_left] at h
+  exact h
+
+/-- The size of generation `n` is independent of row `n` of the offspring array. -/
+theorem indepFun_generationSize_row (n : ℕ) :
+    IndepFun (generationSize n) (fun ω i => ω n i) (offspringArrayLaw μ) := by
+  rw [IndepFun_iff_Indep]
+  exact indep_of_indep_of_le_left (indep_filtration_row μ n)
+    (measurable_generationSize_filtration n).comap_le
+
+/-- Every entry of the offspring array has law `μ`. -/
+theorem map_offspring (n i : ℕ) :
+    (offspringArrayLaw μ).map (fun ω => ω n i) = μ := by
+  rw [show (fun ω : ℕ → ℕ → ℕ => ω n i) = (fun f : ℕ → ℕ => f i) ∘ (fun ω => ω n) from rfl,
+    ← Measure.map_map (measurable_pi_apply i) (measurable_pi_apply n)]
+  unfold offspringArrayLaw
+  rw [(measurePreserving_eval_infinitePi (fun _ : ℕ => Measure.infinitePi fun _ : ℕ => μ)
+    n).map_eq, (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) i).map_eq]
+
+/-- Every entry of the offspring array has generating function `genFun p` on `[0, 1]`. Here the
+offspring law `μ` has `μ.real {k} = p k`. -/
+theorem integral_pow_offspring {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {s : ℝ}
+    (hs : s ∈ Set.Icc (0 : ℝ) 1) (n i : ℕ) :
+    ∫ ω, s ^ ω n i ∂(offspringArrayLaw μ) = genFun p s := by
+  rw [← integral_map (φ := fun ω : ℕ → ℕ → ℕ => ω n i) (f := fun k : ℕ => s ^ k)
+    ((measurable_pi_apply i).comp (measurable_pi_apply n)).aemeasurable
+    measurable_from_nat.aestronglyMeasurable, map_offspring, integral_countable]
+  · simp only [hμ, smul_eq_mul, genFun]
+  · exact Integrable.of_bound measurable_from_nat.aestronglyMeasurable 1
+      (Eventually.of_forall fun k => by
+        rw [Real.norm_of_nonneg (pow_nonneg hs.1 _)]
+        exact pow_le_one₀ hs.1 hs.2)
+
+/-- **The generating function of generation `n`**: for `s ∈ [0, 1]`, the expectation of
+`s ^ Z n` is the `n`-th iterate of the offspring generating function at `s`. -/
+theorem integral_pow_generationSize {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {s : ℝ}
+    (hs : s ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
+    ∫ ω, s ^ generationSize n ω ∂(offspringArrayLaw μ) = (genFun p)^[n] s := by
+  obtain rfl : p = fun k => μ.real {k} := funext fun k => (hμ k).symm
+  induction n generalizing s with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, ← ih (genFun_mem_Icc (fun _ => measureReal_nonneg)
+      (hasSum_of_measureReal_singleton_eq fun _ => rfl) hs)]
+    exact integral_pow_sum_range_eq_of_indepFun (X := fun i ω => ω n i)
+      (fun i => (measurable_pi_apply i).comp (measurable_pi_apply n)) (iIndepFun_offspring μ n)
+      (measurable_generationSize n) (indepFun_generationSize_row μ n) hs.1 hs.2
+      fun i => integral_pow_offspring μ (fun _ => rfl) hs n i
+
+/-- **Extinction by generation `n`**: `ℙ(Z n = 0) = f^[n](0)`, `f` the offspring generating
+function. -/
+theorem measure_generationSize_eq_zero {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) (n : ℕ) :
+    offspringArrayLaw μ {ω | generationSize n ω = 0} = ENNReal.ofReal ((genFun p)^[n] 0) := by
+  have h := integral_pow_generationSize μ hμ (s := 0) ⟨le_rfl, zero_le_one⟩ n
+  have hfun : (fun ω => (0 : ℝ) ^ generationSize n ω) =
+      {ω | generationSize n ω = 0}.indicator 1 := by
+    funext ω
+    by_cases hω : generationSize n ω = 0 <;> simp [hω]
+  have hmeas : MeasurableSet {ω | generationSize n ω = 0} :=
+    measurable_generationSize n (measurableSet_singleton 0)
+  rw [hfun, integral_indicator_one hmeas] at h
+  rw [← h, ofReal_measureReal]
+
+/-- An empty generation stays empty. -/
+theorem generationSize_succ_eq_zero {n : ℕ} {ω : ℕ → ℕ → ℕ} (h : generationSize n ω = 0) :
+    generationSize (n + 1) ω = 0 := by
+  simp [generationSize_succ, h]
+
+/-- The events `{Z n = 0}` increase with `n`. -/
+theorem monotone_setOf_generationSize_eq_zero :
+    Monotone fun n => {ω : ℕ → ℕ → ℕ | generationSize n ω = 0} :=
+  monotone_nat_of_le_succ fun _ _ h => generationSize_succ_eq_zero h
+
+/-- **The extinction probability as a probability**: the process dies out with probability
+`extinctionProb p`, the least fixed point of the offspring generating function in `[0, 1]`. Here the
+offspring law `μ` has `μ.real {k} = p k`. -/
+theorem measure_exists_generationSize_eq_zero {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) :
+    offspringArrayLaw μ {ω | ∃ n, generationSize n ω = 0} =
+      ENNReal.ofReal (extinctionProb p) := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hp1 : HasSum p 1 := hasSum_of_measureReal_singleton_eq hμ
+  have h1 := tendsto_measure_iUnion_atTop (μ := offspringArrayLaw μ)
+    monotone_setOf_generationSize_eq_zero
+  have h2 : Tendsto (fun n => offspringArrayLaw μ {ω | generationSize n ω = 0}) atTop
+      (𝓝 (ENNReal.ofReal (extinctionProb p))) := by
+    simp_rw [measure_generationSize_eq_zero μ hμ]
+    exact ENNReal.tendsto_ofReal (tendsto_iterate_genFun_zero hp hp1)
+  rw [show {ω | ∃ n, generationSize n ω = 0} = ⋃ n, {ω | generationSize n ω = 0} by
+    ext; simp]
+  exact tendsto_nhds_unique h1 h2
+
+/-- **Survival to generation `n`**: `ℙ(Z n > 0) = survivalProb p n`. Here the offspring law `μ` has
+`μ.real {k} = p k`. -/
+theorem measure_generationSize_pos {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) (n : ℕ) :
+    offspringArrayLaw μ {ω | 0 < generationSize n ω} = ENNReal.ofReal (survivalProb p n) := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hp1 : HasSum p 1 := hasSum_of_measureReal_singleton_eq hμ
+  have hset : {ω | 0 < generationSize n ω} = {ω | generationSize n ω = 0}ᶜ := by
+    ext; simp [Nat.pos_iff_ne_zero]
+  have hmeas : MeasurableSet {ω | generationSize n ω = 0} :=
+    measurable_generationSize n (measurableSet_singleton 0)
+  rw [hset, prob_compl_eq_one_sub hmeas,
+    measure_generationSize_eq_zero μ hμ, survivalProb,
+    ENNReal.ofReal_sub _ (iterate_genFun_zero_mem_Icc hp hp1 n).1, ENNReal.ofReal_one]
+
+/-- **Kolmogorov's estimate as a probability**: at mean `1` and finite variance `σ ^ 2 ≠ 0`,
+`n · ℙ(Z n > 0) → 2 / σ ^ 2`. -/
+theorem tendsto_mul_measure_generationSize_pos_critical {p : ℕ → ℝ} {σ : ℝ}
+    (hμ : ∀ k, μ.real {k} = p k) (hmean : HasSum (fun k : ℕ => (k : ℝ) * p k) 1)
+    (hvar : HasSum (fun k : ℕ => (k : ℝ) * (k - 1) * p k) (σ ^ 2)) (hσ : σ ≠ 0) :
+    Tendsto (fun n : ℕ => n * (offspringArrayLaw μ {ω | 0 < generationSize n ω}).toReal)
+      atTop (𝓝 (2 / σ ^ 2)) := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hp1 : HasSum p 1 := hasSum_of_measureReal_singleton_eq hμ
+  have h : ∀ n, (offspringArrayLaw μ {ω | 0 < generationSize n ω}).toReal = survivalProb p n :=
+    fun n => by
+      rw [measure_generationSize_pos μ hμ, ENNReal.toReal_ofReal
+        (show 0 ≤ survivalProb p n from sub_nonneg.2 (iterate_genFun_zero_mem_Icc hp hp1 n).2)]
+  simp_rw [h]
+  exact tendsto_mul_survivalProb_critical hp hp1 hmean hvar hσ
+
+/-- Every entry of the offspring array has mean `∫⁻ k, k ∂μ` (possibly `∞`). -/
+theorem lintegral_offspring (n i : ℕ) :
+    ∫⁻ ω, (ω n i : ℝ≥0∞) ∂(offspringArrayLaw μ) = ∫⁻ k, (k : ℝ≥0∞) ∂μ := by
+  rw [← lintegral_map (f := fun k : ℕ => (k : ℝ≥0∞)) measurable_from_nat
+    ((measurable_pi_apply i).comp (measurable_pi_apply n)), map_offspring]
+
+/-- One generation in `ℝ≥0∞`, on an event `A` known at time `n`:
+`𝔼[Z (n + 1); A] = (∫⁻ k, k ∂μ) · 𝔼[Z n; A]`, for every offspring law (finite mean or not). -/
+theorem setLIntegral_generationSize_succ {n : ℕ} {A : Set (ℕ → ℕ → ℕ)}
+    (hA : MeasurableSet[filtration n] A) :
+    ∫⁻ ω in A, (generationSize (n + 1) ω : ℝ≥0∞) ∂(offspringArrayLaw μ) =
+      (∫⁻ k, (k : ℝ≥0∞) ∂μ) * ∫⁻ ω in A, (generationSize n ω : ℝ≥0∞) ∂(offspringArrayLaw μ) := by
+  have hA' : MeasurableSet A := filtration.le n A hA
+  have key := lintegral_mul_sum_range_eq_of_indep (𝓖 := filtration n) (filtration.le n)
+    (X := fun i ω => ω n i) (fun i => (measurable_pi_apply i).comp (measurable_pi_apply n))
+    (indep_filtration_row μ n) (measurable_generationSize_filtration n)
+    (g := A.indicator 1) (measurable_const.indicator hA) fun i => lintegral_offspring μ n i
+  have e1 : ∀ ω, A.indicator (fun ω => (generationSize (n + 1) ω : ℝ≥0∞)) ω =
+      A.indicator 1 ω * ∑ i ∈ range (generationSize n ω), (ω n i : ℝ≥0∞) := fun ω => by
+    by_cases hω : ω ∈ A <;> simp [hω, generationSize_succ]
+  have e2 : ∀ ω, A.indicator (fun ω => (generationSize n ω : ℝ≥0∞)) ω =
+      A.indicator 1 ω * (generationSize n ω : ℝ≥0∞) := fun ω => by
+    by_cases hω : ω ∈ A <;> simp [hω]
+  rw [← lintegral_indicator hA', ← lintegral_indicator hA', lintegral_congr e1,
+    lintegral_congr e2]
+  exact key
+
+/-- The mean of generation `n` in `ℝ≥0∞`: `𝔼[Z n] = (∫⁻ k, k ∂μ) ^ n`, for every offspring
+law (finite mean or not). -/
+theorem lintegral_generationSize (n : ℕ) :
+    ∫⁻ ω, (generationSize n ω : ℝ≥0∞) ∂(offspringArrayLaw μ) = (∫⁻ k, (k : ℝ≥0∞) ∂μ) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h := setLIntegral_generationSize_succ μ (n := n) MeasurableSet.univ
+    rw [Measure.restrict_univ] at h
+    rw [h, ih, pow_succ, mul_comm]
+
+/-- A finite mean `m` of the point masses is the mean of the measure. -/
+theorem lintegral_natCast_eq_ofReal {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) :
+    ∫⁻ k, (k : ℝ≥0∞) ∂μ = ENNReal.ofReal m := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  rw [lintegral_countable', ← hm.tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg (fun k => mul_nonneg k.cast_nonneg (hp k)) hm.summable]
+  refine tsum_congr fun k => ?_
+  rw [ENNReal.ofReal_mul k.cast_nonneg, ENNReal.ofReal_natCast, ← hμ k, ofReal_measureReal]
+
+/-- Under a finite mean, every generation size is integrable. -/
+theorem integrable_generationSize {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) (n : ℕ) :
+    Integrable (fun ω => (generationSize n ω : ℝ)) (offspringArrayLaw μ) := by
+  have h := integrable_toReal_of_lintegral_ne_top
+    (measurable_from_nat.comp (measurable_generationSize n)).aemeasurable
+    (f := fun ω => (generationSize n ω : ℝ≥0∞)) (μ := offspringArrayLaw μ)
+    (by rw [lintegral_generationSize, lintegral_natCast_eq_ofReal μ hμ hm]
+        exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
+  simpa using h
+
+omit [IsProbabilityMeasure μ] in
+/-- The set integral of a generation size is the real part of its lower integral. -/
+theorem setIntegral_generationSize (n : ℕ) (A : Set (ℕ → ℕ → ℕ)) :
+    ∫ ω in A, (generationSize n ω : ℝ) ∂(offspringArrayLaw μ) =
+      (∫⁻ ω in A, (generationSize n ω : ℝ≥0∞) ∂(offspringArrayLaw μ)).toReal := by
+  rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun ω => Nat.cast_nonneg _)
+    (measurable_from_nat.comp (measurable_generationSize n)).aestronglyMeasurable]
+  simp only [ENNReal.ofReal_natCast]
+
+/-- **The mean of generation `n`**: for an offspring law of finite mean `m`,
+`𝔼[Z n] = m ^ n`. -/
+theorem integral_generationSize {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) (n : ℕ) :
+    ∫ ω, (generationSize n ω : ℝ) ∂(offspringArrayLaw μ) = m ^ n := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hm0 : 0 ≤ m := hm.nonneg fun k => mul_nonneg k.cast_nonneg (hp k)
+  rw [← setIntegral_univ, setIntegral_generationSize μ, Measure.restrict_univ,
+    lintegral_generationSize, lintegral_natCast_eq_ofReal μ hμ hm, ENNReal.toReal_pow,
+    ENNReal.toReal_ofReal hm0]
+
+/-- One generation on an event `A` known at time `n`, under a finite mean `m`:
+`𝔼[Z (n + 1); A] = m · 𝔼[Z n; A]`. -/
+theorem setIntegral_generationSize_succ {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) {n : ℕ} {A : Set (ℕ → ℕ → ℕ)}
+    (hA : MeasurableSet[filtration n] A) :
+    ∫ ω in A, (generationSize (n + 1) ω : ℝ) ∂(offspringArrayLaw μ) =
+      m * ∫ ω in A, (generationSize n ω : ℝ) ∂(offspringArrayLaw μ) := by
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hm0 : 0 ≤ m := hm.nonneg fun k => mul_nonneg k.cast_nonneg (hp k)
+  rw [setIntegral_generationSize μ, setIntegral_generationSize μ,
+    setLIntegral_generationSize_succ μ hA, lintegral_natCast_eq_ofReal μ hμ hm,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal hm0]
+
+/-- **One step of the conditional mean**: given the first `n` rows of the offspring array, the
+conditional expectation of `Z (n + 1)` is `m · Z n`. Here the offspring law has finite mean `m`. -/
+theorem condExp_generationSize_succ {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) (n : ℕ) :
+    (offspringArrayLaw μ)[fun ω => (generationSize (n + 1) ω : ℝ) | filtration n]
+      =ᵐ[offspringArrayLaw μ] fun ω => m * generationSize n ω := by
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (filtration.le n)
+    (integrable_generationSize μ hμ hm (n + 1))
+    (fun A _ _ => ((integrable_generationSize μ hμ hm n).const_mul m).integrableOn)
+    (fun A hA _ => ?_) ?_).symm
+  · rw [integral_const_mul, setIntegral_generationSize_succ μ hμ hm hA]
+  · exact ((measurable_from_nat.comp (measurable_generationSize_filtration n)).const_mul
+      m).stronglyMeasurable.aestronglyMeasurable
+
+/-- **The Galton–Watson martingale**: for an offspring law of finite mean `m ≠ 0`, the
+normalised generation sizes `Z n / m ^ n` form a martingale for the filtration of the
+offspring array by generations. -/
+theorem martingale_generationSize_div {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) (hm0 : m ≠ 0) :
+    Martingale (fun n ω => (generationSize n ω : ℝ) / m ^ n) filtration
+      (offspringArrayLaw μ) := by
+  refine martingale_nat (fun n => ?_) (fun n => (integrable_generationSize μ hμ hm n).div_const _)
+    fun n => ?_
+  · exact ((measurable_from_nat.comp (measurable_generationSize_filtration n)).div_const
+      _).stronglyMeasurable
+  refine ae_eq_condExp_of_forall_setIntegral_eq (filtration.le n)
+    ((integrable_generationSize μ hμ hm (n + 1)).div_const _)
+    (fun A _ _ => ((integrable_generationSize μ hμ hm n).div_const _).integrableOn)
+    (fun A hA _ => ?_) ?_
+  · rw [integral_div, integral_div, setIntegral_generationSize_succ μ hμ hm hA, pow_succ]
+    field_simp
+  · exact ((measurable_from_nat.comp (measurable_generationSize_filtration n)).div_const
+      _).stronglyMeasurable.aestronglyMeasurable
+
+/-- **Convergence of the Galton–Watson martingale**: for an offspring law of finite mean
+`m ≠ 0`, `Z n / m ^ n` converges almost surely, to the limit process of the martingale. -/
+theorem ae_tendsto_generationSize_div {p : ℕ → ℝ} (hμ : ∀ k, μ.real {k} = p k) {m : ℝ}
+    (hm : HasSum (fun k : ℕ => (k : ℝ) * p k) m) (hm0 : m ≠ 0) :
+    ∀ᵐ ω ∂(offspringArrayLaw μ), Tendsto (fun n => (generationSize n ω : ℝ) / m ^ n) atTop
+      (𝓝 (filtration.limitProcess (fun n ω => (generationSize n ω : ℝ) / m ^ n)
+        (offspringArrayLaw μ) ω)) := by
+  refine (martingale_generationSize_div μ hμ hm hm0).submartingale.ae_tendsto_limitProcess
+    (R := 1) fun n => ?_
+  have hp : ∀ k, 0 ≤ p k := fun k => hμ k ▸ measureReal_nonneg
+  have hm0' : 0 ≤ m := hm.nonneg fun k => mul_nonneg k.cast_nonneg (hp k)
+  have hnn : ∀ ω, 0 ≤ (generationSize n ω : ℝ) / m ^ n := fun ω =>
+    div_nonneg (Nat.cast_nonneg _) (pow_nonneg hm0' n)
+  rw [eLpNorm_one_eq_lintegral_enorm]
+  simp_rw [Real.enorm_of_nonneg (hnn _)]
+  rw [← ofReal_integral_eq_lintegral_ofReal ((integrable_generationSize μ hμ hm n).div_const _)
+    (Eventually.of_forall hnn), integral_div, integral_generationSize μ hμ hm,
+    div_self (pow_ne_zero n hm0), ENNReal.ofReal_one, ENNReal.coe_one]
+
+end Process
+
+end GaltonWatson

@@ -1,0 +1,64 @@
+# which tests skip, and why that is right; see skips.py
+run	file	reason	count	kind
+default	guarantees/test_g03_share_scale.py	no strictly positive law of this radius on this shape (I.#(c))	132	shape
+default	guarantees/test_g08_chart_bijection.py	grammar has no supercritical strictly positive law (e.g. acyclic or linear)	6	shape
+default	guarantees/test_g105_dial.py	no strictly positive law of radius #.# on this shape (I.#(c))	429	shape
+default	guarantees/test_g105_limit_laws.py	a periodic law: (b) reads an aperiodic one (W-I.#(b) below)	3	shape
+default	guarantees/test_g105_limit_laws.py	a periodic mean matrix: (c)	1	shape
+default	guarantees/test_g105_limit_laws.py	no critical law on this shape (I.#(c))	6	shape
+default	guarantees/test_g105_limit_laws.py	one rule: Z_n/ρ^n = W_n u exactly	4	shape
+default	guarantees/test_g105_limit_laws.py	the premise of (c) does not hold on this shape	11	shape
+default	guarantees/test_g105_wall.py	finitely many derivations: x_P = ∞	3	shape
+default	guarantees/test_g105_wall.py	no critical strictly positive law on this shape: no branching component (I.#(c))	66	shape
+default	guarantees/test_g105_wall.py	no supercritical strictly positive law on this shape (I.#(c))	6	shape
+default	guarantees/test_g15_critical_pressure.py	(c)(i) reads Z^{x_P}_s < ∞: every cyclic component branching	28	shape
+default	guarantees/test_g15_critical_pressure.py	finitely many derivations: x_P = ∞ and 𝒫 = −∞	4	shape
+default	guarantees/test_g15_critical_pressure.py	no strictly positive critical law: no branching component (every stay row sums below one)	12	shape
+default	guarantees/test_g15_critical_pressure.py	no strictly positive supercritical law: no branching component	7	shape
+default	guarantees/test_g15_discovery.py	counting-sequence regularity is the statement for b > # (the exponent is zero here)	12	shape
+default	guarantees/test_g31_duplication.py	no cut-preserving duplication on this shape	6	shape
+default	guarantees/test_g31_duplication.py	no one-component duplication on this shape	12	shape
+default	guarantees/test_g31_duplication.py	no rule to annotate	6	shape
+default	guarantees/test_g32_admissible_changes.py	no block of order >= # sampled	1	shape
+default	guarantees/test_g33_merge.py	single-rule grammar	6	shape
+default	guarantees/test_g38_estimator_safe_consistent.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	1	machine
+default	guarantees/test_g39_supercritical_environment.py	no branching cyclic component: every strictly positive law is subcritical (I.#(c))	108	shape
+default	guarantees/test_g42_identified_on_visited.py	no non-start rule can be avoided by a sizeable sub-corpus on this shape	11	shape
+default	guarantees/test_g43_lexical_decision.py	no lexical rule with two or more productions on this shape	120	shape
+default	guarantees/test_g46_softmax.py	the library refused all three logit vectors at scale #.# (documented float# limit)	7	shape
+default	guarantees/test_g50_expected_counts.py	the masked law is (nearly) critical	30	shape
+default	guarantees/test_g50_expected_counts.py	the perturbation happened to leave flow conserved	4	shape
+default	guarantees/test_g50_expected_counts.py	the support has indistinguishable parallel productions	6	shape
+default	guarantees/test_g51_import.py	no strictly positive supercritical law on this shape (acyclic or linear)	6	shape
+default	guarantees/test_g51_recast.py	no strictly positive supercritical law on this shape (acyclic or linear)	6	shape
+default	guarantees/test_g52_temper.py	float# cannot price the tempered shares at T <= #.# here (documented SolveFailed): the face is that close	2	shape
+default	guarantees/test_g54_diversity.py	no rule of this shape is acyclic below	40	shape
+default	guarantees/test_g57_union_compose.py	single-rule grammar has no rule to substitute	18	shape
+default	guarantees/test_g58_depth_limit.py	a bound of the ramp is refused on this shape	10	shape
+default	guarantees/test_g59_reversibility.py	single-rule grammar	6	shape
+default	guarantees/test_g61_move_to_target.py	II.#(a)'s last identity is stated on one-rule grammars	10	shape
+default	guarantees/test_g62_cross_reading.py	one rule: the cone of inferred charges is one ray (dimension = number of rules), every member proportional	18	shape
+default	guarantees/test_g70_charge_inference.py	empty region	29	shape
+default	guarantees/test_g70_charge_inference.py	empty region for this near-equal-share law	11	shape
+default	guarantees/test_g70_charge_inference.py	empty region: nothing to infer	42	shape
+default	guarantees/test_g71_siblings.py	every production with two or more references was drawn fewer than # times	1	shape
+default	guarantees/test_g71_siblings.py	no production with two references	10	shape
+default	guarantees/test_g74_exchange_rate.py	empty cone for this law	9	shape
+default	guarantees/test_g76_inline.py	no marked unit relation on this shape, or every acyclic one past the #-derivation window	5	shape
+default	guarantees/test_g82_charge_targets.py	every rule has at most two productions: the slice is a single point	12	shape
+default	guarantees/test_g82_charge_targets.py	this perturbation stayed attainable	19	shape
+default	guarantees/test_g86_em.py	the masked law does not finish	30	shape
+default	guarantees/test_g86_m_step_projection.py	one rule: the start is never annotated	12	shape
+default	guarantees/test_g88_count_conditions.py	no independent conditions drawn	20	shape
+default	guarantees/test_g88_size_target_fit.py	every derivation on the observed support has one size: I.#(c)'s range is empty	8	shape
+default	guarantees/test_g89_geometric_mix.py	acyclic: all derivations are finitely many; the identity is not claimed to fail in every row	1	shape
+default	guarantees/test_g98_parsing.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	1	machine
+default	guarantees/test_g99_depth_tail.py	(c) reads an irreducible mean matrix	7	shape
+default	guarantees/test_g99_depth_tail.py	an acyclic shape (rho = #)	1	shape
+default	guarantees/test_g99_depth_tail.py	an acyclic shape: rho = #, every derivation has bounded height (I.# reads # < rho)	1	shape
+default	test_near_a_wall.py	PRICED_GRAMMARS is not set: a fresh clone without the Lean	1	machine
+default	test_label_table.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	1	machine
+default	test_lean_citations.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	2	machine
+default	test_named.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	2	machine
+default	test_structure_recorded.py	the Lean tree index is not on this host: PRICED_GRAMMARS is not set and no checkout holds <path> (set PRICED_GRAMMARS to the priced-grammars library to run this check)	3	machine
+slow	guarantees/test_g71_siblings.py	no production with two references	10	shape

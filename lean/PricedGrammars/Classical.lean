@@ -1,0 +1,1261 @@
+/-
+Copyright (c) 2026 Matthew T. Reynolds. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Matthew T. Reynolds
+-/
+module -- shake: keep-all
+
+public import PricedGrammars.Classical.Analysis.AntitoneTsumDecay
+public import PricedGrammars.Classical.Analysis.BertrandSeries
+public import PricedGrammars.Classical.Analysis.BertrandSeriesCriterion
+public import PricedGrammars.Classical.Analysis.BoundedFamilyAverage
+public import PricedGrammars.Classical.Analysis.CoeffGrowthRateBounds
+public import PricedGrammars.Classical.Analysis.CriticalStepRecursion
+public import PricedGrammars.Classical.Analysis.CriticalStripInvariant
+public import PricedGrammars.Classical.Analysis.CriticalStripSubharmonic
+public import PricedGrammars.Classical.Analysis.CriticalWindowSubharmonic
+public import PricedGrammars.Classical.Analysis.DecayScale
+public import PricedGrammars.Classical.Analysis.DefectiveRenewal
+public import PricedGrammars.Classical.Analysis.DefectiveRenewalSummable
+public import PricedGrammars.Classical.Analysis.DelayedSurvival
+public import PricedGrammars.Classical.Analysis.DepthTailChainCore
+public import PricedGrammars.Classical.Analysis.DepthTailLinearRecursion
+public import PricedGrammars.Classical.Analysis.ENNRealBackwardRecurrence
+public import PricedGrammars.Classical.Analysis.ENNRealCoordinateSums
+public import PricedGrammars.Classical.Analysis.ENNRealElementary
+public import PricedGrammars.Classical.Analysis.ENNRealLimitSeries
+public import PricedGrammars.Classical.Analysis.ENNRealOfRealDiv
+public import PricedGrammars.Classical.Analysis.ENNRealPowSums
+public import PricedGrammars.Classical.Analysis.ENNRealPowerSeries
+public import PricedGrammars.Classical.Analysis.ENNRealPowerSeriesAbelian
+public import PricedGrammars.Classical.Analysis.ENNRealPowerSeriesAbelianTop
+public import PricedGrammars.Classical.Analysis.ENNRealPowerSeriesFactorial
+public import PricedGrammars.Classical.Analysis.ENNRealProductBounds
+public import PricedGrammars.Classical.Analysis.ENNRealProductConvergence
+public import PricedGrammars.Classical.Analysis.ENNRealProductDivergence
+public import PricedGrammars.Classical.Analysis.ENNRealScheffe
+public import PricedGrammars.Classical.Analysis.ENNRealSeries
+public import PricedGrammars.Classical.Analysis.ENNRealSeriesLimit
+public import PricedGrammars.Classical.Analysis.ENNRealSubsetProducts
+public import PricedGrammars.Classical.Analysis.ENNRealSumBounds
+public import PricedGrammars.Classical.Analysis.ENNRealTail
+public import PricedGrammars.Classical.Analysis.ENNRealTsumAverage
+public import PricedGrammars.Classical.Analysis.ENNRealUnionBound
+public import PricedGrammars.Classical.Analysis.ENNRealWeightedMean
+public import PricedGrammars.Classical.Analysis.ExpGrowthSubexponential
+public import PricedGrammars.Classical.Analysis.FinitePositiveLowerBound
+public import PricedGrammars.Classical.Analysis.GammaAbelian
+public import PricedGrammars.Classical.Analysis.GammaAbelianSummable
+public import PricedGrammars.Classical.Analysis.GeometricFactor
+public import PricedGrammars.Classical.Analysis.GeometricLimit
+public import PricedGrammars.Classical.Analysis.HarmonicLoop
+public import PricedGrammars.Classical.Analysis.HarmonicNumberIncrements
+public import PricedGrammars.Classical.Analysis.IntRecurrence
+public import PricedGrammars.Classical.Analysis.InvSqrtGeometricSeries
+public import PricedGrammars.Classical.Analysis.KaramataTauberian
+public import PricedGrammars.Classical.Analysis.LeaveOneOutSums
+public import PricedGrammars.Classical.Analysis.LogAbelian
+public import PricedGrammars.Classical.Analysis.LogAbelianIrregular
+public import PricedGrammars.Classical.Analysis.LogAbelianIrregularSummable
+public import PricedGrammars.Classical.Analysis.NearLine
+public import PricedGrammars.Classical.Analysis.OneSubExpSlope
+public import PricedGrammars.Classical.Analysis.PolynomialGrowthRate
+public import PricedGrammars.Classical.Analysis.PolynomialScale
+public import PricedGrammars.Classical.Analysis.PositiveRealPartLimit
+public import PricedGrammars.Classical.Analysis.PowerScales
+public import PricedGrammars.Classical.Analysis.ProductExpansionNearOne
+public import PricedGrammars.Classical.Analysis.ProductFirstOrder
+public import PricedGrammars.Classical.Analysis.ProductOfSmallSteps
+public import PricedGrammars.Classical.Analysis.ProportionalTimeChange
+public import PricedGrammars.Classical.Analysis.QuadraticIncrement
+public import PricedGrammars.Classical.Analysis.SeriesParallelLowerBound
+public import PricedGrammars.Classical.Analysis.SeriesParallelRecurrence
+public import PricedGrammars.Classical.Analysis.SqrtExponentBounds
+public import PricedGrammars.Classical.Analysis.SuperharmonicGeometricMean
+public import PricedGrammars.Classical.Analysis.ThirdDifferenceChain
+public import PricedGrammars.Classical.Analysis.ThirdDifferenceSeries
+public import PricedGrammars.Classical.Analysis.TsumVarianceBound
+public import PricedGrammars.Classical.Analysis.WeightedHarmonicMean
+public import PricedGrammars.Classical.Analysis.WeightedHarmonicMeanRange
+public import PricedGrammars.Classical.Calculus.AnalyticInverseEquation
+public import PricedGrammars.Classical.Calculus.BorderedSquareRootBranch
+public import PricedGrammars.Classical.Calculus.DataRate
+public import PricedGrammars.Classical.Calculus.DyadicRoot
+public import PricedGrammars.Classical.Calculus.ERealExpLog
+public import PricedGrammars.Classical.Calculus.ExpGrowth
+public import PricedGrammars.Classical.Calculus.ImplicitAnalytic
+public import PricedGrammars.Classical.Calculus.LogExpansion
+public import PricedGrammars.Classical.Calculus.LogitShare
+public import PricedGrammars.Classical.Calculus.MatrixEntries
+public import PricedGrammars.Classical.Calculus.MomentObjective
+public import PricedGrammars.Classical.Calculus.PositiveDerivative
+public import PricedGrammars.Classical.Calculus.QuadraticPhase
+public import PricedGrammars.Classical.Calculus.RowFunctionals
+public import PricedGrammars.Classical.Calculus.RpowSums
+public import PricedGrammars.Classical.Calculus.TangentThroughOrigin
+public import PricedGrammars.Classical.Combinatorics.BinaryTreeCount
+public import PricedGrammars.Classical.Combinatorics.BoltzmannMean
+public import PricedGrammars.Classical.Combinatorics.BoltzmannMeanMonotone
+public import PricedGrammars.Classical.Combinatorics.CatalanTail
+public import PricedGrammars.Classical.Combinatorics.CentralBinomAsymptotics
+public import PricedGrammars.Classical.Combinatorics.DiversityPairCounts
+public import PricedGrammars.Classical.Combinatorics.FinCardSum
+public import PricedGrammars.Classical.Combinatorics.FinsetSumFin
+public import PricedGrammars.Classical.Combinatorics.ListPosition
+public import PricedGrammars.Classical.Combinatorics.MultiplicativeOnSemigroup
+public import PricedGrammars.Classical.Combinatorics.ReflectionCount
+public import PricedGrammars.Classical.Combinatorics.SetPartitionCumulants
+public import PricedGrammars.Classical.Combinatorics.SetPartitionSums
+public import PricedGrammars.Classical.Combinatorics.SigmaFiberSum
+public import PricedGrammars.Classical.Combinatorics.SizeSemigroupFekete
+public import PricedGrammars.Classical.Combinatorics.SizeSeriesCalculus
+public import PricedGrammars.Classical.Combinatorics.SmallSetPartitions
+public import PricedGrammars.Classical.Combinatorics.StatisticSeries
+public import PricedGrammars.Classical.Combinatorics.TiltConditional
+public import PricedGrammars.Classical.Computability.ApproximationModulus
+public import PricedGrammars.Classical.Computability.ArithmeticalHierarchy
+public import PricedGrammars.Classical.Computability.CounterRoutine
+public import PricedGrammars.Classical.Computability.CutLevels
+public import PricedGrammars.Classical.Computability.EventSequence
+public import PricedGrammars.Classical.Computability.FractionCode
+public import PricedGrammars.Classical.Computability.HaltingLevel
+public import PricedGrammars.Classical.Computability.HaltingReduction
+public import PricedGrammars.Classical.Computability.LimitComputable
+public import PricedGrammars.Classical.Computability.LocalRecursion
+public import PricedGrammars.Classical.Computability.MinskyTheorem
+public import PricedGrammars.Classical.Computability.PrimeCodedRegisters
+public import PricedGrammars.Classical.Computability.PrimrecBoundedQuantifier
+public import PricedGrammars.Classical.Computability.PrimrecElementary
+public import PricedGrammars.Classical.Computability.RatMatrixBlockRadiusDecidable
+public import PricedGrammars.Classical.Computability.RatMatrixRadiusDecidable
+public import PricedGrammars.Classical.Computability.RatMatrixRealRadiusDecidable
+public import PricedGrammars.Classical.Computability.RatPolynomialCode
+public import PricedGrammars.Classical.Computability.RealAlgebraicZeroSearch
+public import PricedGrammars.Classical.Computability.RefutableProjection
+public import PricedGrammars.Classical.Computability.RefutableUniversal
+public import PricedGrammars.Classical.Computability.RegisterCompile
+public import PricedGrammars.Classical.Computability.Semicomputable
+public import PricedGrammars.Classical.Computability.SemicomputableConstant
+public import PricedGrammars.Classical.Computability.SemicomputableFiniteness
+public import PricedGrammars.Classical.Computability.SemicomputableLevels
+public import PricedGrammars.Classical.Computability.SemicomputableProduct
+public import PricedGrammars.Classical.Computability.SignedFractionCode
+public import PricedGrammars.Classical.Computability.TwoCounterMachine
+public import PricedGrammars.Classical.Computability.WeightedAutomaton
+public import PricedGrammars.Classical.ContourIntegral.Affine
+public import PricedGrammars.Classical.ContourIntegral.Cauchy
+public import PricedGrammars.Classical.ContourIntegral.Cone
+public import PricedGrammars.Classical.ContourIntegral.DeltaContour
+public import PricedGrammars.Classical.ContourIntegral.DeltaDeform
+public import PricedGrammars.Classical.ContourIntegral.FTC
+public import PricedGrammars.Classical.ContourIntegral.Hankel
+public import PricedGrammars.Classical.ContourIntegral.HankelEstimate
+public import PricedGrammars.Classical.ContourIntegral.HankelLimit
+public import PricedGrammars.Classical.ContourIntegral.Integral
+public import PricedGrammars.Classical.ContourIntegral.Keyhole
+public import PricedGrammars.Classical.ContourIntegral.Path
+public import PricedGrammars.Classical.ContourIntegral.Winding
+public import PricedGrammars.Classical.ContourIntegral.WindingInt
+public import PricedGrammars.Classical.Convex.BasicFeasibleSolution
+public import PricedGrammars.Classical.Convex.BasicFeasibleVertex
+public import PricedGrammars.Classical.Convex.ConvexDifferentiability
+public import PricedGrammars.Classical.Convex.ConvexPressure
+public import PricedGrammars.Classical.Convex.ExpConvexCombination
+public import PricedGrammars.Classical.Convex.Farkas
+public import PricedGrammars.Classical.Convex.GradedPressure
+public import PricedGrammars.Classical.Convex.HarmonicSum
+public import PricedGrammars.Classical.Convex.IntegerDriftAlternative
+public import PricedGrammars.Classical.Convex.LogSumExpConvex
+public import PricedGrammars.Classical.Convex.PressureLeftTangent
+public import PricedGrammars.Classical.Convex.RowPolytope
+public import PricedGrammars.Classical.Convex.SubstochasticDriftAlternative
+public import PricedGrammars.Classical.Counterexamples.ContourIntegralWitness
+public import PricedGrammars.Classical.Counterexamples.DeltaEstimateWitness
+public import PricedGrammars.Classical.Counterexamples.DeltaTransferGeneralWitness
+public import PricedGrammars.Classical.Counterexamples.DeltaTransferWitness
+public import PricedGrammars.Classical.Counterexamples.KilledBranchingWalkWitness
+public import PricedGrammars.Classical.Counterexamples.LastVisitFactorizationWitness
+public import PricedGrammars.Classical.Counterexamples.SingularityAnalysisWitness
+public import PricedGrammars.Classical.Counterexamples.TabooGrowthWitness
+public import PricedGrammars.Classical.Data.FinsuppList
+public import PricedGrammars.Classical.Data.FinsuppSigmaFiber
+public import PricedGrammars.Classical.FieldTheory.BracketedRoot
+public import PricedGrammars.Classical.FieldTheory.ExpLogTranscendental
+public import PricedGrammars.Classical.FieldTheory.InterlacedPartialFractions
+public import PricedGrammars.Classical.FieldTheory.IsolatedZeroDegree
+public import PricedGrammars.Classical.FieldTheory.JacobianAlgebraic
+public import PricedGrammars.Classical.FieldTheory.Multiquadratic
+public import PricedGrammars.Classical.FieldTheory.MultiquadraticPrimitiveElement
+public import PricedGrammars.Classical.FieldTheory.QuinticRadicals
+public import PricedGrammars.Classical.FieldTheory.RealAlgebraicFunction
+public import PricedGrammars.Classical.InformationTheory.BoundedDensityRatio
+public import PricedGrammars.Classical.InformationTheory.BregmanCentroid
+public import PricedGrammars.Classical.InformationTheory.ChiSquareSum
+public import PricedGrammars.Classical.InformationTheory.ClassInvariantLaws
+public import PricedGrammars.Classical.InformationTheory.ClassInvariantSizeUniform
+public import PricedGrammars.Classical.InformationTheory.ConditionedDivergence
+public import PricedGrammars.Classical.InformationTheory.ConditioningDivergence
+public import PricedGrammars.Classical.InformationTheory.CountableGibbs
+public import PricedGrammars.Classical.InformationTheory.CountableGibbsMean
+public import PricedGrammars.Classical.InformationTheory.CountableKraft
+public import PricedGrammars.Classical.InformationTheory.DataProcessing
+public import PricedGrammars.Classical.InformationTheory.DiscDivZero
+public import PricedGrammars.Classical.InformationTheory.DiscretePinsker
+public import PricedGrammars.Classical.InformationTheory.EmpiricalMutualInformation
+public import PricedGrammars.Classical.InformationTheory.EntropyCharacterization
+public import PricedGrammars.Classical.InformationTheory.EntropyPowerSum
+public import PricedGrammars.Classical.InformationTheory.EntropyRate
+public import PricedGrammars.Classical.InformationTheory.FaddeevCharacterization
+public import PricedGrammars.Classical.InformationTheory.FaddeevTheorem
+public import PricedGrammars.Classical.InformationTheory.FaddeevTwoOutcome
+public import PricedGrammars.Classical.InformationTheory.FaddeevUniformLaw
+public import PricedGrammars.Classical.InformationTheory.FiberChainRule
+public import PricedGrammars.Classical.InformationTheory.FiberDivergenceSandwich
+public import PricedGrammars.Classical.InformationTheory.Gibbs
+public import PricedGrammars.Classical.InformationTheory.GibbsFintype
+public import PricedGrammars.Classical.InformationTheory.GibbsInequality
+public import PricedGrammars.Classical.InformationTheory.ItakuraSaitoDivergence
+public import PricedGrammars.Classical.InformationTheory.JeffreyRule
+public import PricedGrammars.Classical.InformationTheory.JeffreyRuleAnyPartition
+public import PricedGrammars.Classical.InformationTheory.KullbackLeiblerDiscrete
+public import PricedGrammars.Classical.InformationTheory.LogSumInequality
+public import PricedGrammars.Classical.InformationTheory.MomentProjection
+public import PricedGrammars.Classical.InformationTheory.NegMulLogBounds
+public import PricedGrammars.Classical.InformationTheory.NegMulLogEnclosure
+public import PricedGrammars.Classical.InformationTheory.NegMulLogPowerBound
+public import PricedGrammars.Classical.InformationTheory.PrefixCodeOfLaw
+public import PricedGrammars.Classical.InformationTheory.RelativeEntropy
+public import PricedGrammars.Classical.InformationTheory.RenyiEntropyMonotone
+public import PricedGrammars.Classical.LinearAlgebra.DotProductNorm
+public import PricedGrammars.Classical.LinearAlgebra.GaussNewtonCondition
+public import PricedGrammars.Classical.LinearAlgebra.LeaveOneOutDeterminant
+public import PricedGrammars.Classical.LinearAlgebra.MulVecLinInvertible
+public import PricedGrammars.Classical.LinearAlgebra.PseudoInverse
+public import PricedGrammars.Classical.LinearAlgebra.SumIff
+public import PricedGrammars.Classical.LinearAlgebra.TransverseFloor
+public import PricedGrammars.Classical.MeasureTheory.AlmostSureLimits
+public import PricedGrammars.Classical.MeasureTheory.CountMeanMass
+public import PricedGrammars.Classical.MeasureTheory.CountableSelection
+public import PricedGrammars.Classical.MeasureTheory.DiracDensity
+public import PricedGrammars.Classical.MeasureTheory.SigmaMeasurable
+public import PricedGrammars.Classical.MeasureTheory.WeakTypeSeries
+public import PricedGrammars.Classical.NonnegKernel.AvoidedStates
+public import PricedGrammars.Classical.NonnegKernel.Basic
+public import PricedGrammars.Classical.NonnegKernel.BoundedSolution
+public import PricedGrammars.Classical.NonnegKernel.ChainLastExitReversal
+public import PricedGrammars.Classical.NonnegKernel.ChainPathLaw
+public import PricedGrammars.Classical.NonnegKernel.ChainPathLawClosedSet
+public import PricedGrammars.Classical.NonnegKernel.CollatzWielandtAttained
+public import PricedGrammars.Classical.NonnegKernel.CollatzWielandtAttainedWitness
+public import PricedGrammars.Classical.NonnegKernel.CollatzWielandtBracket
+public import PricedGrammars.Classical.NonnegKernel.CommunicatingClass
+public import PricedGrammars.Classical.NonnegKernel.ConvergenceNormSemicontinuity
+public import PricedGrammars.Classical.NonnegKernel.DoeblinErgodic
+public import PricedGrammars.Classical.NonnegKernel.DoeblinObstruction
+public import PricedGrammars.Classical.NonnegKernel.DoobHarmonicCone
+public import PricedGrammars.Classical.NonnegKernel.DoobTransform
+public import PricedGrammars.Classical.NonnegKernel.ExcessiveIrreducible
+public import PricedGrammars.Classical.NonnegKernel.ExcessivePowersLimit
+public import PricedGrammars.Classical.NonnegKernel.ExcessiveWitness
+public import PricedGrammars.Classical.NonnegKernel.FiniteApproximation
+public import PricedGrammars.Classical.NonnegKernel.FiniteIndex
+public import PricedGrammars.Classical.NonnegKernel.FiniteIndexSpectralReadings
+public import PricedGrammars.Classical.NonnegKernel.FiniteSetLastExit
+public import PricedGrammars.Classical.NonnegKernel.FiniteSubkernelPotential
+public import PricedGrammars.Classical.NonnegKernel.FiniteSupportSubharmonic
+public import PricedGrammars.Classical.NonnegKernel.FirstEntranceClass
+public import PricedGrammars.Classical.NonnegKernel.FirstEntranceDecomposition
+public import PricedGrammars.Classical.NonnegKernel.FirstEntranceKernel
+public import PricedGrammars.Classical.NonnegKernel.FirstEntranceRadius
+public import PricedGrammars.Classical.NonnegKernel.FirstPassageHarmonic
+public import PricedGrammars.Classical.NonnegKernel.FirstReturnBeyondNorm
+public import PricedGrammars.Classical.NonnegKernel.FirstReturnCrossing
+public import PricedGrammars.Classical.NonnegKernel.FirstReturnLeastFixedPoint
+public import PricedGrammars.Classical.NonnegKernel.FirstReturnRadius
+public import PricedGrammars.Classical.NonnegKernel.FirstReturnRoot
+public import PricedGrammars.Classical.NonnegKernel.FosterLyapunov
+public import PricedGrammars.Classical.NonnegKernel.GenerationMeans
+public import PricedGrammars.Classical.NonnegKernel.GeometricDecay
+public import PricedGrammars.Classical.NonnegKernel.GlobalRate
+public import PricedGrammars.Classical.NonnegKernel.GlobalRateIrreducible
+public import PricedGrammars.Classical.NonnegKernel.GreenFloorGrowth
+public import PricedGrammars.Classical.NonnegKernel.GreenSupport
+public import PricedGrammars.Classical.NonnegKernel.HalfLineKernel
+public import PricedGrammars.Classical.NonnegKernel.HalfLineKernelKilling
+public import PricedGrammars.Classical.NonnegKernel.HalfLineKernelRates
+public import PricedGrammars.Classical.NonnegKernel.HalfLineWalkBracketWitness
+public import PricedGrammars.Classical.NonnegKernel.HarmonicExtensionFromComplement
+public import PricedGrammars.Classical.NonnegKernel.HarmonicIterate
+public import PricedGrammars.Classical.NonnegKernel.Irreducible
+public import PricedGrammars.Classical.NonnegKernel.IrreducibleGreen
+public import PricedGrammars.Classical.NonnegKernel.JordanBlockBracketWitness
+public import PricedGrammars.Classical.NonnegKernel.KestenDoeblin
+public import PricedGrammars.Classical.NonnegKernel.KestenErgodic
+public import PricedGrammars.Classical.NonnegKernel.KilledKernelPotential
+public import PricedGrammars.Classical.NonnegKernel.LastVisitFactorization
+public import PricedGrammars.Classical.NonnegKernel.LeftEigenvectorPotential
+public import PricedGrammars.Classical.NonnegKernel.LeftInvariantMeasure
+public import PricedGrammars.Classical.NonnegKernel.LinePathBound
+public import PricedGrammars.Classical.NonnegKernel.Lumping
+public import PricedGrammars.Classical.NonnegKernel.LyapunovConverse
+public import PricedGrammars.Classical.NonnegKernel.MartinBoundaryPackages
+public import PricedGrammars.Classical.NonnegKernel.MartinCompactification
+public import PricedGrammars.Classical.NonnegKernel.MartinConvergence
+public import PricedGrammars.Classical.NonnegKernel.MartinDoobTransform
+public import PricedGrammars.Classical.NonnegKernel.MartinExitLaw
+public import PricedGrammars.Classical.NonnegKernel.MartinHProcess
+public import PricedGrammars.Classical.NonnegKernel.MartinKernel
+public import PricedGrammars.Classical.NonnegKernel.MartinReferenceExistence
+public import PricedGrammars.Classical.NonnegKernel.MartinReferencePositive
+public import PricedGrammars.Classical.NonnegKernel.MartinReferenceUncountableWitness
+public import PricedGrammars.Classical.NonnegKernel.MartinReferenceWitness
+public import PricedGrammars.Classical.NonnegKernel.MartinRepresentation
+public import PricedGrammars.Classical.NonnegKernel.MatrixPassage
+public import PricedGrammars.Classical.NonnegKernel.MinimalMartinBoundary
+public import PricedGrammars.Classical.NonnegKernel.MinimalMartinBoundaryDoobTransform
+public import PricedGrammars.Classical.NonnegKernel.NearestNeighbourWalk
+public import PricedGrammars.Classical.NonnegKernel.NeumannAgreement
+public import PricedGrammars.Classical.NonnegKernel.Period
+public import PricedGrammars.Classical.NonnegKernel.PerronCertificate
+public import PricedGrammars.Classical.NonnegKernel.PerronDoeblin
+public import PricedGrammars.Classical.NonnegKernel.PerronDoeblinErgodic
+public import PricedGrammars.Classical.NonnegKernel.PerronDoeblinPeriod
+public import PricedGrammars.Classical.NonnegKernel.PerronDoeblinPotential
+public import PricedGrammars.Classical.NonnegKernel.PerronSummableSeries
+public import PricedGrammars.Classical.NonnegKernel.PerronVectorUnique
+public import PricedGrammars.Classical.NonnegKernel.PointMassAction
+public import PricedGrammars.Classical.NonnegKernel.Potential
+public import PricedGrammars.Classical.NonnegKernel.PotentialGraded
+public import PricedGrammars.Classical.NonnegKernel.PotentialGrowthRate
+public import PricedGrammars.Classical.NonnegKernel.PowerBounds
+public import PricedGrammars.Classical.NonnegKernel.RClassification
+public import PricedGrammars.Classical.NonnegKernel.RPositivity
+public import PricedGrammars.Classical.NonnegKernel.Rates
+public import PricedGrammars.Classical.NonnegKernel.RealAction
+public import PricedGrammars.Classical.NonnegKernel.RealActionRow
+public import PricedGrammars.Classical.NonnegKernel.RecurrenceCommunicatingClass
+public import PricedGrammars.Classical.NonnegKernel.Relabel
+public import PricedGrammars.Classical.NonnegKernel.ReturnMassAboveOne
+public import PricedGrammars.Classical.NonnegKernel.Riesz
+public import PricedGrammars.Classical.NonnegKernel.RowScaledTaboo
+public import PricedGrammars.Classical.NonnegKernel.ScaledKernel
+public import PricedGrammars.Classical.NonnegKernel.ScaledRadius
+public import PricedGrammars.Classical.NonnegKernel.ShrunkenVectorRates
+public import PricedGrammars.Classical.NonnegKernel.SimplePole
+public import PricedGrammars.Classical.NonnegKernel.SingletonHarmonicImage
+public import PricedGrammars.Classical.NonnegKernel.SubharmonicFiniteIrreducible
+public import PricedGrammars.Classical.NonnegKernel.SubharmonicPart
+public import PricedGrammars.Classical.NonnegKernel.SubharmonicVanishing
+public import PricedGrammars.Classical.NonnegKernel.Subinvariant
+public import PricedGrammars.Classical.NonnegKernel.SubsingletonPotential
+public import PricedGrammars.Classical.NonnegKernel.SubsolutionBound
+public import PricedGrammars.Classical.NonnegKernel.TabooAction
+public import PricedGrammars.Classical.NonnegKernel.TabooGap
+public import PricedGrammars.Classical.NonnegKernel.TabooSeries
+public import PricedGrammars.Classical.NonnegKernel.TabooWeight
+public import PricedGrammars.Classical.NonnegKernel.TerminalStates
+public import PricedGrammars.Classical.NonnegKernel.Transpose
+public import PricedGrammars.Classical.NonnegKernel.WeightedTabooSeries
+public import PricedGrammars.Classical.NonnegMatrix.AbsorbingColumns
+public import PricedGrammars.Classical.NonnegMatrix.AcyclicCoordinateClass
+public import PricedGrammars.Classical.NonnegMatrix.AffineCertificate
+public import PricedGrammars.Classical.NonnegMatrix.AffineNeumann
+public import PricedGrammars.Classical.NonnegMatrix.AffineSolutionGap
+public import PricedGrammars.Classical.NonnegMatrix.AffineSupersolutionCertificate
+public import PricedGrammars.Classical.NonnegMatrix.AnchoredSubinvariance
+public import PricedGrammars.Classical.NonnegMatrix.Basic
+public import PricedGrammars.Classical.NonnegMatrix.BlockClass
+public import PricedGrammars.Classical.NonnegMatrix.BlockOnReachConvex
+public import PricedGrammars.Classical.NonnegMatrix.BlockPowerSeries
+public import PricedGrammars.Classical.NonnegMatrix.BlockTriangular
+public import PricedGrammars.Classical.NonnegMatrix.BoundedReachability
+public import PricedGrammars.Classical.NonnegMatrix.CirculationCriticality
+public import PricedGrammars.Classical.NonnegMatrix.ClassBlockDual
+public import PricedGrammars.Classical.NonnegMatrix.ClassBlockPerron
+public import PricedGrammars.Classical.NonnegMatrix.ClassBlockRoot
+public import PricedGrammars.Classical.NonnegMatrix.ClassLinearCertificates
+public import PricedGrammars.Classical.NonnegMatrix.CondensationSpectralRadius
+public import PricedGrammars.Classical.NonnegMatrix.Cyclic
+public import PricedGrammars.Classical.NonnegMatrix.CyclicClassPowerLimits
+public import PricedGrammars.Classical.NonnegMatrix.DivergentVisits
+public import PricedGrammars.Classical.NonnegMatrix.EntrySumGelfand
+public import PricedGrammars.Classical.NonnegMatrix.Frobenius
+public import PricedGrammars.Classical.NonnegMatrix.FrobeniusGeneral
+public import PricedGrammars.Classical.NonnegMatrix.FrobeniusNormalForm
+public import PricedGrammars.Classical.NonnegMatrix.FrobeniusNormalFormAttained
+public import PricedGrammars.Classical.NonnegMatrix.GeometricMeanRadius
+public import PricedGrammars.Classical.NonnegMatrix.HarmonicLoopSystem
+public import PricedGrammars.Classical.NonnegMatrix.Irreducible
+public import PricedGrammars.Classical.NonnegMatrix.LastClassPerron
+public import PricedGrammars.Classical.NonnegMatrix.LeadingClassVectors
+public import PricedGrammars.Classical.NonnegMatrix.LeakBound
+public import PricedGrammars.Classical.NonnegMatrix.LeaklessClass
+public import PricedGrammars.Classical.NonnegMatrix.LinearCertificates
+public import PricedGrammars.Classical.NonnegMatrix.LinearRecursionLimits
+public import PricedGrammars.Classical.NonnegMatrix.LumpedRealRadius
+public import PricedGrammars.Classical.NonnegMatrix.Lumping
+public import PricedGrammars.Classical.NonnegMatrix.NearLinearOrbit
+public import PricedGrammars.Classical.NonnegMatrix.NeumannAffineSystem
+public import PricedGrammars.Classical.NonnegMatrix.NeumannBlockComparison
+public import PricedGrammars.Classical.NonnegMatrix.NeumannInverse
+public import PricedGrammars.Classical.NonnegMatrix.NeumannSolvePruning
+public import PricedGrammars.Classical.NonnegMatrix.NormalForm
+public import PricedGrammars.Classical.NonnegMatrix.OfRealEigenvector
+public import PricedGrammars.Classical.NonnegMatrix.OwnRate
+public import PricedGrammars.Classical.NonnegMatrix.Peripheral
+public import PricedGrammars.Classical.NonnegMatrix.PeripheralSimple
+public import PricedGrammars.Classical.NonnegMatrix.Perron
+public import PricedGrammars.Classical.NonnegMatrix.PerronDirection
+public import PricedGrammars.Classical.NonnegMatrix.PerronRootDerivative
+public import PricedGrammars.Classical.NonnegMatrix.PerronSimplicity
+public import PricedGrammars.Classical.NonnegMatrix.PowerAsymptotics
+public import PricedGrammars.Classical.NonnegMatrix.Primitive
+public import PricedGrammars.Classical.NonnegMatrix.PrimitivePowerEntries
+public import PricedGrammars.Classical.NonnegMatrix.PrincipalBlockPowers
+public import PricedGrammars.Classical.NonnegMatrix.RationalNeumannSolve
+public import PricedGrammars.Classical.NonnegMatrix.RationalRadiusCertificates
+public import PricedGrammars.Classical.NonnegMatrix.RationalSubinvariantAtLeastOne
+public import PricedGrammars.Classical.NonnegMatrix.RationalSubinvariantCertificates
+public import PricedGrammars.Classical.NonnegMatrix.Reachability
+public import PricedGrammars.Classical.NonnegMatrix.ReachabilityByPowers
+public import PricedGrammars.Classical.NonnegMatrix.RealRadius
+public import PricedGrammars.Classical.NonnegMatrix.RealRadiusAlgebraic
+public import PricedGrammars.Classical.NonnegMatrix.RealRadiusContinuity
+public import PricedGrammars.Classical.NonnegMatrix.ResolventGap
+public import PricedGrammars.Classical.NonnegMatrix.ResolventPole
+public import PricedGrammars.Classical.NonnegMatrix.ResolventQuotientLimit
+public import PricedGrammars.Classical.NonnegMatrix.ResolventSquareRoot
+public import PricedGrammars.Classical.NonnegMatrix.RowsOn
+public import PricedGrammars.Classical.NonnegMatrix.SingletonBlockRadius
+public import PricedGrammars.Classical.NonnegMatrix.SpectralContinuity
+public import PricedGrammars.Classical.NonnegMatrix.SpectralRadius
+public import PricedGrammars.Classical.NonnegMatrix.StrictSubinvariance
+public import PricedGrammars.Classical.NonnegMatrix.SubfieldNeumannSolve
+public import PricedGrammars.Classical.NonnegMatrix.SubharmonicVanishing
+public import PricedGrammars.Classical.NonnegMatrix.Subinvariance
+public import PricedGrammars.Classical.NonnegMatrix.SubinvarianceWitness
+public import PricedGrammars.Classical.NonnegMatrix.SubinvariantDeterminant
+public import PricedGrammars.Classical.NonnegMatrix.SubstochasticLeak
+public import PricedGrammars.Classical.NonnegMatrix.SupersolutionDefect
+public import PricedGrammars.Classical.NonnegMatrix.VisitationAnyStart
+public import PricedGrammars.Classical.NonnegMatrix.WalkDecomposition
+public import PricedGrammars.Classical.NonnegMatrix.WeightNorm
+public import PricedGrammars.Classical.NonnegMatrix.WeightedContraction
+public import PricedGrammars.Classical.NonnegMatrix.Wielandt
+public import PricedGrammars.Classical.NonnegMatrix.WielandtBound
+public import PricedGrammars.Classical.NonnegMatrix.WielandtComparison
+public import PricedGrammars.Classical.NonnegMatrix.WielandtExponent
+public import PricedGrammars.Classical.NonnegMatrix.WielandtSharp
+public import PricedGrammars.Classical.NumberTheory.ErdosAdditive
+public import PricedGrammars.Classical.Order.BonferroniProduct
+public import PricedGrammars.Classical.Order.BracketRowSpread
+public import PricedGrammars.Classical.Order.CountableProductFixedPoint
+public import PricedGrammars.Classical.Order.CountingBisimulation
+public import PricedGrammars.Classical.Order.Dinkelbach
+public import PricedGrammars.Classical.Order.DyadicMonomial
+public import PricedGrammars.Classical.Order.EngelCauchySchwarz
+public import PricedGrammars.Classical.Order.FiniteHeightFixedPoint
+public import PricedGrammars.Classical.Order.FixedPointCertificates
+public import PricedGrammars.Classical.Order.FixedPointSemiconj
+public import PricedGrammars.Classical.Order.LeastFixedPointIterates
+public import PricedGrammars.Classical.Order.LocalIterates
+public import PricedGrammars.Classical.Order.MonomialBounds
+public import PricedGrammars.Classical.Order.PredecessorCount
+public import PricedGrammars.Classical.Order.RankRange
+public import PricedGrammars.Classical.Order.RelationBypass
+public import PricedGrammars.Classical.Order.SInfBetween
+public import PricedGrammars.Classical.Order.SetoidCard
+public import PricedGrammars.Classical.Order.TsumMax
+public import PricedGrammars.Classical.PolynomialSystem.Basic
+public import PricedGrammars.Classical.PolynomialSystem.ChordBounds
+public import PricedGrammars.Classical.PolynomialSystem.ClosedVariableSets
+public import PricedGrammars.Classical.PolynomialSystem.DepthUnrolledModulo
+public import PricedGrammars.Classical.PolynomialSystem.ExtinctionCriterion
+public import PricedGrammars.Classical.PolynomialSystem.HarrisBackbone
+public import PricedGrammars.Classical.PolynomialSystem.IteratesNearOrbit
+public import PricedGrammars.Classical.PolynomialSystem.KolmogorovSurvival
+public import PricedGrammars.Classical.PolynomialSystem.LeastSolution
+public import PricedGrammars.Classical.PolynomialSystem.LimitZeroProbability
+public import PricedGrammars.Classical.PolynomialSystem.MarkedAlgebraic
+public import PricedGrammars.Classical.PolynomialSystem.MarkedJacobian
+public import PricedGrammars.Classical.PolynomialSystem.MarkedRational
+public import PricedGrammars.Classical.PolynomialSystem.MarkedSeries
+public import PricedGrammars.Classical.PolynomialSystem.MarkedSeriesNoMarks
+public import PricedGrammars.Classical.PolynomialSystem.PolynomialSystemSizes
+public import PricedGrammars.Classical.PolynomialSystem.ReachedSystem
+public import PricedGrammars.Classical.PolynomialSystem.ResidueCopy
+public import PricedGrammars.Classical.PolynomialSystem.ResiduePart
+public import PricedGrammars.Classical.PolynomialSystem.RowSupportRemainder
+public import PricedGrammars.Classical.PolynomialSystem.SecondOrderRemainder
+public import PricedGrammars.Classical.PolynomialSystem.StopOutside
+public import PricedGrammars.Classical.PolynomialSystem.UnionBound
+public import PricedGrammars.Classical.PolynomialSystem.YaglomCore
+public import PricedGrammars.Classical.Probability.AbelianCore
+public import PricedGrammars.Classical.Probability.AlmostSureExponent
+public import PricedGrammars.Classical.Probability.BerryEsseen
+public import PricedGrammars.Classical.Probability.Bonferroni
+public import PricedGrammars.Classical.Probability.Collision
+public import PricedGrammars.Classical.Probability.CollisionImage
+public import PricedGrammars.Classical.Probability.CondLintegral
+public import PricedGrammars.Classical.Probability.ConfidenceBox
+public import PricedGrammars.Classical.Probability.ContractionChebyshev
+public import PricedGrammars.Classical.Probability.CountLawLimits
+public import PricedGrammars.Classical.Probability.CountingFunction
+public import PricedGrammars.Classical.Probability.CovarianceMatrix
+public import PricedGrammars.Classical.Probability.CoveringTime
+public import PricedGrammars.Classical.Probability.CoveringTimeLaw
+public import PricedGrammars.Classical.Probability.CramerWold
+public import PricedGrammars.Classical.Probability.CumulantConvexity
+public import PricedGrammars.Classical.Probability.DeltaMethod
+public import PricedGrammars.Classical.Probability.DiracLimit
+public import PricedGrammars.Classical.Probability.DiscoveryCeiling
+public import PricedGrammars.Classical.Probability.DiscoveryDraws
+public import PricedGrammars.Classical.Probability.DiscoveryEndpoint
+public import PricedGrammars.Classical.Probability.DiscoveryLowerExponent
+public import PricedGrammars.Classical.Probability.DiscoveryReduction
+public import PricedGrammars.Classical.Probability.DistinctCountPowerBounds
+public import PricedGrammars.Classical.Probability.EsseenSharpened
+public import PricedGrammars.Classical.Probability.EsseenSmoothing
+public import PricedGrammars.Classical.Probability.Expectation
+public import PricedGrammars.Classical.Probability.ExponentialScaling
+public import PricedGrammars.Classical.Probability.FejerKernel
+public import PricedGrammars.Classical.Probability.GaltonWatson.CriticalLinearFractional
+public import PricedGrammars.Classical.Probability.GaltonWatson.HarrisBackbone
+public import PricedGrammars.Classical.Probability.GaltonWatson.KestenStigum
+public import PricedGrammars.Classical.Probability.GaltonWatson.KestenStigumVariance
+public import PricedGrammars.Classical.Probability.GaltonWatson.KestenTreeSizes
+public import PricedGrammars.Classical.Probability.GaltonWatson.KilledBranchingWalk
+public import PricedGrammars.Classical.Probability.GaltonWatson.KilledStripWalk
+public import PricedGrammars.Classical.Probability.GaltonWatson.KilledStripWalkCriterion
+public import PricedGrammars.Classical.Probability.GaltonWatson.KolmogorovSurvival
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.AdditiveMartingale
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.ClassCountStep
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.ClassCounts
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.EntranceGenerationRecursion
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.FiniteTypeExtinction
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.FirstEntrance
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.FixedPointDichotomy
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.GenFun
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.GenerationSizeLimit
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.HarrisVarianceSeries
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.InfiniteLines
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KestenGenerations
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KestenStigumDirection
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KestenStigumWeightedL1
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KestenSummable
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KilledTree
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KolmogorovExpansion
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.KolmogorovUniform
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.LocalExtinctionEmpty
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.LocalExtinctionEntrances
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.LocalExtinctionPowLimit
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.ManyToOne
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.MarkArraySlots
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.MarkMap
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.Multiplicative
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.PathProbability
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.PerronMartingaleLimit
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.PieceTree
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.Process
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.StoppingLine
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.TreeTransform
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.YaglomCore
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.YaglomLaw
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.YaglomLawSummable
+public import PricedGrammars.Classical.Probability.GaltonWatson.Marked.ZeroOne
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.BlockProcess
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.ConditionedJacobian
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.CountableTypeSurvival
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.CyclicClassYaglom
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.DepthUnrolledProcess
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.DirectionAlongPowers
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.ExtinctionCriterion
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.ExtinctionCriterionKernel
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.FixedPoint
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.GenFun
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.HarrisL2
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.IncrementVector
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.KestenStigum
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.KestenStigumConverse
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.KestenTreeSizes
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.KestenTreeSizesSummable
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.MarkTangentBounds
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.OneTypeReduction
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.Process
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.RestartAtGeneration
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.ScaledIncrements
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.SingleStart
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.StopOutsideProcess
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.SubcriticalSurvival
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.SubcriticalSurvivalRate
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.Survival
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.TabooGapSurvivalRate
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.TypeDirection
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.YaglomLimit
+public import PricedGrammars.Classical.Probability.GaltonWatson.Multitype.YaglomVector
+public import PricedGrammars.Classical.Probability.GaltonWatson.ProbGenFun
+public import PricedGrammars.Classical.Probability.GaltonWatson.Process
+public import PricedGrammars.Classical.Probability.GaltonWatson.RandomFinsetSum
+public import PricedGrammars.Classical.Probability.GaltonWatson.RandomSum
+public import PricedGrammars.Classical.Probability.GaltonWatson.SubcriticalSurvival
+public import PricedGrammars.Classical.Probability.GaltonWatson.SurvivalMaximumPrinciple
+public import PricedGrammars.Classical.Probability.GaltonWatson.VaryingEnvironment
+public import PricedGrammars.Classical.Probability.GaltonWatson.VaryingEnvironmentCritical
+public import PricedGrammars.Classical.Probability.GaltonWatson.VaryingEnvironmentSurvival
+public import PricedGrammars.Classical.Probability.GaltonWatson.WeightedProgeny
+public import PricedGrammars.Classical.Probability.GaltonWatson.YaglomDistribution
+public import PricedGrammars.Classical.Probability.GaltonWatson.YaglomLimit
+public import PricedGrammars.Classical.Probability.GaussianTilt
+public import PricedGrammars.Classical.Probability.GeneratingFunctionTail
+public import PricedGrammars.Classical.Probability.GeomFilter
+public import PricedGrammars.Classical.Probability.GeometricMaxEntropy
+public import PricedGrammars.Classical.Probability.HajekConvolution
+public import PricedGrammars.Classical.Probability.HeavyTailOscillation
+public import PricedGrammars.Classical.Probability.ImageLawDiscovery
+public import PricedGrammars.Classical.Probability.ImportanceIdentity
+public import PricedGrammars.Classical.Probability.IndependentSumCumulants
+public import PricedGrammars.Classical.Probability.Integrals
+public import PricedGrammars.Classical.Probability.KarlinAlmostSure
+public import PricedGrammars.Classical.Probability.KarlinOccupancy
+public import PricedGrammars.Classical.Probability.LaplaceContinuity
+public import PricedGrammars.Classical.Probability.LaplaceContinuityPi
+public import PricedGrammars.Classical.Probability.LaplaceTightnessPi
+public import PricedGrammars.Classical.Probability.LaplaceTransformTail
+public import PricedGrammars.Classical.Probability.LawExponent
+public import PricedGrammars.Classical.Probability.LawStrata
+public import PricedGrammars.Classical.Probability.LawStrataMap
+public import PricedGrammars.Classical.Probability.LeCamThird
+public import PricedGrammars.Classical.Probability.LeaveOneOutMaximal
+public import PricedGrammars.Classical.Probability.LogTailOccupancy
+public import PricedGrammars.Classical.Probability.McDiarmid
+public import PricedGrammars.Classical.Probability.MeanOverLists
+public import PricedGrammars.Classical.Probability.MixedFactorialMoment
+public import PricedGrammars.Classical.Probability.NoUniformLaw
+public import PricedGrammars.Classical.Probability.Occupancy
+public import PricedGrammars.Classical.Probability.PMFIntegral
+public import PricedGrammars.Classical.Probability.PMFMapInjective
+public import PricedGrammars.Classical.Probability.PMFStrongLaw
+public import PricedGrammars.Classical.Probability.PowerTailOccupancy
+public import PricedGrammars.Classical.Probability.PrefixHoeffding
+public import PricedGrammars.Classical.Probability.PreimageNat
+public import PricedGrammars.Classical.Probability.RandomLimits
+public import PricedGrammars.Classical.Probability.RatioDelta
+public import PricedGrammars.Classical.Probability.RealSampleMaximum
+public import PricedGrammars.Classical.Probability.RejectionSampling
+public import PricedGrammars.Classical.Probability.RejectionSamplingLaw
+public import PricedGrammars.Classical.Probability.ReverseSupermartingaleLimit
+public import PricedGrammars.Classical.Probability.SampleMaximum
+public import PricedGrammars.Classical.Probability.ScoreCGF
+public import PricedGrammars.Classical.Probability.SecondMomentMethod
+public import PricedGrammars.Classical.Probability.SecondMomentOnSet
+public import PricedGrammars.Classical.Probability.Sharpening
+public import PricedGrammars.Classical.Probability.SincIntegral
+public import PricedGrammars.Classical.Probability.SincRate
+public import PricedGrammars.Classical.Probability.SlowlyVaryingOccupancy
+public import PricedGrammars.Classical.Probability.SqrtExponentialMoment
+public import PricedGrammars.Classical.Probability.SublinearOccupancy
+public import PricedGrammars.Classical.Probability.SumRatio
+public import PricedGrammars.Classical.Probability.SumRatioMaximal
+public import PricedGrammars.Classical.Probability.TiltedStratumCounting
+public import PricedGrammars.Classical.Probability.VectorRatio
+public import PricedGrammars.Classical.Probability.Ville
+public import PricedGrammars.Classical.Probability.WeightedSLLN
+public import PricedGrammars.Classical.Probability.WindowCount
+public import PricedGrammars.Classical.SingularityAnalysis.CauchyBound
+public import PricedGrammars.Classical.SingularityAnalysis.CauchyCoeff
+public import PricedGrammars.Classical.SingularityAnalysis.CauchyProduct
+public import PricedGrammars.Classical.SingularityAnalysis.ConvolutionTransfer
+public import PricedGrammars.Classical.SingularityAnalysis.DeltaEstimate
+public import PricedGrammars.Classical.SingularityAnalysis.DeltaGluing
+public import PricedGrammars.Classical.SingularityAnalysis.DeltaTransfer
+public import PricedGrammars.Classical.SingularityAnalysis.DeltaTransferGeneral
+public import PricedGrammars.Classical.SingularityAnalysis.DeltaTransferPower
+public import PricedGrammars.Classical.SingularityAnalysis.ExpGrowthRadius
+public import PricedGrammars.Classical.SingularityAnalysis.ExpGrowthSup
+public import PricedGrammars.Classical.SingularityAnalysis.RegularVariation
+public import PricedGrammars.Classical.SingularityAnalysis.ResidueDeltaPower
+public import PricedGrammars.Classical.SingularityAnalysis.SingularTransfer
+public import PricedGrammars.Classical.SingularityAnalysis.StandardScale
+public import PricedGrammars.Classical.SingularityAnalysis.TreeFunction
+public import PricedGrammars.Classical.SingularityAnalysis.TreeFunctionCircle
+public import PricedGrammars.Classical.SingularityAnalysis.TreeFunctionSizeLaw
+public import PricedGrammars.Classical.SingularityAnalysis.TreeFunctionSquareRoot
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemCircle
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemFunction
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemIrreducibleSizeLaw
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemLocalExtension
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemPuiseuxCoordinates
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemResidueDelta
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemRotation
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemSimpleCriticalBranch
+public import PricedGrammars.Classical.SingularityAnalysis.TreeSystemSimpleCriticalTransfer
+public import PricedGrammars.Classical.Topology.BrouwerConvex
+public import PricedGrammars.Classical.Topology.BrouwerCube
+public import PricedGrammars.Classical.Topology.ClusterPoint
+public import PricedGrammars.Classical.Topology.CompactCertificate
+public import PricedGrammars.Classical.Topology.DirectedConnectedIntersection
+public import PricedGrammars.Classical.Topology.ENNRealSemicontinuity
+public import PricedGrammars.Classical.Topology.ERealLimits
+public import PricedGrammars.Classical.Topology.InvarianceOfDomain
+public import PricedGrammars.Classical.Topology.KuhnCubicalLemma
+public import PricedGrammars.Classical.Topology.MixLimit
+public import PricedGrammars.Classical.Topology.MonotoneArc
+public import PricedGrammars.Classical.Topology.MonotoneRoot
+public import PricedGrammars.Classical.Topology.NatCastLimit
+public import PricedGrammars.Classical.Topology.OrderIsoIccProd
+public import PricedGrammars.Classical.Topology.PiTsum
+public import PricedGrammars.Classical.Topology.SequenceLimits
+
+/-! # Classical — general mathematics, proved here
+
+This folder is general mathematics, offered in mathlib's shape for anyone to use: nonnegative
+matrices and Perron–Frobenius theory, nonnegative kernels on an arbitrary index set, monotone
+polynomial systems, series in `[0, ∞]`, contour integration and singularity analysis, probability
+(occupancy, concentration, limit theorems, local asymptotic normality, Berry–Esseen, Galton–Watson
+trees), fixed points, information theory, calculus, convexity, combinatorics, number theory, field
+theory, order and linear algebra. The statements are for mathlib's objects (matrices, measures,
+holomorphic functions, lattices, fields), in mathlib's namespaces (`Matrix`, `Complex`,
+`ProbabilityTheory`, `Real`, `InformationTheory`, `MeasureTheory`, …, a few at the root) or a named
+theory's (`Dinkelbach`, `MoorePenrose`, `Fekete`, `Faddeev`, `KuhnSimplex`, …); none sits in this
+library's namespace. The
+STATEMENTS of the named theorems are the literature's: the sources are in the modules'
+`## References`, and a variant of a named theorem says that it is one; a module without references
+states elementary or auxiliary facts, or follows a module that has them. The folder imports nothing
+from the grammar theory: only mathlib and itself. Its witness files sit in `Counterexamples/`, or
+beside the theorem they guard.
+
+## Reading order
+
+The lists are a selection; a module not listed is found by its name and its title in the subfolder
+of its subject.
+
+### NonnegMatrix — Perron–Frobenius and the Neumann certificate
+* `Basic` — powers, the `L∞` operator norm, and the Neumann solver of `y = d + M·y`.
+* `Reachability` — the reachability digraph of a matrix, its principal blocks, and ancestors.
+* `Irreducible` — irreducibility and the Neumann prefix.
+* `SpectralRadius` — comparison theorems: monotonicity, Collatz–Wielandt bounds.
+* `RealRadius` — the real spectral radius as a real number; lower certificates along powers.
+* `RealRadiusContinuity` — continuity of the spectral radius of real matrices.
+* `LumpedRealRadius` — two nonnegative matrices joined by a third without zero rows or columns have
+  one spectral radius.
+* `SpectralContinuity` — continuity on complex matrices; principal submatrices.
+* `Perron` — the Perron–Frobenius theorem for an irreducible nonnegative matrix.
+* `PerronSimplicity` — algebraic simplicity of the Perron root; the rank-one projection.
+* `PerronRootDerivative` — the derivative of the Perron root along a curve of irreducible matrices.
+* `Cyclic` — the period and the cyclic classes of an irreducible matrix.
+* `NormalForm` — the cyclic normal form of an irreducible matrix, by its cyclic classes.
+* `Peripheral` — the peripheral spectrum is `ρ` times the `h`-th roots of unity, `h` the period.
+* `PeripheralSimple` — every peripheral eigenvalue is algebraically simple.
+* `Primitive` — primitive matrices: peripheral dominance and the power limit.
+* `Wielandt` — effective positivity: how large a power must be.
+* `Frobenius` — two coprime closed-walk lengths `p, q > 1` at one index of an irreducible matrix
+  make every power from `p·q + 2(n − 1)` on entrywise positive.
+* `FrobeniusGeneral` — an effective bound for a numerical semigroup of gcd one.
+* `WalkDecomposition` — walks, the pigeonhole and a bounded certificate for the period.
+* `ReachabilityByPowers` — reachability through the powers of a nonnegative matrix.
+* `BlockOnReachConvex` — the block on a set that holds every index between two of its indices.
+* `RowsOn` — a matrix cut down to the rows of a set of indices.
+* `WielandtBound` — an effective primitivity exponent from closed-walk lengths of gcd one.
+* `WielandtExponent` — an effective exponent from the matrix alone.
+* `WielandtSharp` — Wielandt's exponent `(n − 1)² + 1` (classically sharp; sharpness is not
+  proved here).
+* `BlockTriangular` — the block-triangular split of the spectral radius.
+* `BlockClass` — a positive spectral radius is attained on an irreducible block.
+* `CondensationSpectralRadius` — the spectral radius is the largest over the condensation's
+  classes.
+* `FrobeniusNormalForm` — the block-triangular normal form of a reducible matrix over its strongly
+  connected classes.
+* `AcyclicCoordinateClass` — the strongly connected class of a coordinate off every cycle, and
+  the zero block on it.
+* `ClassBlockPerron` — the left Perron vector of a class block.
+* `ClassBlockDual` — the right Perron vector, normalised against the left one.
+* `ClassBlockRoot` — the class block's spectral radius is its Perron root.
+* `LastClassPerron` — nonnegative left eigenvectors of a reducible matrix, and the classes they live
+  on.
+* `LeadingClassVectors` — the eigenvectors when one class alone carries the spectral radius.
+* `OwnRate` — the own rate of an index: the radius on the index and the indices it reaches.
+* `SingletonBlockRadius` — the spectral radius of a singleton principal block.
+* `PrincipalBlockPowers` — powers of a principal block are dominated by the matrix's.
+* `BlockPowerSeries` — powers of a block on a forward-closed set and their power series.
+* `PowerAsymptotics` — asymptotics of the powers of a nonnegative matrix.
+* `CyclicClassPowerLimits` — the powers of an irreducible matrix along multiples of its period.
+* `NearLinearOrbit` — near-linear orbits of a nonnegative matrix on the critical classes.
+* `LinearRecursionLimits` — the limits of a linear recursion with increments.
+* `AbsorbingColumns` — absorbing columns do not move the spectral radius.
+* `Lumping` — lumping along an onto map of indices: the lumped matrix's spectrum is contained in the
+  original's, and for a nonnegative matrix the spectral radius is the same.
+* `CirculationCriticality` — an irreducible matrix that conserves a strictly positive circulation
+  has spectral radius one.
+* `HarmonicLoopSystem` — a finite system of harmonic means over loops and a rest, as the weight of
+  the rest vanishes.
+* `AffineCertificate` — radius below one solves the affine system by the Neumann series.
+* `AffineNeumann` — the affine subcriticality certificate for a nonnegative matrix.
+* `AffineSupersolutionCertificate` — the certificate calculus of an affine system.
+* `NeumannAffineSystem` — a summable Neumann series solves its affine system.
+* `NeumannInverse` — the literal resolvent `(I − M)⁻¹`.
+* `SubinvariantDeterminant` — the signs of `det (1 − M)` and of its Cramer numerators at a
+  subinvariant vector.
+* `ResolventQuotientLimit` — the limit of a quotient of two resolvent readings at the pole.
+* `NeumannBlockComparison` — Neumann solves of principal blocks: comparison and continuity.
+* `SupersolutionDefect` — the exact defect of an arbitrary trial vector.
+* `VisitationAnyStart` — the affine iteration from an arbitrary start.
+* `Subinvariance` — subinvariant vectors and `ρ < 1`: the chained criterion.
+* `StrictSubinvariance` — one coordinate's slack, propagated along paths.
+* `SubharmonicVanishing` — for `ρ(B) < 1`, a nonnegative vector with `x ≤ B·x` is zero.
+* `AnchoredSubinvariance` — an excessive vector whose source reaches its whole support certifies
+  `ρ < 1`.
+* `SubstochasticLeak` — substochastic matrices that leak from every class.
+* `LeaklessClass` — radius one of a row-substochastic matrix: a class that loses no mass.
+* `LeakBound` — the leak certificate with an explicit ceiling.
+* `WeightNorm` — the weighted sup-norm of a vector.
+* `WeightedContraction` — weighted max-norm contraction of a nonnegative matrix.
+* `DivergentVisits` — divergent blocks of a renewal system carry criticality.
+* `NeumannSolvePruning` — the Neumann solve at a constant source, and its locality on a closed set.
+
+### NonnegKernel — nonnegative kernels on an arbitrary index set
+* `Basic` — kernels with entries in `[0, ∞]`: the action on functions, composition and powers.
+* `Potential` — the potential of a kernel and the minimal-solution theorem.
+* `BoundedSolution` — the equation `y = s + K y` within a bounded factor of a vector.
+* `Rates` — growth rates: the `ℓ∞` spectral radius and the convergence norm.
+* `ShrunkenVectorRates` — the row growth rate below the factor by which a kernel shrinks a vector.
+* `Irreducible` — irreducible kernels, and the restriction of a kernel to a set.
+* `TabooSeries` — taboo kernels, first passage and the renewal identity.
+* `AvoidedStates` — the path of a kernel that keeps off a set of states, weighed by the powers of
+  the taboo kernel.
+* `FirstEntranceClass` — the first-entrance kernel into a set of states: its first returns, its
+  classes and the threshold one.
+* `RClassification` — Vere-Jones' classification: R-transience, R-recurrence, R-positivity.
+* `CollatzWielandtAttained` — the bounded Collatz–Wielandt number is attained on finitely
+  supported rows.
+* `CollatzWielandtAttainedWitness` — with one infinite row it need not be attained.
+* `DoeblinErgodic` — Doeblin's theorem: a minorised stochastic kernel is uniformly ergodic.
+* `FosterLyapunov` — Foster–Lyapunov criteria for killed kernels.
+* `HalfLineKernel` — a translation-invariant bounded-step kernel killed below zero.
+* `MartinReferencePositive` — a positive Martin reference above a given one, on any index.
+* `MartinCompactification` — the Martin compactification.
+* `MartinRepresentation` — the Martin representation: uniqueness, the cone, minimal functions.
+* `ReturnMassAboveOne` — the convergence norm at an index exceeds one exactly when some return mass
+  does.
+
+### PolynomialSystem — monotone polynomial systems
+* `Basic` — monotone polynomial systems.
+* `LeastSolution` — the least solution of a monotone polynomial system.
+* `ExtinctionCriterion` — the extinction criterion of a probabilistic polynomial system.
+* `MarkedSeries` — the marked generating function of a monotone polynomial system.
+* `PolynomialSystemSizes` — the sizes of a probabilistic polynomial system.
+* `ResiduePart` — the part of a polynomial on one residue class of the degree.
+* `ResidueCopy` — the residue copy: one copy of each variable for each residue of the size.
+* `ClosedVariableSets` — a system and its mean matrix on a closed set of variables.
+* `StopOutside` — the system stopped outside a set of variables.
+* `ReachedSystem` — the system of the variables reached from a variable.
+* `DepthUnrolledModulo` — the system unrolled by depth modulo `H`.
+* `ChordBounds` — convexity of a polynomial system along ordered segments.
+* `UnionBound` — the union bound for a probabilistic polynomial system.
+* `SecondOrderRemainder` — the second-order remainder of the complement map.
+* `IteratesNearOrbit` — near-orbits of the complement map.
+* `LimitZeroProbability` — the probability that the limit of the weighted generation size is zero.
+
+### Analysis — series in `[0, ∞]`, Abelian and Tauberian theorems, recurrences
+* `ENNRealSeries` — limits of series in `[0, ∞]`.
+* `ENNRealPowerSeries` — power series with coefficients in `[0, ∞]`.
+* `ENNRealPowerSeriesAbelian` — Abelian theorems for these power series.
+* `KaramataTauberian` — Karamata's Tauberian theorem at a power, and the monotone density theorem.
+* `PowerScales` — limits along the powers of a small positive scale.
+* `DecayScale` — the scale `(n + 1) ^ (-α)` and its shifts.
+* `PolynomialScale` — two scales of order `n ^ j`, along residue classes and in running sums.
+* `CriticalStepRecursion` — elementary estimates at a scale that tends to zero.
+* `GeometricFactor` — a geometric factor and a Cauchy–Schwarz bound.
+* `ProductExpansionNearOne` — the second order of a finite product whose factors tend to one, and
+  two orders of its logarithmic derivative sum.
+* `ProductFirstOrder` — the first order of a finite product of powers whose factors tend to one.
+* `DefectiveRenewal` — a defective renewal equation with a slowly changing forcing.
+* `BertrandSeries` — Bertrand series at the logarithmic boundary.
+* `WeightedHarmonicMean` — the weighted harmonic mean of a family in `[0, ∞]`.
+* `LeaveOneOutSums` — expressions in finite sums, one term left out and summed over the term left
+  out.
+* `HarmonicLoop` — a weighted harmonic mean one of whose terms holds the mean itself: the root and
+  its size.
+* `NearLine` — a real function near one of finitely many lines, and slopes at infinity.
+
+### MeasureTheory and Data — auxiliary facts
+* `CountMeanMass` — when the mean of a count is the mass of the points counted at least once.
+* `CountableSelection` — a function chosen among countably many by a measurable label.
+* `AlmostSureLimits` — facts that identify the almost sure limit of normalised random vectors.
+* `DiracDensity` — point masses and densities along a map.
+* `SigmaMeasurable` — measurability on a sigma type.
+* `WeakTypeSeries` — the almost sure convergence of a series of functions of weak type.
+* `FinsuppList` — finitely supported counts from lists, and one-letter prefixes.
+* `FinsuppSigmaFiber` — the copies of a finitely supported multiplicity over a fibre.
+
+### ContourIntegral — Cauchy's theorem and the Hankel contour
+* `Path` — piecewise `C¹` paths and their velocity.
+* `Integral` — the contour integral and its API.
+* `FTC` — the fundamental theorem of contour integration; the winding number.
+* `Winding` — integrality, local constancy and homotopy invariance of the winding number.
+* `WindingInt` — the `ℤ`-valued winding number.
+* `Cauchy` — Cauchy's theorem on convex and star-shaped domains.
+* `Cone` — a disc minus a cone is star-shaped.
+* `Affine` — contour integrals under an affine change of variables; the general keyhole.
+* `Keyhole` — circular arcs, annular sectors and the keyhole deformation.
+* `Hankel` — the Hankel contour on the slit disc.
+* `HankelEstimate` — length·sup bounds, the fixed-angle representation, the radial limit.
+* `HankelLimit` — the arc limits and the assembled Hankel representation.
+* `DeltaContour` — the Δ-domain and its Hankel contour.
+* `DeltaDeform` — the Δ-domain deformation.
+
+### SingularityAnalysis — the transfer theorems
+* `CauchyCoeff` — the coefficient form of Cauchy's power series.
+* `CauchyBound` — Cauchy's coefficient inequality.
+* `CauchyProduct` — the Cauchy product of two power series.
+* `ConvolutionTransfer` — the convolution transfer.
+* `StandardScale` — the standard function scale `(1 − z)^(−a)`.
+* `SingularTransfer` — the coefficient transfer for a subtracted singularity.
+* `DeltaTransfer` — the `O`-transfer on the slit disc.
+* `DeltaEstimate` — the Δ-domain estimates and the transfer for `α < 1`.
+* `DeltaTransferGeneral` — the Δ-domain transfer for every exponent `α ≥ 0`.
+* `DeltaTransferPower` — the transfer on a Δ-domain at any power below one.
+* `ResidueDeltaPower` — from `z ^ D` to one singular point, at any power up to one half.
+* `RegularVariation` — regular variation and a Potter bound for monotone functions.
+* `ExpGrowthSup` — a series of finite terms in `[0, ∞]` converges at a negative upper growth rate
+  and diverges at a positive one.
+* `ExpGrowthRadius` — the radius of convergence of a power series is `exp` of minus that rate.
+
+### Counterexamples — witnesses, in the namespace `Counterexample`
+* `ContourIntegralWitness` — controls, sharpness and refutations for the contour integral.
+* `DeltaTransferWitness` — controls for the `O`-transfer.
+* `DeltaEstimateWitness` — controls for the Δ-domain estimates.
+* `DeltaTransferGeneralWitness` — controls for the transfer at every exponent.
+* `SingularityAnalysisWitness` — what fails, and where the statements are not vacuous.
+* `KilledBranchingWalkWitness` — killed branching walks with least mean one that survive.
+* `LastVisitFactorizationWitness` — the row growth rate above both factors of the last-visit
+  factorization.
+* `TabooGrowthWitness` — the larger of those two factors depends on the state, even on an
+  irreducible kernel.
+
+### Probability — occupancy, concentration and the limit theorems
+Multitype and marked Galton–Watson trees are in the subfolder `GaltonWatson/`, with the critical
+linear fractional offspring law (`CriticalLinearFractional`).
+In its `Multitype/` part:
+* `BlockProcess` — the process on the block of a set of types.
+* `StopOutsideProcess` — the process of a system stopped outside a set of types.
+* `DepthUnrolledProcess` — the process of the system unrolled by depth.
+* `RestartAtGeneration` — a run read again from a later generation.
+* `SingleStart` — the mean of a weighted limit from a given start.
+* `IncrementVector` — the increments of the generation vectors.
+* `ScaledIncrements` — limits of the generations from scaled increments.
+* `DirectionAlongPowers` — the direction of supercritical growth.
+* `CyclicClassYaglom` — Yaglom's limit at a periodic mean matrix, along the residue classes.
+
+The other modules:
+* `Expectation` — expectation for probability mass functions.
+* `PMFIntegral` — the integral against a mass function is its expectation.
+* `PMFMapInjective` — the image of a law under an injection.
+* `CondLintegral` — conditional means of a finite measure: identities and bounds.
+* `PreimageNat` — under a finite measure the level sets of a natural-valued map have mass tending to
+  zero.
+* `Bonferroni` — Bonferroni's inequality of order two.
+* `Collision` — the collision probability of two independent draws.
+* `CollisionImage` — two draws collide in their images at least as often as they coincide.
+* `Occupancy` — occupancy under independent, non-identically distributed draws.
+* `CountingFunction` — the threshold counting function of a summable mass function.
+* `AbelianCore` — the Poissonized occupancy sum against a regularly varying count.
+* `KarlinOccupancy` — Karlin's occupancy asymptotic in expectation.
+* `KarlinAlmostSure` — Karlin's occupancy asymptotic, almost surely.
+* `DiscoveryDraws` — repeated draws: the counting ceiling and the discovery exponent.
+* `DiscoveryReduction` — counting to discovery, and its almost-sure form.
+* `DiscoveryCeiling` — the discovery exponent from above.
+* `SampleMaximum` — the largest of `N` independent draws: at an exponential tail, and the Fréchet
+  limit at a power tail.
+* `RealSampleMaximum` — the Fréchet limit of the largest draw of a real variable with a power tail.
+* `HeavyTailOscillation` — two nonnegative functions of independent draws, never both positive,
+  with power tails of one index below one: each sum outgrows the other infinitely often.
+* `GeneratingFunctionTail` — the tail of a law on `ℕ` from its generating function at one.
+* `LaplaceTransformTail` — the tail of a nonnegative discrete variable from its Laplace transform.
+* `LaplaceTightnessPi` — a limit law from the convergence of Laplace transforms on the orthant.
+* `CountLawLimits` — limits of laws on vectors of counts, from their generating functions.
+* `RandomLimits` — sequences of random variables with a random limit, almost surely and in mean
+  square.
+* `PowerTailOccupancy` — the number of distinct values among `N` draws at a power tail of the size.
+* `SlowlyVaryingOccupancy` — distinct values and the next new one at a slowly varying mass of the
+  rare values.
+* `LogTailOccupancy` — the same when minus the logarithm of the probability has a power tail.
+* `DistinctCountPowerBounds` — power bounds on the number of distinct values.
+* `AlmostSureExponent` — from a growing mean to an almost-sure growth exponent.
+* `DiscoveryEndpoint` — the almost-sure endpoints of discovery.
+* `TiltedStratumCounting` — quasi-power counting: the finite-stratum core.
+* `WindowCount` — the probability-typical window, counted from below.
+* `RejectionSampling` — the first accepted draw of a sequence, pathwise.
+* `RejectionSamplingLaw` — the law of rejection sampling under independent draws.
+* `MeanOverLists` — the mean of a function of a list of independent entries.
+* `ReverseSupermartingaleLimit` — the maximal inequality of a reverse supermartingale, and its limit
+  where the mean is at most the lower limit.
+* `LeaveOneOutMaximal` — a maximal inequality for statistics of independent draws, by leaving one
+  draw out.
+* `SumRatio` — ratios of sums of independent draws: the mean, and the error of leaving one draw out.
+* `SumRatioMaximal` — the maximal inequality of a countable family of such ratios.
+* `Ville` — Ville's inequality for nonnegative supermartingales.
+* `McDiarmid` — McDiarmid's bounded-differences inequality.
+* `PrefixHoeffding` — Hoeffding's inequality for the average of a fixed prefix of draws.
+* `ContractionChebyshev` — geometric contraction and Chebyshev at a rate.
+* `ImportanceIdentity` — the importance identity on a countable set: the integral under one measure
+  equals the integral of the density-weighted function under another that dominates it; the
+  conditional case.
+* `GeomFilter` — the geometric filter of a sequence: order in the input, sign, bounds.
+* `WeightedSLLN` — a weighted strong law under uniform negligibility at rate `1/n`, and the running
+  total of a real sequence.
+* `ConfidenceBox` — the confidence box, its spending schemes and the union kernel.
+* `CumulantConvexity` — convexity of the cumulant generating function.
+* `ScoreCGF` — the cumulant generating function of a score through its tilted law.
+* `IndependentSumCumulants` — moments of a shifted sum of independent coordinates.
+* `GeometricMaxEntropy` — the geometric law maximises entropy at a fixed mean.
+* `CovarianceMatrix` — covariance matrices, matrix Cauchy–Schwarz, the information inequality.
+* `GaussianTilt` — projections, exponential moments and tilts of a multivariate Gaussian.
+* `CramerWold` — the Cramér–Wold device and the multivariate central limit theorem.
+* `DeltaMethod` — convergence in distribution to a constant, and the delta method.
+* `RatioDelta` — the `√n` scaling sequence for central limit statements.
+* `VectorRatio` — tools for a vector ratio central limit theorem.
+* `LeCamThird` — Le Cam's third lemma, for alternatives with a density (no singular part).
+* `HajekConvolution` — Hájek's convolution theorem.
+* `Integrals` — the Dirichlet integral and the general Gaussian moment.
+* `SincIntegral` — `sinc` is not integrable; the Dirichlet integral is only a limit.
+* `SincRate` — how badly `sinc` fails to be integrable.
+* `SqrtExponentialMoment` — a bound on a moment generating function from a stretched-exponential
+  moment.
+* `FejerKernel` — the Fejér smoothing kernel on the line.
+* `EsseenSmoothing` — Esseen's smoothing inequality.
+* `BerryEsseen` — the Berry–Esseen theorem with an explicit constant.
+* `Sharpening` — the Gaussian second moment and the squared Dirichlet integral; with them Esseen's
+  Fourier constant `2/π`, and Berry–Esseen at `11`.
+* `EsseenSharpened` — Esseen's inequality with the classical constants; Berry–Esseen at `21/4`.
+
+### Topology — Brouwer by Kuhn's lemma, and limits
+* `PiTsum` — factorising a sum over a finite dependent product.
+* `ERealLimits` — convergence to a real value in the extended reals.
+* `MixLimit` — the square root diverges; the limit of a mixture whose base weight vanishes.
+* `MonotoneRoot` — the root of a strictly monotone family is continuous in the parameter.
+* `OrderIsoIccProd` — an order isomorphism from a product of two closed intervals of `[0, ∞]` onto a
+  closed set of functions is a homeomorphism.
+* `KuhnCubicalLemma` — Kuhn's cubical lemma: an odd number of complete simplices.
+* `BrouwerCube` — Brouwer's fixed-point theorem for boxes.
+* `BrouwerConvex` — Brouwer's theorem for compact convex sets; no retraction onto the sphere.
+* `InvarianceOfDomain` — invariance of domain in finite-dimensional real normed spaces.
+* `SequenceLimits` — positive infinite products of factors `1 − δⱼ`; the limit of a convergent
+  sequence convolved with a summable one.
+* `ENNRealSemicontinuity` — lower semicontinuity of a constant multiple in `[0, ∞]`.
+
+### InformationTheory — Gibbs, Pinsker and the characterisation of entropy
+* `RelativeEntropy` — finite entropy and the Kullback–Leibler integrand.
+* `NegMulLogBounds` — pointwise bounds on `−x log x`.
+* `NegMulLogEnclosure` — interval enclosures of `−t ln t` and of a signed linear reading.
+* `Gibbs` — Gibbs' inequality for real probability vectors.
+* `GibbsInequality` — Gibbs' inequality for a log-ratio sum over cells.
+* `CountableGibbs` — the Gibbs inequality on an arbitrary index type.
+* `CountableGibbsMean` — the mean of an exponential family on an arbitrary index type.
+* `KullbackLeiblerDiscrete` — the Kullback–Leibler divergence of two discrete measures.
+* `ChiSquareSum` — the sum `Σ a²/b` of two families with sum one, as one plus a chi-squared
+  divergence.
+* `ConditioningDivergence` — the relative entropy of a conditional law from its base is `−ln P(A)`,
+  and the inverse mass of the event is its exponential.
+* `DataProcessing` — the cover sum of a map; coarse-graining cannot increase a countable
+  divergence.
+* `DiscretePinsker` — Pinsker's inequality for laws on a countable set.
+* `ClassInvariantLaws` — laws agreeing with a base within every class of a map: the factor law,
+  its normaliser, membership and closure, mixtures, and relative entropy through the class masses.
+* `BoundedDensityRatio` — bounded density ratios: relative entropy, `ℓ¹` and size.
+* `BregmanCentroid` — scalar Bregman divergences and their centroids.
+* `ItakuraSaitoDivergence` — the Itakura–Saito divergence.
+* `EntropyCharacterization` — a continuous index worth `log n` at the uniform laws, which splits
+  them into blocks, is the entropy.
+* `FaddeevCharacterization` — a Faddeev-type list, calibrated at every arity, leaves only entropy.
+* `FaddeevUniformLaw` — under Faddeev's own list, the index `f n` of the uniform law has
+  `f (m·n) = f m + f n` and `f (n + 1) − f n → 0`.
+* `FaddeevTwoOutcome` — entropy at two outcomes, with the recursion and symmetry, is entropy at
+  every arity.
+* `FaddeevTheorem` — **Faddeev's theorem**: symmetry, continuity of the two-outcome index, the
+  recursion and the fair coin worth `log 2` leave only the entropy.
+* `EntropyRate` — for `P(β) = log Σⱼ rⱼ^β` at positive rates `rⱼ`, the intercept `P(β) − β·P′(β)` is
+  the entropy of the normalised powers `rⱼ^β`.
+* `GibbsFintype` — the entropy of a probability vector plus its mean log-weight is at most the log
+  of the total weight.
+
+### Calculus — the analytic implicit function theorem, power sums and growth rates
+* `LogExpansion` — the second-order expansion of `log (1 + r)`.
+* `DataRate` — `(ln n)/n` tends to zero.
+* `ExpGrowth` — exponential growth rates of sequences under exponential bounds.
+* `ERealExpLog` — logarithm and exponential between `[0, ∞]` and the extended reals.
+* `RpowSums` — sums of real powers: smoothness in the exponent, Lehmer ratios, growth.
+* `LogitShare` — the softmax of a logit vector and its elementary bounds.
+* `MatrixEntries` — determinant, adjugate and inverse are differentiable in the entries.
+* `RowFunctionals` — the row functionals of a matrix.
+* `ImplicitAnalytic` — the analytic implicit function theorem.
+* `BorderedSquareRootBranch` — the square-root branch of a bordered equation.
+* `DyadicRoot` — the principal `2ᵏ`-th root, and a branch that stays in the unit disc.
+* `MomentObjective` — gradient and Hessian of a moment least-squares objective.
+* `QuadraticPhase` — the quadratic-phase majorant of a scalar recursion.
+* `PositiveDerivative` — a positive derivative at `0` raises the function just to the right of `0`.
+* `TangentThroughOrigin` — a polynomial with nonnegative coefficients lies above its tangent through
+  the origin.
+
+### Convex — Farkas' lemma and convex exponents
+* `ConvexDifferentiability` — where a convex function of one variable has a corner.
+* `ExpConvexCombination` — a weighted AM–GM bound for exponentials.
+* `HarmonicSum` — the weighted harmonic sum is concave.
+* `Farkas` — Farkas' lemma over an ordered field.
+* `RowPolytope` — the extreme rows of a box and of the rows above a floor; a linear form over a
+  compact set of rows is greatest at an extreme one.
+* `ConvexPressure` — a convex non-increasing exponent, its tilt family and root curve.
+* `GradedPressure` — the graded exponent: convexity, monotonicity, the root.
+* `PressureLeftTangent` — the left tangent of a convex exponent at one.
+
+### Combinatorics — set partitions and size series
+* `FinCardSum` — sums over a `Fin` type of known size.
+* `SigmaFiberSum` — restricting a table on a sigma type to one first coordinate.
+* `ListPosition` — positions in lists, in concatenations and in dependent products.
+* `SetPartitionSums` — sums over the set partitions of a finite set.
+* `SmallSetPartitions` — the set partitions of at most four points.
+* `SetPartitionCumulants` — moments and cumulants: the partition exponential and logarithm.
+* `SizeSeriesCalculus` — series indexed by sizes: moments, derivatives, the mean size.
+* `StatisticSeries` — the power series of a statistic: independent choices multiply it.
+* `BoltzmannMean` — the mean size of a Boltzmann model.
+* `SizeSemigroupFekete` — Fekete's lemma on a size semigroup (a variant).
+* `MultiplicativeOnSemigroup` — a positive multiplicative function on a semigroup of naturals is
+  geometric.
+* `DiversityPairCounts` — the ordered pairs of index pairs meeting in one position number
+  `n(n−1)(n−2)`.
+
+### NumberTheory — Erdős's lemma for completely additive functions
+
+* `ErdosAdditive` — a completely additive `f : ℕ → ℝ` with `f (n + 1) − f n → 0` is `c · log n`.
+
+### FieldTheory — multiquadratic fields
+* `Multiquadratic` — `ℚ(√p : p ∈ S)` has degree `2^|S|` over `ℚ`, for a finite set `S` of primes.
+
+### Order — fixed points in finite height, maxima and elementary inequalities
+* `PredecessorCount` — counting predecessors in a strict total order.
+* `RankRange` — injective indexings whose range is an initial segment.
+* `RelationBypass` — paths around a bypassed edge of a relation.
+* `SetoidCard` — a strictly finer equivalence on a finite type has more classes.
+* `FiniteHeightFixedPoint` — Kleene iteration in a lattice of finite height.
+* `TsumMax` — a nonempty family in `[0, ∞]` of finite sum attains its supremum; products of choice
+  sets; the largest entry of a real vector.
+* `SInfBetween` — an infimum trapped between two affine thresholds.
+* `EngelCauchySchwarz` — the Engel form of the Cauchy–Schwarz inequality.
+* `Dinkelbach` — linear objectives over a box of rows, and Dinkelbach's reduction.
+* `MonomialBounds` — monomial bounds for products of powers; positivity of a product.
+* `DyadicMonomial` — monomials up to finite factors, with exponents over a power of two, in an
+  ordered field.
+* `BracketRowSpread` — interval ends for a variance known only within bounds.
+
+### LinearAlgebra — the pseudo-inverse, gains and condition numbers
+* `MulVecLinInvertible` — an invertible matrix as an invertible continuous linear map.
+* `DotProductNorm` — the flat dot product, Euclidean lengths and Cauchy–Schwarz.
+* `LeaveOneOutDeterminant` — determinants with one row an average of vectors, one of them left out.
+* `SumIff` — when only zero is orthogonal to both the constants and a given zero-sum vector.
+* `PseudoInverse` — the Moore–Penrose pseudo-inverse and the minimum-norm solution.
+* `GaussNewtonCondition` — gains, Rayleigh quotients and the `2×2` condition number.
+* `TransverseFloor` — transverse floors at two coordinates: the `2×2` gain floor.
+
+### Computability — fraction codes, computable recursion and semicomputable families
+
+* `PrimrecElementary` — elementary facts on primitive recursive functions and recursively enumerable
+  predicates.
+* `FractionCode` — fraction codes: the rational points of `[0, ∞]` and `∞`, with primitive recursive
+  arithmetic.
+* `LocalRecursion` — local recursion for computable functions.
+* `Semicomputable` — lower semicomputable, upper semicomputable and computable families of points of
+  `[0, ∞]`.
+* `WeightedAutomaton` — a finite automaton with nonnegative weights, the weight of a word as the sum
+  over its paths, and two conditions under which one bound serves every word.
+* `SemicomputableConstant` — a constant family at a fraction code is computable.
+* `ArithmeticalHierarchy` — the levels `Σ⁰ₙ` and `Π⁰ₙ` of predicates on coded types, their closure
+  properties, and predicates complete at a level.
+* `HaltingLevel` — "halts on this input" and "halts on every input" are complete at `Σ⁰₁` and `Π⁰₂`.
+* `LimitComputable` — limit-computable predicates; none is complete at the second level.
+* `SemicomputableLevels` — the levels of a comparison of semicomputable values and of finiteness.
+* `CutLevels` — the levels of the fractions below and above a value.
+* `EventSequence` — a `Π⁰₂` predicate as "infinitely many events" of a computable sequence.
+* `TwoCounterMachine` — machines with finitely many states and two counters, and their halting.
+* `CounterRoutine` — routines on two counters: composition, multiplication, division.
+* `PrimeCodedRegisters` — any number of registers in one counter.
+* `RegisterCompile` — every partial recursive function on two counters.
+* `MinskyTheorem` — one two-counter machine whose halting is `Σ⁰₁`-complete.
+
+## Main results
+
+* `Matrix.exists_perron_algebraically_simple` — an IRREDUCIBLE nonnegative real matrix has a
+  strictly positive eigenvector at a positive eigenvalue equal to its spectral radius, a simple root
+  of the characteristic polynomial.
+* `Matrix.spectralRadius_eq_iSup_sccClass` — a nonnegative matrix (no irreducibility) has spectral
+  radius the largest over its strongly connected classes.
+* `Matrix.isPrimitive_iff_pow_wielandt_pos` — a nonnegative matrix is primitive exactly when its
+  `((card n − 1)² + 1)`-th power is entrywise positive.
+* `Matrix.spectralRadius_lt_one_of_affine_gap` — the Neumann certificate: a nonnegative `W` with
+  `W = d + M·W`, the source `d` zero or at least one and vanishing rows where it is zero, gives
+  `ρ(M) < 1`.
+* `Complex.contourIntegral_eq_zero_of_starConvex` — Cauchy's theorem for a closed piecewise `C¹`
+  path in an open STAR-SHAPED set.
+* `Complex.hankel_representation_limit` — the Hankel representation of a function holomorphic on a
+  slit disc, in the limit of closed gap angles.
+* `Complex.norm_seriesCoeff_le_of_deltaDomain` — the Flajolet–Odlyzko `O`-transfer on a Δ-domain,
+  at every exponent `α ≥ 0`, with an explicit (non-optimal) constant.
+* `Complex.isEquivalent_seriesCoeff_of_decomposition` — the transfer for an exactly subtracted
+  singular part `c·(1 − z/ρ)^(−a)`, `c ≠ 0` and `a` not a nonpositive integer, with a remainder
+  holomorphic on a strictly larger disc.
+* `ProbabilityTheory.BerryEsseen.kolmogorovDist_inv_sqrt_mul_sum_le_21_div_4` — Berry–Esseen with
+  the constant `21/4`, for i.i.d. variables of mean zero, variance one and finite third moment.
+* `ProbabilityTheory.IsLocallyAsymptoticallyNormal.exists_eq_conv` — Hájek's convolution theorem,
+  for experiments mutually absolutely continuous for large `n`.
+* `ProbabilityTheory.tendstoInDistribution_clt` — the multivariate central limit theorem by the
+  Cramér–Wold device.
+* `ProbabilityTheory.Occupancy.ae_tendsto_distinctCountUpto_div_nuR` — Karlin's
+  occupancy asymptotic almost surely, for a counting function regularly varying of index in
+  `(0, 1)`.
+* `Convex.fixedPointProperty_of_isCompact` and `KuhnSimplex.odd_card_isComplete` — Brouwer's
+  theorem for nonempty compact convex sets in finite dimensions, through Kuhn's cubical lemma.
+* `Faddeev.entropy_eq_of_faddeevAxioms` and
+  `InformationTheory.abs_sub_le_sqrt_of_discreteRelEntropy_le` — a Faddeev-type
+  characterisation of entropy (a variant: the calibration `ψ_n(uniform) = log n` is assumed at every
+  arity and every `ψ_n` is continuous, both stronger than Faddeev's), and Pinsker's inequality on a
+  countable set.
+* `AnalyticAt.analyticAt_implicitFunction`, `LinearMap.exists_nonneg_eq_sum_of_forall_nonneg`,
+  `IntermediateField.finrank_adjoin_sqrt_primes`, `OrderHom.iterate_bot_eq_lfp_of_krullDim_le` and
+  `SetPartition.expSum_logSum` — the analytic implicit function theorem over `ℝ` or `ℂ`, Farkas'
+  lemma over an ordered field, the degree `2^|S|` of the field generated by the square roots of a
+  finite set `S` of primes, Kleene iteration reaching the least fixed point in finite height, and
+  the partition exponential inverting the partition logarithm.
+* `MoorePenrose.norm_pseudoInverse_apply_le` and `Dinkelbach.isGreatest_div_of_dinkelbach` — on a
+  consistent system the pseudo-inverse gives the least-norm solution, and with positive
+  denominators a threshold at which the linearised objective attains `0` is the greatest ratio.
+
+## Modeling decisions
+
+* Objects are mathlib's: `Matrix n n ℝ` on a finite index type, the spectral radius read through
+  the complexification (`spectralRadius ℂ (A.map Complex.ofReal)`, or its real form
+  `Matrix.realRadius`), mathlib's `Path`, `Measure`, `PMF`, `IntermediateField` and complete
+  lattices. The kernels of `NonnegKernel/` are functions `ι → ι → [0, ∞]` on any index type.
+* Contour integrals are defined along piecewise `C¹` paths on top of mathlib's `Path`; homotopy
+  invariance of the winding number uses `C²` homotopies, following mathlib's Poincaré lemma.
+* The witness files of `Counterexamples/` are controls: they check that a definition gives
+  the classical value, that a statement is not vacuous, or that a hypothesis cannot be dropped.
+
+## Scope
+
+* Cauchy's theorem is proved on convex and star-shaped domains only; general simply connected
+  domains and null-homotopic paths are not covered.
+* The Δ-domain transfer is an `O`-bound with a non-optimal constant at one singularity; the
+  asymptotic transfer needs the singular part subtracted exactly.
+* Berry–Esseen is for identically distributed independent sequences; `21/4` is not the best known
+  constant. Hájek's theorem does not cover experiments with a vanishing singular part, and Karlin's
+  asymptotic only the index range `(0, 1)`, with no rate.
+* Perron–Frobenius existence results assume irreducibility; a reducible matrix is read through
+  its Frobenius normal form, whose radius is the largest class radius, and no strictly positive
+  eigenvector is claimed for it.
+* Brouwer's theorem is for finite-dimensional real normed spaces; the fixed point is not unique and
+  no algorithm is given.
+
+## Tags
+
+Perron–Frobenius, nonnegative matrix, Neumann series, contour integral, Hankel contour,
+singularity analysis, Berry–Esseen, central limit theorem, local asymptotic normality, occupancy,
+Brouwer, Kuhn, entropy, Pinsker, Farkas, implicit function theorem
+-/

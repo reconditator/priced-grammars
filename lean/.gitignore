@@ -1,0 +1,22 @@
+# Lake's artifacts (its build tree, .lake/, stands at the top of the repository)
+*.olean
+*.ilean
+*.trace
+build/
+
+# Editors
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# A local search database some tools build beside the index
+corpus/find.sqlite
+
+# Lake's build lock
+lake.lock

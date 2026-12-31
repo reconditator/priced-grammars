@@ -1,0 +1,921 @@
+{
+ "<<Start>>": [
+  [
+   "<Imports>",
+   "def do(",
+   "x",
+   ", ",
+   "n",
+   "):",
+   "INDENT",
+   "<Statements>",
+   "NEWLINE",
+   "return ",
+   "b",
+   "DEDENT",
+   "NEWLINE"
+  ]
+ ],
+ "<Imports>": [
+  [
+   "import math",
+   "NEWLINE",
+   "NEWLINE"
+  ]
+ ],
+ "<Statements>": [
+  [],
+  [
+   "<Statements>",
+   "NEWLINE",
+   "<Statement>"
+  ]
+ ],
+ "<Statement>": [
+  [
+   "<Simple Statement>"
+  ],
+  [
+   "<If>"
+  ],
+  [
+   "<While>"
+  ]
+ ],
+ "<Simple Statement>": [
+  [
+   "<Bool Initialization>"
+  ],
+  [
+   "<Bool Assignment>"
+  ],
+  [
+   "<Float Initialization>"
+  ],
+  [
+   "<Float Assignment>"
+  ],
+  [
+   "<Integer Initialization>"
+  ],
+  [
+   "<Integer Assignment>"
+  ],
+  [
+   "<Bool Reassignment>"
+  ],
+  [
+   "<Float Reassignment>"
+  ],
+  [
+   "<Integer Reassignment>"
+  ],
+  [
+   "<Bool Declaration>"
+  ],
+  [
+   "<Float Declaration>"
+  ],
+  [
+   "<Integer Declaration>"
+  ]
+ ],
+ "<Block Statements>": [
+  [
+   "<Statements>",
+   "NEWLINE",
+   "<Block Last Statement>"
+  ]
+ ],
+ "<Block Last Statement>": [
+  [
+   "b",
+   " = ",
+   "<Bool Logical Expression>"
+  ],
+  [
+   "x",
+   " = ",
+   "<Float Mathematical Expression>"
+  ],
+  [
+   "n",
+   " = ",
+   "<Integer Mathematical Expression>"
+  ]
+ ],
+ "<If>": [
+  [
+   "if ",
+   "<Bool Variable>",
+   ":",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT"
+  ],
+  [
+   "if ",
+   "<Bool Variable>",
+   ":",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT",
+   "NEWLINE",
+   "else: ",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT"
+  ],
+  [
+   "if ",
+   "<Bool Variable>",
+   ":",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT",
+   "NEWLINE",
+   "elif ",
+   "<Bool Variable>",
+   ":",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT",
+   "NEWLINE",
+   "else: ",
+   "INDENT",
+   "<Block Statements Body>",
+   "DEDENT"
+  ]
+ ],
+ "<Bool>": [
+  [
+   "<Bool Variable>"
+  ],
+  [
+   "<Bool Comparison>"
+  ],
+  [
+   "<Bool Logical Expression>"
+  ],
+  [
+   "<Bool Function>"
+  ],
+  [
+   "<Float Comparison>"
+  ],
+  [
+   "<Float Test>"
+  ],
+  [
+   "<Integer Comparison>"
+  ]
+ ],
+ "<Bool Initialization>": [
+  [
+   "b",
+   " = ",
+   "<Bool Constant>"
+  ]
+ ],
+ "<Bool Assignment>": [
+  [
+   "b",
+   " = ",
+   "<Bool>"
+  ]
+ ],
+ "<Bool Variable>": [
+  [
+   "b"
+  ]
+ ],
+ "<Bool Constant>": [
+  [
+   "True"
+  ],
+  [
+   "False"
+  ]
+ ],
+ "<Bool Comparison>": [
+  [
+   "<Bool Variable>",
+   " == ",
+   "<Bool Variable>"
+  ],
+  [
+   "<Bool Variable>",
+   " != ",
+   "<Bool Variable>"
+  ]
+ ],
+ "<Bool Logical Expression>": [
+  [
+   "not ",
+   "<Bool Variable>"
+  ],
+  [
+   "<Bool Variable>",
+   " and ",
+   "<Bool Variable>"
+  ],
+  [
+   "<Bool Variable>",
+   " or ",
+   "<Bool Variable>"
+  ]
+ ],
+ "<Bool Function>": [
+  [
+   "bool(",
+   "<Bool Constant>",
+   ")"
+  ],
+  [
+   "bool(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "bool(",
+   "<Integer Variable>",
+   ")"
+  ]
+ ],
+ "<Float>": [
+  [
+   "<Float Variable>"
+  ],
+  [
+   "<Float Negative>"
+  ],
+  [
+   "<Float Mathematical Expression>"
+  ],
+  [
+   "<Float Function>"
+  ],
+  [
+   "<Float Math Function>"
+  ],
+  [
+   "<Float Trigonometric Function>"
+  ],
+  [
+   "<Float Constant>"
+  ]
+ ],
+ "<Float Initialization>": [
+  [
+   "x",
+   " = ",
+   "<Float Constant>"
+  ]
+ ],
+ "<Float Assignment>": [
+  [
+   "x",
+   " = ",
+   "<Float>"
+  ]
+ ],
+ "<Float Variable>": [
+  [
+   "x"
+  ]
+ ],
+ "<Float Constant>": [
+  [
+   "-1.0"
+  ],
+  [
+   "0.0"
+  ],
+  [
+   "1.0"
+  ],
+  [
+   "0.1"
+  ],
+  [
+   "-12.5"
+  ],
+  [
+   "math.pi"
+  ],
+  [
+   "math.e"
+  ]
+ ],
+ "<Float Negative>": [
+  [
+   "-",
+   "<Float Variable>"
+  ]
+ ],
+ "<Float Mathematical Expression>": [
+  [
+   "<Float Variable>",
+   " + ",
+   "<Float Variable>"
+  ],
+  [
+   "<Float Variable>",
+   " - ",
+   "<Float Variable>"
+  ],
+  [
+   "<Float Variable>",
+   " * ",
+   "<Float Variable>"
+  ],
+  [
+   "<Float Variable>",
+   " / ",
+   "<Float Variable>"
+  ],
+  [
+   "<Float Variable>",
+   " // ",
+   "<Float Variable>"
+  ],
+  [
+   "<Float Variable>",
+   " % ",
+   "<Float Variable>"
+  ]
+ ],
+ "<Float Function>": [
+  [
+   "float(",
+   "<Bool Variable>",
+   ")"
+  ],
+  [
+   "float(",
+   "<Integer Variable>",
+   ")"
+  ],
+  [
+   "abs(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "max(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "min(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "round(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "round(",
+   "<Float Variable>",
+   ", ",
+   "<Integer Variable>",
+   ")"
+  ]
+ ],
+ "<Float Comparison>": [
+  [
+   "<Float Variable>",
+   " == ",
+   "<Float>"
+  ],
+  [
+   "<Float Variable>",
+   " != ",
+   "<Float>"
+  ],
+  [
+   "<Float Variable>",
+   " > ",
+   "<Float>"
+  ],
+  [
+   "<Float Variable>",
+   " < ",
+   "<Float>"
+  ],
+  [
+   "<Float Variable>",
+   " >= ",
+   "<Float>"
+  ],
+  [
+   "<Float Variable>",
+   " <= ",
+   "<Float>"
+  ]
+ ],
+ "<Float Test>": [
+  [
+   "math.isnan(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.isinf(",
+   "<Float Variable>",
+   ")"
+  ]
+ ],
+ "<Float Math Function>": [
+  [
+   "math.ceil(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.comb(",
+   "<Integer Variable>",
+   ", ",
+   "<Integer Variable>",
+   ")"
+  ],
+  [
+   "math.copysign(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.exp(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.expm1(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.fabs(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.factorial(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.floor(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.fmod(",
+   "<Float Variable>",
+   ",",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.frexp(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.ldexp(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.log(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.log(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.log1p(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.log10(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.modf(",
+   "<Float Variable>",
+   ")[0]"
+  ],
+  [
+   "math.modf(",
+   "<Float Variable>",
+   ")[1]"
+  ],
+  [
+   "math.sqrt(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.trunc(",
+   "<Float Variable>",
+   ")"
+  ]
+ ],
+ "<Float Trigonometric Function>": [
+  [
+   "math.acos(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.acosh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.asin(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.asinh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.atan(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.atan2(",
+   "<Float Variable>",
+   ",",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.atanh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.cos(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.cosh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.erf(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.erfc(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.gamma(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.hypot(",
+   "<Float Variable>",
+   ", ",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.lgamma(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.sin(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.sinh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.tan(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.tanh(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.degrees(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "math.radians(",
+   "<Float Variable>",
+   ")"
+  ]
+ ],
+ "<Integer>": [
+  [
+   "<Integer Constant>"
+  ],
+  [
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Negative>"
+  ],
+  [
+   "<Integer Mathematical Expression>"
+  ],
+  [
+   "<Integer Bitwise Expression>"
+  ],
+  [
+   "<Integer Function>"
+  ]
+ ],
+ "<Integer Initialization>": [
+  [
+   "n",
+   " = ",
+   "<Integer Constant>"
+  ]
+ ],
+ "<Integer Assignment>": [
+  [
+   "n",
+   " = ",
+   "<Integer>"
+  ]
+ ],
+ "<Integer Variable>": [
+  [
+   "n"
+  ]
+ ],
+ "<Integer Outer Variable>": [
+  [
+   "n"
+  ]
+ ],
+ "<Integer Constant>": [
+  [
+   "-1"
+  ],
+  [
+   "0"
+  ],
+  [
+   "1"
+  ],
+  [
+   "50"
+  ],
+  [
+   "-7"
+  ],
+  [
+   "1000"
+  ]
+ ],
+ "<Integer Negative>": [
+  [
+   "-",
+   "<Integer Variable>"
+  ]
+ ],
+ "<Integer Mathematical Expression>": [
+  [
+   "<Integer Variable>",
+   " + -1"
+  ],
+  [
+   "<Integer Variable>",
+   " + 1"
+  ],
+  [
+   "<Integer Variable>",
+   " + ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " - ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " * ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " / ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " // ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " % ",
+   "<Integer Variable>"
+  ]
+ ],
+ "<Integer Bitwise Expression>": [
+  [
+   "<Integer Variable>",
+   " | ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " & ",
+   "<Integer Variable>"
+  ],
+  [
+   "<Integer Variable>",
+   " ^ ",
+   "<Integer Variable>"
+  ],
+  [
+   "~",
+   "<Integer Variable>"
+  ]
+ ],
+ "<Integer Function>": [
+  [
+   "abs(",
+   "<Integer Variable>",
+   ")"
+  ],
+  [
+   "max(",
+   "<Integer Variable>",
+   ", ",
+   "<Integer Variable>",
+   ")"
+  ],
+  [
+   "min(",
+   "<Integer Variable>",
+   ", ",
+   "<Integer Variable>",
+   ")"
+  ],
+  [
+   "int(",
+   "<Float Variable>",
+   ")"
+  ],
+  [
+   "int(",
+   "<Bool Variable>",
+   ")"
+  ]
+ ],
+ "<Integer Comparison>": [
+  [
+   "<Integer Variable>",
+   " == ",
+   "<Integer>"
+  ],
+  [
+   "<Integer Variable>",
+   " != ",
+   "<Integer>"
+  ],
+  [
+   "<Integer Variable>",
+   " > ",
+   "<Integer>"
+  ],
+  [
+   "<Integer Variable>",
+   " < ",
+   "<Integer>"
+  ],
+  [
+   "<Integer Variable>",
+   " >= ",
+   "<Integer>"
+  ],
+  [
+   "<Integer Variable>",
+   " <= ",
+   "<Integer>"
+  ]
+ ],
+ "<While>": [
+  [
+   "while ",
+   "b",
+   ":",
+   "INDENT",
+   "<Block Statements Body>",
+   "NEWLINE",
+   "b",
+   " = ",
+   "<Bool Variable>",
+   "DEDENT"
+  ]
+ ],
+ "<Bool Declaration>": [
+  [
+   "b",
+   ": bool"
+  ]
+ ],
+ "<Float Declaration>": [
+  [
+   "x",
+   ": float"
+  ]
+ ],
+ "<Integer Declaration>": [
+  [
+   "n",
+   ": int"
+  ]
+ ],
+ "<Bool Reassignment>": [
+  [
+   "b",
+   " = ",
+   "<Bool>"
+  ]
+ ],
+ "<Float Reassignment>": [
+  [
+   "x",
+   " = ",
+   "<Float>"
+  ]
+ ],
+ "<Integer Reassignment>": [
+  [
+   "n",
+   " = ",
+   "<Integer>"
+  ]
+ ],
+ "<If Statements>": [
+  [],
+  [
+   "<If Statements>",
+   "NEWLINE",
+   "<Block Statement>"
+  ]
+ ],
+ "<Block Statements Body>": [
+  [
+   "<If Statements>",
+   "NEWLINE",
+   "<Block Last Statement>"
+  ]
+ ],
+ "<Block Statement>": [
+  [
+   "<Simple Statement>"
+  ],
+  [
+   "<If>"
+  ],
+  [
+   "<While>"
+  ]
+ ]
+}

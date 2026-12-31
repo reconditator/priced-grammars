@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the book, and the library or the package if you use them."
+type: software
+title: "Stochastic Context-Free Grammars and the Harmonic Mean: the book, the Lean 4 library and the reference implementation"
+abstract: >-
+  A book on stochastic context-free grammars whose probabilities are the
+  output of a pricing: a positive charge on every production and a share
+  vector give, through the fixed point of a harmonic-mean operator, a proper,
+  strictly positive, subcritical grammar. With it, the Lean 4 library
+  priced-grammars, which proves the book's results over mathlib, and the
+  Python package scfg, which implements its operations.
+authors:
+  - family-names: Reynolds
+    given-names: "Matthew T."
+# The library and the package. The book and the interactive pages are all rights reserved: see NOTICE.
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-31
+repository-code: "https://github.com/reconditator/priced-grammars"
+keywords:
+  - context-free grammars
+  - stochastic context-free grammars
+  - probabilistic context-free grammars
+  - multitype branching processes
+  - expectation-maximization
+  - fixed points
+  - Lean 4
+  - mathlib
+preferred-citation:
+  type: book
+  title: "Stochastic Context-Free Grammars and the Harmonic Mean"
+  authors:
+    - family-names: Reynolds
+      given-names: "Matthew T."
+  edition: "First edition, version 1.0"
+  month: 12
+  year: 2026

@@ -1,0 +1,14 @@
+{
+ "<<Start>>": [
+    ["<Enter>"]
+ ],
+ "<Enter>": [
+    ["<Enter>", "<Enter>", "<Enter>", "<Enter>", "<Enter>", "<Enter>", "<Enter>"],
+    ["<Leave>"]
+  ],
+ "<Leave>": [
+    ["a"],
+    ["b"],
+    ["c"]
+  ]
+}

@@ -1,0 +1,9 @@
+# What the validation writes
+/validation/
+
+# Build state (Lake's .lake/ stands here, beside lakefile.toml) and environments; lean/ and python/ carry their own lists
+.lake/
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db

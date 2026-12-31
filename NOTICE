@@ -1,0 +1,18 @@
+Stochastic Context-Free Grammars and the Harmonic Mean
+Copyright 2026 Matthew T. Reynolds
+
+What the Apache License, Version 2.0 (LICENSE) covers
+-----------------------------------------------------
+The Lean library (lean/, lakefile.toml and the files that build it) and the Python package (python/), with the scripts that check
+them. Third-party grammars in python/grammars/real/antlr/ keep their own licences: python/NOTICE.
+
+What it does not cover
+----------------------
+The book, in every form and every file under books/, and the interactive pages under pages/.
+Copyright 2026 Matthew T. Reynolds. All rights reserved.
+They may be downloaded and read, and linked to; copying, changing or publishing them again needs the author's written permission.
+
+Third-party material inside books/
+----------------------------------
+The book's web page carries KaTeX inside itself, under the MIT License, with its fonts under the SIL Open Font License 1.1; both
+texts stand at the top of the page's source.

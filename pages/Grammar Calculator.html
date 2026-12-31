@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A calculator for stochastic context-free grammars priced by charges and shares: the solved charges, the probabilities read off them, and the readings of a given law.">
+<meta name="author" content="Matthew T. Reynolds">
+<!-- 2015-06-12 - Initial draft of the page this calculator descends from -->
+<!-- 2016-09-26 - Linear algebra matrix construction added -->
+<!-- 2026-11-11 - Reduced to a calculator: the overview prose removed; scenarios; charges, shares and laws as input -->
+<title>Grammar Calculator</title>
+<style>
+  :root {
+    --bg: #fbfbf9; --fg: #1c1c1a; --muted: #62625c; --line: #d6d6cf; --head: #efefe9; --accent: #1f5f8b;
+    --bad-bg: #fbeaea; --bad-fg: #8a1f1f; --note-bg: #eef4f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a; --fg: #e6e6e1; --muted: #a0a09a; --line: #3a3b3e; --head: #232427; --accent: #7fb8de;
+      --bad-bg: #3a1f1f; --bad-fg: #f0b0b0; --note-bg: #1f2a33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+  p { margin: 6px 0; }
+  .lede, .cap { color: var(--muted); }
+  .cap { font-size: 0.92rem; }
+  code, textarea, .num, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  code { font-size: 0.92em; }
+  textarea { width: 100%; min-height: 220px; padding: 10px; font-size: 0.95rem; line-height: 1.4; color: var(--fg);
+             background: var(--bg); border: 1px solid var(--line); border-radius: 6px; resize: vertical; tab-size: 4; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin: 12px 0; }
+  .controls label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 3px; }
+  .controls .grow { flex: 1 1 320px; }
+  select, input[type=text] { font: inherit; font-size: 0.95rem; padding: 6px 8px; color: var(--fg); background: var(--bg);
+                             border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+  input[type=text] { width: 9em; }
+  button { font: inherit; padding: 7px 18px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent);
+           color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color: #10181e; } }
+  details { margin: 8px 0; }
+  summary { cursor: pointer; color: var(--accent); }
+  .scroll { overflow-x: auto; margin: 8px 0 4px; }
+  table { border-collapse: collapse; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; white-space: nowrap; }
+  th { background: var(--head); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.rule, th.rule { font-weight: 600; }
+  .bar { text-decoration: overline; }
+  .error { background: var(--bad-bg); color: var(--bad-fg); border-radius: 6px; padding: 10px 12px; margin: 12px 0; white-space: pre-wrap; }
+  .note { background: var(--note-bg); border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+  pre { overflow-x: auto; font-size: 0.85rem; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+  a { color: var(--accent); }
+  .controls label { max-width: 100%; }
+  .controls select { max-width: 100%; }
+  #status { color: var(--muted); font-size: 0.92rem; min-height: 1.5em; margin: 0; }
+  #out.stale { opacity: 0.4; }
+  dl { margin: 6px 0; }
+  dt { font-weight: 600; margin-top: 8px; }
+  dd { margin: 0; }
+  @media print {
+    @page { size: landscape; margin: 12mm; }
+    main { max-width: none; padding: 0; }
+    .controls, #status, details, button { display: none; }
+    textarea { border: 0; padding: 0; resize: none; }
+    .scroll { overflow: visible; }
+    table { font-size: 8pt; }
+    th, td { padding: 2px 5px; white-space: normal; overflow-wrap: anywhere; }
+    td.num { white-space: nowrap; overflow-wrap: normal; }
+    tr { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Grammar Calculator</h1>
+<p class="lede">A context-free grammar is priced: a charge on every production and a share vector give the solved
+charges, and the probabilities are read off them. A grammar that carries a probability on every production is read as a
+law instead. Pick a scenario or type a grammar; every value shown is computed in this page.</p>
+<p>A charge is a toll, paid each time a production is used. A share says how much of its rule's solved charge a
+production carries. New to this? Start with <a href="An%20Overview%20of%20Pricing%20Recursion.html">An Overview of Pricing
+Recursion</a>. The definitions and the proofs are in <a href="../books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.html">the book</a>, and the
+Python package <a href="../python/README.md"><code>scfg</code></a> computes the same values. The links work in a copy of
+the repository, where this page stands in <code>pages/</code>.</p>
+
+<div class="controls">
+  <label class="grow">Scenario
+    <select id="scenario"></select>
+  </label>
+</div>
+
+<textarea id="grammar" spellcheck="false" aria-label="Grammar"></textarea>
+
+<div class="controls">
+  <label>Start rule (blank: the first)
+    <input type="text" id="start" autocomplete="off">
+  </label>
+  <label>Share scale 𝔰 (a law only; blank: one)
+    <input type="text" id="scale" autocomplete="off">
+  </label>
+  <label>Digits shown
+    <select id="digits"><option>4</option><option selected>6</option><option>9</option><option>12</option><option>15</option></select>
+  </label>
+  <button id="compute" type="button">Compute</button>
+</div>
+
+<details>
+  <summary>How a grammar is written</summary>
+  <p>One rule per line, <code>name -&gt; alternative | alternative</code>; a line that begins with <code>|</code>
+  continues the rule above it. A bare name is a reference to a rule, a quoted string is a token, <code>ε</code> alone is
+  the empty alternative, and <code>#</code> starts a comment. The first rule is the start. The arrow may also be written
+  <code>→</code> or <code>::=</code>, and a reference <code>⟨name⟩</code> or <code>&lt;name&gt;</code>.</p>
+  <p>Square brackets after an alternative set its values: <code>cost=c</code> (the charge is <code>1 + c</code>),
+  <code>charge=g</code> (the charge itself), <code>share=m</code>, <code>p=q</code> (a probability); a fraction such as
+  <code>1/3</code> is read. A production without a cost or a charge has charge one. A rule without shares has equal
+  shares; a rule with shares gives one to every production, summing to its number of productions. A probability on
+  every production makes the grammar a law to be read.</p>
+  <p>The JSON form is read as well: <code>{"&lt;rule&gt;": [["&lt;rule&gt;", "token"], ["token"]]}</code>, the start
+  written <code>"&lt;&lt;rule&gt;&gt;"</code>, an alternative with values written
+  <code>[["&lt;rule&gt;", "token"], {"p": 0.3}]</code>.</p>
+</details>
+
+<details>
+  <summary>The words used</summary>
+  <dl>
+    <dt>solved charge <span class="bar">Γ</span>(R)</dt>
+    <dd>The number that the pricing gives a rule. Under the probabilities read off, it is the expected charge of a
+    derivation from the rule: the charges at its nodes, added up.</dd>
+    <dt>n<sub>R</sub> and c<sub>p</sub>(S)</dt>
+    <dd>The number of productions of the rule R, which its shares add up to; and how many times the production p
+    references the rule S.</dd>
+    <dt>law</dt>
+    <dd>A probability above zero on every production, those of each rule adding up to one.</dd>
+    <dt>size</dt>
+    <dd>The number of nodes of a derivation: one for each time a rule is expanded.</dd>
+    <dt>spectral radius</dt>
+    <dd>The long-run factor by which the expected number of nodes multiplies from one generation of a derivation to the
+    next. Below one, a derivation finishes with probability one, at a finite expected size.</dd>
+    <dt>share scale 𝔰</dt>
+    <dd>A positive number above the spectral radius of a law. The law is then what the shares <code>𝔰·m</code> price, for
+    exactly one share vector m. At scale one this is the pricing itself, and it reaches the safe laws only.</dd>
+  </dl>
+</details>
+
+<p id="status" role="status"></p>
+<div id="out"></div>
+
+<footer>
+  One file; nothing is fetched from the network.<br>
+  Copyright &copy; 2015&ndash;2026 Matthew T. Reynolds. All rights reserved.
+</footer>
+</main>
+
+<script>
+"use strict";
+
+//***************************************//
+//********** The calculation ************//
+//***************************************//
+
+var Calc = (function () {
+	var EMPTY = "ε";
+	var ROW_TOLERANCE = 1e-9;       // how far a row of a law may be from one, a rule's shares from its production count
+
+	function fail(message) {
+		var error = new Error(message);
+		error.calc = true;
+		throw error;
+	}
+
+	function own(object, key) {
+		return Object.prototype.hasOwnProperty.call(object, key);
+	}
+
+	//************ Reading: the text form ************//
+
+	var KINDS = ["string", "arrow", "bar", "attrs", "empty", "comment", "name", "quoted", "angled"];
+	var LEXEME = /\s*(?:("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(->|→|::=)|(\|)|(\[[^\]]*\])|(ε)|(#.*)|([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*)|(`(?:[^`\\]|\\.)*`)|(⟨[^⟨⟩]*⟩|<[^<>]*>))/y;
+	var NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$/;
+	var ATTRIBUTES = ["cost", "charge", "share", "p", "label"];
+
+	// what to say after a word that is no lexeme
+	function QuoteHint(word) {
+		if (/[“”„‘’]/.test(word))
+			return ". A token is written in straight quotes: \"a\"";
+		return /["'`\[\]{}<>⟨⟩]/.test(word) ? "" : ". A token is written in quotes: " + JSON.stringify(word);
+	}
+
+	function Lex(line, number) {
+		var lexemes = [];
+		var position = 0;
+		while (position < line.length) {
+			if (!line.slice(position).trim())
+				break;
+			LEXEME.lastIndex = position;
+			var match = LEXEME.exec(line);
+			if (!match || LEXEME.lastIndex === position)
+				fail("line " + number + ": cannot read " + JSON.stringify(line.slice(position).trim()) + QuoteHint(line.slice(position).trim().split(/\s/)[0]));
+			var group = 1;
+			while (match[group] === undefined)
+				group++;
+			var kind = KINDS[group - 1];
+			var value = match[group];
+			if (kind === "comment")
+				break;
+			if (kind === "quoted") {
+				kind = "name";
+				value = value.slice(1, -1).replace(/\\(.)/g, "$1");
+				if (!value)
+					fail("line " + number + ": an empty rule name ``");
+			}
+			if (kind === "angled") {
+				value = value.slice(1, -1).trim();
+				if (!value)
+					fail("line " + number + ": an empty reference " + match[group]);
+			}
+			lexemes.push([kind, value]);
+			position = LEXEME.lastIndex;
+		}
+		return lexemes;
+	}
+
+	function Unquote(literal) {
+		var named = { n: "\n", t: "\t", r: "\r", "0": "\0" };
+		return literal.slice(1, -1).replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[\s\S])/g, function (whole, escape) {
+			if (escape.length > 1)
+				return String.fromCharCode(parseInt(escape.slice(1), 16));
+			return own(named, escape) ? named[escape] : escape;
+		});
+	}
+
+	function ReadNumber(text, what, where) {
+		var trimmed = String(text).trim();
+		var fraction = /^([^\/]+)\/([^\/]+)$/.exec(trimmed);
+		var value = fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(trimmed);
+		if (trimmed === "" || !isFinite(value))
+			fail(where + ": " + what + "=" + trimmed + " is not a number");
+		return value;
+	}
+
+	function ReadAttribute(attributes, key, value, where) {
+		if (ATTRIBUTES.indexOf(key) < 0)
+			fail(where + ": attribute " + key + "; expected cost=, charge=, share=, p= or label=");
+		if (own(attributes, key))
+			fail(where + ": " + key + "= is given twice");
+		if (key === "label")
+			attributes.label = String(value).replace(/^(["'])([\s\S]*)\1$/, "$2");
+		else
+			attributes[key] = ReadNumber(value, key, where);
+	}
+
+	function ReadAttributes(text, where) {
+		var attributes = {};
+		var items = text.slice(1, -1).split(",");
+		for (var iIdx = 0; iIdx < items.length; iIdx++) {
+			var item = items[iIdx].trim();
+			if (!item)
+				continue;
+			var equals = item.indexOf("=");
+			if (equals < 0)
+				fail(where + ": attribute " + item + "; expected cost=, charge=, share=, p= or label=");
+			ReadAttribute(attributes, item.slice(0, equals).trim(), item.slice(equals + 1).trim(), where);
+		}
+		return attributes;
+	}
+
+	function ReadAlternative(lexemes, number) {
+		var where = "line " + number;
+		var attributes = {};
+		if (lexemes.length && lexemes[lexemes.length - 1][0] === "attrs")
+			attributes = ReadAttributes(lexemes.pop()[1], where);
+		var symbols = [];
+		var empty = false;
+		for (var lIdx = 0; lIdx < lexemes.length; lIdx++) {
+			var kind = lexemes[lIdx][0];
+			if (kind === "attrs" || kind === "arrow")
+				fail(where + ": misplaced '[...]' or '->'");
+			if (kind === "empty")
+				empty = true;
+			else if (kind === "string")
+				symbols.push({ token: Unquote(lexemes[lIdx][1]) });
+			else
+				symbols.push({ rule: lexemes[lIdx][1], bare: kind === "name" });
+		}
+		if (!lexemes.length)
+			fail(where + ": empty alternative; write " + EMPTY + " for the empty body");
+		if (empty && lexemes.length > 1)
+			fail(where + ": " + EMPTY + " must stand alone in its alternative");
+		return { symbols: symbols, attributes: attributes };
+	}
+
+	function ReadAlternatives(lexemes, number) {
+		var groups = [[]];
+		for (var lIdx = 0; lIdx < lexemes.length; lIdx++) {
+			if (lexemes[lIdx][0] === "bar")
+				groups.push([]);
+			else
+				groups[groups.length - 1].push(lexemes[lIdx]);
+		}
+		var alternatives = [];
+		for (var gIdx = 0; gIdx < groups.length; gIdx++)
+			alternatives.push(ReadAlternative(groups[gIdx], number));
+		return alternatives;
+	}
+
+	function ReadText(text) {
+		var rules = [];
+		var defined = new Map();
+		var current = null;
+		var lines = text.split(/\r?\n/);
+		for (var nIdx = 0; nIdx < lines.length; nIdx++) {
+			var number = nIdx + 1;
+			var lexemes = Lex(lines[nIdx], number);
+			if (!lexemes.length)
+				continue;
+			var body;
+			if (lexemes.length >= 2 && (lexemes[0][0] === "name" || lexemes[0][0] === "angled") && lexemes[1][0] === "arrow") {
+				if (defined.has(lexemes[0][1]))
+					fail("line " + number + ": rule " + lexemes[0][1] + " is defined twice");
+				current = { name: lexemes[0][1], alternatives: [] };
+				defined.set(current.name, current);
+				rules.push(current);
+				body = lexemes.slice(2);
+			} else if (lexemes[0][0] === "bar" && current !== null) {
+				body = lexemes.slice(1);
+			} else {
+				fail("line " + number + ": expected 'name -> ...' or a '|' continuation");
+			}
+			current.alternatives = current.alternatives.concat(ReadAlternatives(body, number));
+		}
+		if (!rules.length)
+			fail("the text defines no rule");
+		return { rules: rules, start: null };
+	}
+
+	//************ Reading: the JSON form ************//
+
+	var ANGLED = /<([^<>]+)>/g;
+
+	function LooksLikeReference(symbol) {
+		var match = /^<([^<>]+)>$/.exec(symbol);
+		if (!match)
+			return false;
+		var inner = match[1];
+		var action = inner.charAt(0) === "{" && inner.charAt(inner.length - 1) === "}";
+		return inner === inner.trim() && !action;
+	}
+
+	function CutExpansion(text, defined) {
+		var pieces = [];
+		var last = 0;
+		var match;
+		ANGLED.lastIndex = 0;
+		while ((match = ANGLED.exec(text)) !== null) {
+			if (defined.has(match[1]) || LooksLikeReference(match[0])) {
+				pieces.push(text.slice(last, match.index), match[0]);
+				last = match.index + match[0].length;
+			}
+		}
+		pieces.push(text.slice(last));
+		return pieces.filter(function (piece) { return piece !== ""; });
+	}
+
+	// JSON.parse keeps the last of two equal keys and says nothing; here they are an error
+	function RequireSingleKeys(text) {
+		var parts = /"(?:[^"\\]|\\.)*"|[{}\[\]:]/g;
+		var open = [];
+		var last = null;
+		var match;
+		while ((match = parts.exec(text)) !== null) {
+			var part = match[0];
+			if (part === "{")
+				open.push(new Set());
+			else if (part === "[")
+				open.push(null);
+			else if (part === "}" || part === "]")
+				open.pop();
+			else if (part === ":") {
+				var keys = open[open.length - 1];
+				if (keys.has(last))
+					fail("the JSON gives " + JSON.stringify(last) + " twice");
+				keys.add(last);
+			} else
+				last = JSON.parse(part);
+		}
+	}
+
+	function ReadJSON(text) {
+		var data;
+		try {
+			data = JSON.parse(text);
+		} catch (error) {
+			fail("the JSON does not parse: " + error.message);
+		}
+		RequireSingleKeys(text);
+		if (data === null || typeof data !== "object" || Array.isArray(data))
+			fail("the JSON is not an object of rules");
+		var names = new Map();
+		var defined = new Set();
+		var marked = null;
+		Object.keys(data).forEach(function (key) {
+			var match = /^(?:<<(.+)>>|<(.+)>)$/.exec(key);
+			if (!match)
+				fail("JSON key " + JSON.stringify(key) + " is not of the form \"<name>\"");
+			var name = match[1] || match[2];
+			if (defined.has(name))
+				fail("two JSON keys define rule " + name);
+			names.set(key, name);
+			defined.add(name);
+			if (match[1])
+				marked = name;
+		});
+
+		function ReadSymbol(symbol) {
+			if (typeof symbol !== "string")
+				fail("JSON symbol " + JSON.stringify(symbol) + " is not a string");
+			if (symbol.length >= 3 && symbol.charAt(0) === "<" && symbol.charAt(symbol.length - 1) === ">" && defined.has(symbol.slice(1, -1)))
+				return { rule: symbol.slice(1, -1) };
+			if (LooksLikeReference(symbol))
+				fail(symbol + " looks like a reference but no rule " + symbol.slice(1, -1) + " is defined");
+			return { token: symbol };
+		}
+
+		function ReadJSONAlternative(alternative, where) {
+			var attributes = {};
+			var given = null;
+			if (Array.isArray(alternative) && alternative.length === 2 && alternative[1] !== null
+					&& typeof alternative[1] === "object" && !Array.isArray(alternative[1])) {
+				given = alternative[1];
+				alternative = alternative[0];
+			}
+			if (given !== null)
+				Object.keys(given).forEach(function (key) { ReadAttribute(attributes, key, given[key], where); });
+			var pieces = typeof alternative === "string" ? CutExpansion(alternative, defined) : alternative;
+			if (!Array.isArray(pieces))
+				fail(where + ": an alternative is a list of symbols or an expansion string");
+			return { symbols: pieces.map(ReadSymbol), attributes: attributes };
+		}
+
+		var rules = [];
+		names.forEach(function (name, key) {
+			if (!Array.isArray(data[key]))
+				fail("rule " + name + ": its alternatives are a list");
+			rules.push({
+				name: name,
+				alternatives: data[key].map(function (alternative, aIdx) {
+					return ReadJSONAlternative(alternative, "rule " + name + ", alternative " + aIdx);
+				})
+			});
+		});
+		if (!rules.length)
+			fail("the JSON defines no rule");
+		return { rules: rules, start: marked !== null ? marked : (defined.has("start") ? "start" : null) };
+	}
+
+	//************ The gate: reachable rules only, every rule productive ************//
+
+	function RuleText(name) {
+		return NAME.test(name) ? name : "`" + name.replace(/\\/g, "\\\\").replace(/`/g, "\\`") + "`";
+	}
+
+	function ProductionText(symbols) {
+		if (!symbols.length)
+			return EMPTY;
+		return symbols.map(function (symbol) {
+			return own(symbol, "rule") ? RuleText(symbol.rule) : JSON.stringify(symbol.token);
+		}).join(" ");
+	}
+
+	function ConstructGrammar(parsed, startName) {
+		var index = new Map();
+		parsed.rules.forEach(function (rule, rIdx) { index.set(rule.name, rIdx); });
+		parsed.rules.forEach(function (rule) {
+			rule.alternatives.forEach(function (alternative) {
+				alternative.symbols.forEach(function (symbol) {
+					if (own(symbol, "rule") && !index.has(symbol.rule))
+						fail("rule " + rule.name + " references " + symbol.rule + ", which is not defined"
+							+ (symbol.bare ? ". If " + symbol.rule + " is a token, write it in quotes: " + JSON.stringify(symbol.rule) : ""));
+				});
+			});
+		});
+		if (startName && !index.has(startName) && /^(<.*>|⟨.*⟩)$/.test(startName))
+			startName = startName.slice(1, -1).trim();
+		var start = startName || parsed.start || parsed.rules[0].name;
+		if (!index.has(start))
+			fail("the start rule " + start + " is not defined");
+
+		// rules the start does not reach are removed and reported
+		var reached = new Set([start]);
+		var stack = [start];
+		while (stack.length) {
+			var rule = parsed.rules[index.get(stack.pop())];
+			rule.alternatives.forEach(function (alternative) {
+				alternative.symbols.forEach(function (symbol) {
+					if (own(symbol, "rule") && !reached.has(symbol.rule)) {
+						reached.add(symbol.rule);
+						stack.push(symbol.rule);
+					}
+				});
+			});
+		}
+		var kept = parsed.rules.filter(function (rule) { return reached.has(rule.name); });
+		var pruned = parsed.rules.filter(function (rule) { return !reached.has(rule.name); }).map(function (rule) { return rule.name; });
+		var position = new Map();
+		kept.forEach(function (rule, rIdx) { position.set(rule.name, rIdx); });
+
+		var rules = kept.map(function (rule) {
+			return {
+				name: rule.name,
+				productions: rule.alternatives.map(function (alternative) {
+					var references = {};  // rule index -> number of references
+					var tokens = {};      // token -> number of occurrences
+					alternative.symbols.forEach(function (symbol) {
+						if (own(symbol, "rule")) {
+							var to = position.get(symbol.rule);
+							references[to] = (references[to] || 0) + 1;
+						} else {
+							tokens[symbol.token] = (own(tokens, symbol.token) ? tokens[symbol.token] : 0) + 1;
+						}
+					});
+					return {
+						references: references, tokens: tokens, attributes: alternative.attributes,
+						text: ProductionText(alternative.symbols)
+					};
+				})
+			};
+		});
+
+		// every remaining rule has a finite derivation
+		var productive = rules.map(function () { return false; });
+		var waiting = [];                               // productions with references not yet known to finish
+		var readers = rules.map(function () { return []; });  // rule -> the waiting productions that reference it
+		var ready = [];
+		rules.forEach(function (rule, rIdx) {
+			rule.productions.forEach(function (production) {
+				var keys = Object.keys(production.references);
+				if (!keys.length)
+					ready.push(rIdx);
+				waiting.push({ rule: rIdx, open: keys.length });
+				keys.forEach(function (to) { readers[to].push(waiting.length - 1); });
+			});
+		});
+		while (ready.length) {
+			var finished = ready.pop();
+			if (productive[finished])
+				continue;
+			productive[finished] = true;
+			readers[finished].forEach(function (wIdx) {
+				if (--waiting[wIdx].open === 0)
+					ready.push(waiting[wIdx].rule);
+			});
+		}
+		var stuck = rules.filter(function (rule, rIdx) { return !productive[rIdx]; }).map(function (rule) { return rule.name; });
+		if (stuck.length)
+			fail("not productive: no finite derivation from " + stuck.join(", ")
+				+ " (every production of such a rule references a rule that cannot finish)");
+		return { rules: rules, start: position.get(start), pruned: pruned };
+	}
+
+	//************ The values a grammar carries: charges, and shares or a law ************//
+
+	function ProductionKey(grammar, rIdx, pIdx) {
+		return grammar.rules[rIdx].name + "." + pIdx + " (" + grammar.rules[rIdx].productions[pIdx].text + ")";
+	}
+
+	function ReadCharges(grammar) {
+		return grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				var attributes = production.attributes;
+				if (own(attributes, "charge") && own(attributes, "cost"))
+					fail(ProductionKey(grammar, rIdx, pIdx) + " carries both cost= and charge=");
+				if (own(attributes, "charge")) {
+					if (!(attributes.charge > 0))
+						fail("the charge of " + ProductionKey(grammar, rIdx, pIdx) + " must be positive");
+					return attributes.charge;
+				}
+				if (own(attributes, "cost")) {
+					if (!(attributes.cost >= 0))
+						fail("the cost of " + ProductionKey(grammar, rIdx, pIdx) + " must not be negative (the charge is 1 + cost)");
+					return 1 + attributes.cost;
+				}
+				return 1;
+			});
+		});
+	}
+
+	function CountCarrying(grammar, key) {
+		var count = 0;
+		grammar.rules.forEach(function (rule) {
+			rule.productions.forEach(function (production) {
+				if (own(production.attributes, key))
+					count++;
+			});
+		});
+		return count;
+	}
+
+	function ReadShares(grammar) {
+		return grammar.rules.map(function (rule, rIdx) {
+			var count = rule.productions.length;
+			var given = rule.productions.filter(function (production) { return own(production.attributes, "share"); }).length;
+			if (given === 0)
+				return rule.productions.map(function () { return 1; });
+			if (given < count)
+				fail("rule " + rule.name + ": give a share to every production or to none");
+			var shares = rule.productions.map(function (production, pIdx) {
+				if (!(production.attributes.share > 0))
+					fail("the share of " + ProductionKey(grammar, rIdx, pIdx) + " must be positive");
+				return production.attributes.share;
+			});
+			var total = Sum(shares);
+			if (Math.abs(total - count) > ROW_TOLERANCE * count)
+				fail("the shares of " + rule.name + " sum to " + total + "; a share vector sums to the rule's number of productions, " + count);
+			return shares;
+		});
+	}
+
+	function ReadLaw(grammar) {
+		return grammar.rules.map(function (rule, rIdx) {
+			var row = rule.productions.map(function (production, pIdx) {
+				if (!own(production.attributes, "p"))
+					fail(ProductionKey(grammar, rIdx, pIdx) + " carries no probability; a law gives p= to every production");
+				if (!(production.attributes.p > 0))
+					fail("the probability of " + ProductionKey(grammar, rIdx, pIdx) + " must be positive (drop a production of probability zero)");
+				return production.attributes.p;
+			});
+			var total = Sum(row);
+			if (Math.abs(total - 1) > ROW_TOLERANCE)
+				fail("the probabilities of " + rule.name + " sum to " + total + ", not to one");
+			return row;
+		});
+	}
+
+	//************ The time a calculation may take ************//
+
+	var TIME_LIMIT = 5000;  // milliseconds; the page answers within it or says that it stopped
+	var started = 0;
+
+	function CheckTime() {
+		if (performance.now() - started > TIME_LIMIT)
+			fail("The calculation was stopped after " + TIME_LIMIT / 1000 + " seconds, so no values are shown: this grammar is too large for the page. Try a smaller one.");
+	}
+
+	//************ Sums and linear systems ************//
+
+	function Sum(values) {
+		var total = 0;
+		for (var vIdx = 0; vIdx < values.length; vIdx++)
+			total += values[vIdx];
+		return total;
+	}
+
+	function Dot(left, right) {
+		var total = 0;
+		for (var vIdx = 0; vIdx < left.length; vIdx++)
+			total += left[vIdx] * right[vIdx];
+		return total;
+	}
+
+	// Solves matrix x = vector by elimination with partial pivoting; null when singular.
+	function SolveVector(matrix, vector) {
+		var size = matrix.length;
+		var rows = matrix.map(function (row, rIdx) { return row.concat([vector[rIdx]]); });
+		for (var column = 0; column < size; column++) {
+			CheckTime();
+			var pivot = column;
+			for (var rIdx = column + 1; rIdx < size; rIdx++)
+				if (Math.abs(rows[rIdx][column]) > Math.abs(rows[pivot][column]))
+					pivot = rIdx;
+			if (!(Math.abs(rows[pivot][column]) > 1e-300))
+				return null;
+			var top = rows[pivot];
+			rows[pivot] = rows[column];
+			rows[column] = top;
+			for (var below = column + 1; below < size; below++) {
+				var row = rows[below];
+				var factor = row[column] / top[column];
+				if (factor === 0)
+					continue;
+				for (var cIdx = column; cIdx <= size; cIdx++)
+					row[cIdx] -= factor * top[cIdx];
+			}
+		}
+		var solution = new Array(size);
+		for (var back = size - 1; back >= 0; back--) {
+			var value = rows[back][size];
+			for (var kIdx = back + 1; kIdx < size; kIdx++)
+				value -= rows[back][kIdx] * solution[kIdx];
+			solution[back] = value / rows[back][back];
+		}
+		return solution;
+	}
+
+	//************ Numbers of double length ************//
+
+	// A pair [high, low] stands for high + low and carries some 31 digits. The checks of a solution are made in pairs.
+
+	function AddPairs(left, right) {
+		var sum = left[0] + right[0];
+		var part = sum - left[0];
+		var error = (left[0] - (sum - part)) + (right[0] - part);
+		var lowSum = left[1] + right[1];
+		part = lowSum - left[1];
+		var lowError = (left[1] - (lowSum - part)) + (right[1] - part);
+		error += lowSum;
+		var high = sum + error;
+		error = error - (high - sum) + lowError;
+		var top = high + error;
+		return [top, error - (top - high)];
+	}
+
+	function MultiplyPairs(left, right) {
+		var product = left[0] * right[0];
+		var shifted = 134217729 * left[0];
+		var leftHigh = shifted - (shifted - left[0]);
+		var leftLow = left[0] - leftHigh;
+		shifted = 134217729 * right[0];
+		var rightHigh = shifted - (shifted - right[0]);
+		var rightLow = right[0] - rightHigh;
+		var error = ((leftHigh * rightHigh - product) + leftHigh * rightLow + leftLow * rightHigh) + leftLow * rightLow;
+		error += left[0] * right[1] + left[1] * right[0];
+		var high = product + error;
+		return [high, error - (high - product)];
+	}
+
+	function DividePairs(left, right) {
+		var quotient = [0, 0];
+		var rest = left;
+		for (var step = 0; step < 3; step++) {
+			var digit = [rest[0] / right[0], 0];
+			quotient = AddPairs(quotient, digit);
+			rest = AddPairs(rest, MultiplyPairs([-digit[0], 0], right));
+		}
+		return quotient;
+	}
+
+	// A row that adds up to its total in full: its largest entry is taken as what the others leave. Typed numbers miss the
+	// total by their last digits, and beside a very small share or probability that counts.
+	function ExactRow(row, total) {
+		var largest = row.indexOf(Math.max.apply(null, row));
+		var rest = [total, 0];
+		row.forEach(function (value, vIdx) {
+			if (vIdx !== largest)
+				rest = AddPairs(rest, [-value, 0]);
+		});
+		return row.map(function (value, vIdx) { return vIdx === largest ? rest : [value, 0]; });
+	}
+
+	function DifferenceOfPairs(left, right) {
+		var difference = AddPairs(left, [-right[0], -right[1]]);
+		return difference[0] + difference[1];
+	}
+
+	//************ Components ************//
+
+	// Strongly connected components of the references, lowest first (a component comes after everything it references).
+	function ComputeComponents(grammar) {
+		var count = grammar.rules.length;
+		var targets = grammar.rules.map(function (rule) {
+			var seen = {};
+			rule.productions.forEach(function (production) {
+				Object.keys(production.references).forEach(function (to) { seen[to] = true; });
+			});
+			return Object.keys(seen).map(Number);
+		});
+		var index = new Array(count).fill(-1);
+		var lowlink = new Array(count).fill(0);
+		var following = new Array(count).fill(0);  // the next reference of a rule to follow
+		var onStack = new Array(count).fill(false);
+		var stack = [];
+		var components = [];
+		var next = 0;
+		for (var first = 0; first < count; first++) {
+			if (index[first] >= 0)
+				continue;
+			var path = [first];
+			while (path.length) {
+				var vertex = path[path.length - 1];
+				if (index[vertex] < 0) {
+					index[vertex] = lowlink[vertex] = next++;
+					stack.push(vertex);
+					onStack[vertex] = true;
+				}
+				if (following[vertex] < targets[vertex].length) {
+					var to = targets[vertex][following[vertex]++];
+					if (index[to] < 0)
+						path.push(to);
+					else if (onStack[to])
+						lowlink[vertex] = Math.min(lowlink[vertex], index[to]);
+					continue;
+				}
+				path.pop();
+				if (path.length)
+					lowlink[path[path.length - 1]] = Math.min(lowlink[path[path.length - 1]], lowlink[vertex]);
+				if (lowlink[vertex] === index[vertex]) {
+					var component = [];
+					var popped;
+					do {
+						popped = stack.pop();
+						onStack[popped] = false;
+						component.push(popped);
+					} while (popped !== vertex);
+					component.sort(function (left, right) { return left - right; });
+					components.push(component);
+				}
+			}
+		}
+		return components;
+	}
+
+	//************ Solves against I - K, K nonnegative ************//
+
+	// The elimination of I - B with B >= 0 given off its diagonal (above) and the row sums of I - B (sums, >= 0).
+	function Eliminate(above, sums) {
+		var size = sums.length;
+		var pivots = [];
+		for (var kIdx = 0; kIdx < size; kIdx++) {
+			if (size > 50)
+				CheckTime();
+			var top = above[kIdx];
+			var pivot = sums[kIdx];
+			for (var jIdx = kIdx + 1; jIdx < size; jIdx++)
+				pivot += top[jIdx];
+			pivots.push(pivot);
+			for (var iIdx = kIdx + 1; iIdx < size; iIdx++) {
+				var line = above[iIdx];
+				var factor = line[kIdx] / pivot;
+				line[kIdx] = factor;  // below the diagonal the factors are kept
+				if (factor === 0)
+					continue;
+				for (var cIdx = kIdx + 1; cIdx < size; cIdx++)
+					line[cIdx] += factor * top[cIdx];
+				sums[iIdx] += factor * sums[kIdx];
+			}
+		}
+		return { above: above, pivots: pivots };
+	}
+
+	function SolveBlock(block, right) {
+		var size = right.length;
+		for (var iIdx = 1; iIdx < size; iIdx++)
+			for (var kIdx = 0; kIdx < iIdx; kIdx++)
+				right[iIdx] += block.above[iIdx][kIdx] * right[kIdx];
+		for (var back = size - 1; back >= 0; back--) {
+			for (var jIdx = back + 1; jIdx < size; jIdx++)
+				right[back] += block.above[back][jIdx] * right[jIdx];
+			right[back] /= block.pivots[back];
+		}
+		return right;
+	}
+
+	// rows[R] lists the entries [S, K(R, S)] of a nonnegative K; state > 0 and rest = state - K state >= 0. Scaled by the
+	// state, I - K has the row sums rest / state, and its elimination adds and never subtracts, so that the answers keep
+	// their digits however near one the spectral radius of K is. Component by component, lowest first.
+	function Factorise(components, rows, state, rest) {
+		var place = new Array(state.length);
+		components.forEach(function (component, cIdx) {
+			component.forEach(function (rIdx, local) { place[rIdx] = [cIdx, local]; });
+		});
+		var lower = rows.map(function () { return []; });  // the scaled entries that lead into lower components
+		var blocks = components.map(function (component, cIdx) {
+			var size = component.length;
+			var above = [];
+			var sums = [];
+			component.forEach(function (rIdx, local) {
+				var line = new Array(size).fill(0);
+				var sum = rest[rIdx] / state[rIdx];
+				rows[rIdx].forEach(function (entry) {
+					var scaled = entry[1] * state[entry[0]] / state[rIdx];
+					if (place[entry[0]] === undefined || place[entry[0]][0] !== cIdx) {
+						sum += scaled;
+						lower[rIdx].push([entry[0], scaled]);
+					} else if (place[entry[0]][1] !== local) {
+						line[place[entry[0]][1]] += scaled;
+					}
+				});
+				above.push(line);
+				sums.push(sum);
+			});
+			var block = Eliminate(above, sums);
+			block.component = component;
+			return block;
+		});
+
+		return {
+			// (I - K) x = right
+			Right: function (right) {
+				var solution = new Array(state.length).fill(0);  // over the state
+				blocks.forEach(function (block) {
+					var values = SolveBlock(block, block.component.map(function (rIdx) {
+						var value = right[rIdx] / state[rIdx];
+						lower[rIdx].forEach(function (entry) { value += entry[1] * solution[entry[0]]; });
+						return value;
+					}));
+					block.component.forEach(function (rIdx, local) { solution[rIdx] = values[local]; });
+				});
+				return solution.map(function (value, rIdx) { return value * state[rIdx]; });
+			},
+			// x (I - K) = left
+			Left: function (left) {
+				var pending = left.map(function (value, rIdx) { return value * state[rIdx]; });
+				for (var bIdx = blocks.length - 1; bIdx >= 0; bIdx--) {
+					var block = blocks[bIdx];
+					var size = block.component.length;
+					var values = block.component.map(function (rIdx) { return pending[rIdx]; });
+					for (var kIdx = 0; kIdx < size; kIdx++) {
+						for (var iIdx = 0; iIdx < kIdx; iIdx++)
+							values[kIdx] += block.above[iIdx][kIdx] * values[iIdx];
+						values[kIdx] /= block.pivots[kIdx];
+					}
+					for (var back = size - 1; back >= 0; back--)
+						for (var jIdx = back + 1; jIdx < size; jIdx++)
+							values[back] += block.above[jIdx][back] * values[jIdx];
+					block.component.forEach(function (rIdx, local) {
+						pending[rIdx] = values[local];
+						lower[rIdx].forEach(function (entry) { pending[entry[0]] += entry[1] * values[local]; });
+					});
+				}
+				return pending.map(function (value, rIdx) { return value / state[rIdx]; });
+			},
+			// (I - K) x = right on one component alone, in the scaled values
+			Within: function (cIdx, right) {
+				return SolveBlock(blocks[cIdx], right.slice());
+			}
+		};
+	}
+
+	//************ The spectral radius ************//
+
+	var RADIUS_WIDTH = 1e-9;   // a bracket this wide, relative to its upper end, is closed
+	var RADIUS_STEPS = 2000;
+	var RADIUS_TIME = 0.8;     // of the time limit; the bracket reached by then is the answer
+
+	// The spectral radius of a nonnegative matrix on one component, by Noda's iteration, bracketed at every step by
+	// min (Mv)/v <= rho(M) <= max (Mv)/v. Each step solves (high - M) x = v at the upper end of its bracket. Scaled by v,
+	// high - M has the row sums high - (Mv)/v >= 0, and Eliminate adds and never subtracts: x keeps its digits, and the
+	// lower end follows the upper one however far apart the entries of M are.
+	function ComponentRadius(rows, component) {
+		var size = component.length;
+		var place = {};
+		component.forEach(function (rIdx, local) { place[rIdx] = local; });
+		var block = component.map(function (rIdx) {
+			var line = new Array(size).fill(0);
+			rows[rIdx].forEach(function (entry) {
+				if (own(place, entry[0]))
+					line[place[entry[0]]] += entry[1];
+			});
+			return line;
+		});
+		if (size === 1)
+			return { value: block[0][0], low: block[0][0], high: block[0][0], vector: [1], closed: true };
+		var vector = new Array(size).fill(1);
+		var best = vector;
+		var low = 0;
+		var high = Infinity;
+		var width = Infinity;
+		var longest = 0;
+		for (var step = 0; step < RADIUS_STEPS; step++) {
+			var begun = performance.now();
+			if (begun - started + longest > RADIUS_TIME * TIME_LIMIT)
+				break;
+			var ratios = block.map(function (line, local) { return Dot(line, vector) / vector[local]; });
+			var top = Math.max.apply(null, ratios);
+			low = Math.max(low, Math.min.apply(null, ratios));
+			high = Math.min(high, top);
+			var closer = high - low < width;
+			if (closer) {
+				width = high - low;
+				best = vector;
+			}
+			if (width <= 3e-16 * high || (width <= 1e-12 * high && !closer))
+				break;
+			var shift = top * (1 + 4e-16);
+			var above = block.map(function (line, rIdx) {
+				return line.map(function (value, cIdx) { return rIdx === cIdx ? 0 : value * (vector[cIdx] / vector[rIdx]); });
+			});
+			var growth = SolveBlock(Eliminate(above, ratios.map(function (ratio) { return shift - ratio; })), new Array(size).fill(1));
+			var next = growth.map(function (value, local) { return value * vector[local]; });
+			var largest = Math.max.apply(null, next);
+			next = next.map(function (value) { return value / largest; });
+			if (!next.every(function (value) { return value > 0 && isFinite(value); }))
+				break;
+			vector = next;
+			longest = Math.max(longest, performance.now() - begun);
+		}
+		if (low > high)
+			low = high = (low + high) / 2;
+		return { value: (low + high) / 2, low: low, high: high, vector: best, closed: high - low <= RADIUS_WIDTH * high };
+	}
+
+	// The largest over the components; its value is null where the bracket is not closed. Where a solve against I - M is at
+	// hand, the distance 1 - rho(M) near one is found from it, with its own digits: 1 / (1 - rho) is the spectral radius of
+	// the inverse.
+	function SpectralRadius(rows, components, solver, state) {
+		var gap = null;
+		var each = components.map(function (component, cIdx) {
+			var bracket = ComponentRadius(rows, component);
+			if (!solver || bracket.high <= 0.9)
+				return bracket;
+			var vector = component.map(function (rIdx, local) { return bracket.vector[local] / state[rIdx]; });
+			var closest = [0, Infinity];
+			for (var step = 0; step < 200; step++) {
+				if (step > 0 && !(closest[1] - closest[0] > 1e-15 * closest[1]))
+					break;
+				if (step >= 4 && (closest[1] - closest[0] <= 1e-12 * closest[1] || performance.now() - started > RADIUS_TIME * TIME_LIMIT))
+					break;
+				var image = solver.Within(cIdx, vector);
+				var ratios = image.map(function (value, local) { return vector[local] / value; });
+				closest = [Math.max(closest[0], Math.min.apply(null, ratios)), Math.min(closest[1], Math.max.apply(null, ratios))];
+				var top = Math.max.apply(null, image);
+				vector = image.map(function (value) { return value / top; });
+			}
+			if (isFinite(closest[1]) && closest[1] - closest[0] <= RADIUS_WIDTH * closest[1]) {
+				var middle = (closest[0] + closest[1]) / 2;
+				gap = gap === null ? middle : Math.min(gap, middle);
+				bracket.low = bracket.high = bracket.value = 1 - middle;
+				bracket.closed = true;
+			}
+			return bracket;
+		});
+		var low = Math.max.apply(null, each.map(function (bracket) { return bracket.low; }));
+		var high = Math.max.apply(null, each.map(function (bracket) { return bracket.high; }));
+		var closed = high - low <= RADIUS_WIDTH * high;
+		var value = closed ? (low + high) / 2 : null;
+		return { value: value, low: low, high: high, belowOneBy: !closed ? null : gap !== null && 1 - gap === value ? gap : 1 - value, 
+			components: each.map(function (bracket) { return { value: bracket.closed ? bracket.value : null, low: bracket.low, high: bracket.high }; }) };
+	}
+
+	//************ A solution between two checked states ************//
+
+	// An operator here is monotone. Apply(R, state) is its value at the rule R, in pairs; Linearise(state) gives rows and
+	// base with Apply(state) = base + rows state. If Apply(above) <= above and Apply(below) >= below, then the solution lies
+	// between the two states. The rounding of one application is counted against both checks.
+	function Enclose(count, operator, center, direction, relevant) {
+		var result = { below: null, above: null, width: Infinity };
+		var spread = 0;
+		var rIdx;
+		for (rIdx = 0; rIdx < count; rIdx++)
+			spread = Math.max(spread, direction[rIdx] / center[rIdx][0]);
+		for (var step = 1e-30; step * spread < 0.5; step *= 10) {
+			CheckTime();
+			var below = center.map(function (value, sIdx) { return AddPairs(value, [-step * direction[sIdx], 0]); });
+			var above = center.map(function (value, sIdx) { return AddPairs(value, [step * direction[sIdx], 0]); });
+			var holds = true;
+			for (rIdx = 0; holds && rIdx < count; rIdx++) {
+				if (relevant && !relevant[rIdx])
+					continue;
+				var rounding = operator.terms[rIdx] * Math.pow(2, -100);
+				var up = operator.Apply(rIdx, above);
+				var down = operator.Apply(rIdx, below);
+				holds = below[rIdx][0] > 0
+					&& DifferenceOfPairs(above[rIdx], up) >= rounding * up[0]
+					&& DifferenceOfPairs(down, below[rIdx]) >= rounding * down[0];
+			}
+			if (holds) {
+				result.below = below.map(function (value) { return value[0]; });
+				result.above = above.map(function (value) { return value[0]; });
+				result.width = 2 * step * spread;
+				break;
+			}
+		}
+		return result;
+	}
+
+	// From a start near the solution: Newton steps with the remainder taken in pairs, then the two checked states.
+	function Settle(components, operator, start) {
+		var count = start.length;
+		var center = start.map(function (value) { return [value, 0]; });
+		var before = Infinity;
+		var solver = null;
+		var steps = 0;
+		for (; steps < 60; steps++) {
+			CheckTime();
+			var gaps = center.map(function (value, rIdx) { return DifferenceOfPairs(operator.Apply(rIdx, center), value); });
+			if (solver === null) {
+				var state = center.map(function (value) { return value[0]; });
+				var linear = operator.Linearise(state);
+				solver = Factorise(components, linear.rows, state, linear.base.map(function (value, rIdx) { return value + Math.max(0, -gaps[rIdx]); }));
+			}
+			var move = solver.Right(gaps);
+			var largest = 0;
+			center = center.map(function (value, rIdx) {
+				var size = Math.abs(move[rIdx]) / value[0];
+				largest = size > largest || isNaN(size) ? size : largest;
+				return AddPairs(value, [move[rIdx], 0]);
+			});
+			if (!center.every(function (value) { return value[0] > 0 && isFinite(value[0]); }))
+				return null;
+			if (largest < 1e-30 || (largest > before / 2 && largest < 1e-20))
+				break;
+			if (largest > before / 1000)
+				solver = null;  // a fresh one at the new state
+			before = largest;
+		}
+		var final = center.map(function (value) { return value[0]; });
+		var here = operator.Linearise(final);
+		solver = Factorise(components, here.rows, final, here.base);
+		var enclosure = Enclose(count, operator, center, solver.Right(final));
+		return { state: final, solver: solver, steps: steps, below: enclosure.below, above: enclosure.above, width: enclosure.width };
+	}
+
+	// A number is shown to so many digits only when its two checked states are closer than half of the last one.
+	function RequireSettled(settled, digits, what) {
+		if (settled !== null && settled.width <= 5 * Math.pow(10, -digits - 1))
+			return;
+		fail("The page could not settle " + what + " to the " + digits + " digits asked for, so no values are shown."
+			+ (settled !== null && isFinite(settled.width)
+				? " The states it checked, one below and one above, are still a relative " + settled.width.toPrecision(2) + " apart." : "")
+			+ " Try fewer digits, or shares, charges or probabilities that are less extreme.");
+	}
+
+	//************ Pricing: equations (1) to (3) ************//
+
+	// (1) the charge through a production: its own charge plus the values of the rules it references
+	function ChargeThrough(production, charge, values) {
+		var value = charge;
+		for (var to in production.references)
+			value += production.references[to] * values[to];
+		return value;
+	}
+
+	function ThroughPair(production, charge, values) {
+		var value = [charge, 0];
+		for (var to in production.references)
+			value = AddPairs(value, MultiplyPairs([production.references[to], 0], values[to]));
+		return value;
+	}
+
+	function CountTerms(grammar) {
+		return grammar.rules.map(function (rule) {
+			return 8 + Sum(rule.productions.map(function (production) { return 3 + 2 * Object.keys(production.references).length; }));
+		});
+	}
+
+	// the entries of a matrix over the rules: at R, the sum over its productions p of factor(R, p) c_p(S)
+	function ReferenceRows(grammar, factors) {
+		return grammar.rules.map(function (rule, rIdx) {
+			var row = new Map();
+			rule.productions.forEach(function (production, pIdx) {
+				for (var to in production.references)
+					row.set(+to, (row.get(+to) || 0) + factors[rIdx][pIdx] * production.references[to]);
+			});
+			return Array.from(row.entries());
+		});
+	}
+
+	// (2) the share-weighted harmonic mean of the charges through the productions of a rule
+	function HarmonicOperator(grammar, charges, sharePairs) {
+		var shares = Singles(sharePairs);
+		return {
+			terms: CountTerms(grammar),
+			Apply: function (rIdx, state) {
+				var productions = grammar.rules[rIdx].productions;
+				var denominator = [0, 0];
+				for (var pIdx = 0; pIdx < productions.length; pIdx++)
+					denominator = AddPairs(denominator, DividePairs(sharePairs[rIdx][pIdx], ThroughPair(productions[pIdx], charges[rIdx][pIdx], state)));
+				return DividePairs([productions.length, 0], denominator);
+			},
+			// the slope at S is mean(R)^2 / n_R * sum_p m_p c_p(S) / through(p)^2
+			Linearise: function (state) {
+				var base = [];
+				var factors = grammar.rules.map(function (rule, rIdx) {
+					var through = rule.productions.map(function (production, pIdx) { return ChargeThrough(production, charges[rIdx][pIdx], state); });
+					var mean = rule.productions.length / Sum(through.map(function (value, pIdx) { return shares[rIdx][pIdx] / value; }));
+					var row = through.map(function (value, pIdx) { return (mean / value) * (mean / value) * shares[rIdx][pIdx] / rule.productions.length; });
+					base.push(Dot(row, charges[rIdx]));
+					return row;
+				});
+				return { rows: ReferenceRows(grammar, factors), base: base };
+			}
+		};
+	}
+
+	// A state that the harmonic mean does not raise, on one component: the mean is at most n_R / m_p times the charge
+	// through any one production p, so the least of these bounds, taken again and again from infinity, lies above the solution.
+	function StartAbove(grammar, charges, shares, component, state) {
+		component.forEach(function (rIdx) { state[rIdx] = Infinity; });
+		var changed = true;
+		for (var pass = 0; changed && pass <= component.length + 1; pass++) {
+			CheckTime();
+			changed = false;
+			component.forEach(function (rIdx) {
+				var productions = grammar.rules[rIdx].productions;
+				productions.forEach(function (production, pIdx) {
+					var bound = productions.length / shares[rIdx][pIdx] * ChargeThrough(production, charges[rIdx][pIdx], state);
+					if (bound < state[rIdx]) {
+						state[rIdx] = bound;
+						changed = true;
+					}
+				});
+			});
+		}
+	}
+
+	function RequireRange(values, what) {
+		var least = Infinity;
+		var most = 0;
+		values.forEach(function (row) {
+			row.forEach(function (value) {
+				least = Math.min(least, value);
+				most = Math.max(most, value);
+			});
+		});
+		if (!(least >= 1e-290) || !(most / least <= 1e200))
+			fail("The " + what + " of this grammar run from " + least + " to " + most + ", which is beyond the numbers this page can work with, so no values are shown. Try "
+				+ what + " that are nearer to one another.");
+		return { least: least, most: most };
+	}
+
+	// The solved charges: component by component from the lowest, Newton steps from a state above, which fall to the
+	// solution; then all of them settled together and checked. The shares need not sum to the production counts (the
+	// read-off at a share scale is checked through this).
+	function SolveCharges(grammar, charges, sharePairs, components) {
+		var shares = Singles(sharePairs);
+		var range = RequireRange(charges, "charges");
+		RequireRange(shares, "shares");
+		// only the ratios of the charges matter: they are solved around one, and a power of two leaves the digits alone
+		var unit = Math.pow(2, -Math.round((Math.log2(range.least) + Math.log2(range.most)) / 2));
+		var scaled = charges.map(function (row) { return row.map(function (value) { return value * unit; }); });
+		var operator = HarmonicOperator(grammar, scaled, sharePairs);
+		var state = new Array(grammar.rules.length).fill(0);
+		var newtonSteps = 0;
+		function RequireFinite(rIdx) {
+			if (!(state[rIdx] > 0 && state[rIdx] < 1e290))
+				fail("The solved charge of rule " + grammar.rules[rIdx].name + " is beyond the numbers this page can work with, so no values are shown. Try charges that are nearer to one another, or a grammar whose rules multiply less.");
+		}
+		components.forEach(function (component) {
+			StartAbove(grammar, scaled, shares, component, state);
+			component.forEach(RequireFinite);
+			var part = { rules: component.map(function (rIdx) { return grammar.rules[rIdx]; }) };
+			var local = HarmonicOperator(part, component.map(function (rIdx) { return scaled[rIdx]; }), component.map(function (rIdx) { return sharePairs[rIdx]; }));
+			for (var step = 0; step < 2000; step++) {
+				CheckTime();
+				var linear = local.Linearise(state);
+				var drop = component.map(function (rIdx, place) {
+					var image = linear.base[place];
+					linear.rows[place].forEach(function (entry) { image += entry[1] * state[entry[0]]; });
+					return Math.max(0, state[rIdx] - image);
+				});
+				var next = StepWithin(component, linear, state, drop);
+				var largest = 0;
+				component.forEach(function (rIdx, place) {
+					largest = Math.max(largest, Math.abs(next[place] - state[rIdx]) / state[rIdx]);
+					state[rIdx] = next[place];
+				});
+				component.forEach(RequireFinite);
+				newtonSteps = Math.max(newtonSteps, step + 1);
+				if (!(largest > 1e-9))
+					break;
+			}
+		});
+		var settled = Settle(components, operator, state);
+		if (settled !== null)
+			settled.steps += newtonSteps;
+		return { settled: settled, unit: unit };
+	}
+
+	// The Newton step on one component: the solution of (I - K) x = base + (what the lower components add), where
+	// drop >= 0 is what the state loses in one application of the mean.
+	function StepWithin(component, linear, state, drop) {
+		var place = {};
+		component.forEach(function (rIdx, local) { place[rIdx] = local; });
+		var sums = [];
+		var right = [];
+		var above = component.map(function (rIdx, local) {
+			var line = new Array(component.length).fill(0);
+			var value = linear.base[local];
+			linear.rows[local].forEach(function (entry) {
+				if (!own(place, entry[0]))
+					value += entry[1] * state[entry[0]];
+				else if (entry[0] !== rIdx)
+					line[place[entry[0]]] += entry[1] * state[entry[0]] / state[rIdx];
+			});
+			right.push(value / state[rIdx]);
+			sums.push((value + drop[local]) / state[rIdx]);
+			return line;
+		});
+		return SolveBlock(Eliminate(above, sums), right).map(function (value, local) { return value * state[component[local]]; });
+	}
+
+	function Price(grammar, charges, sharePairs, components, digits) {
+		var shares = Singles(sharePairs);
+		var solved = SolveCharges(grammar, charges, sharePairs, components);
+		RequireSettled(solved.settled, digits, "the solved charges");
+		var values = solved.settled.state.map(function (value) { return value / solved.unit; });
+		var through = grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				var value = ChargeThrough(production, charges[rIdx][pIdx], values);
+				if (!isFinite(value))
+					fail("The solved charge through " + ProductionKey(grammar, rIdx, pIdx) + " passes the largest number this page can hold, so no values are shown. Try smaller charges.");
+				return value;
+			});
+		});
+		// (3) the probabilities, read off the solved charges
+		var probabilities = grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				return shares[rIdx][pIdx] / rule.productions.length * (values[rIdx] / through[rIdx][pIdx]);
+			});
+		});
+		return {
+			solved: values, through: through, probabilities: probabilities, newtonSteps: solved.settled.steps, width: solved.settled.width,
+			below: solved.settled.below.map(function (value) { return value / solved.unit; }),
+			above: solved.settled.above.map(function (value) { return value / solved.unit; })
+		};
+	}
+
+	//************ The law of a table of probabilities: equation (5) and its measurements ************//
+
+	var LARGEST_SQUARE = 300;  // a square table over the rules is formed up to so many of them
+
+	// (5) the mean matrix: the expected number of references to S under a node of R
+	function FullMatrix(rows) {
+		if (rows.length > LARGEST_SQUARE)
+			return null;
+		return rows.map(function (row) {
+			var line = new Array(rows.length).fill(0);
+			row.forEach(function (entry) { line[entry[0]] = entry[1]; });
+			return line;
+		});
+	}
+
+	// the charge per node of a rule: the expected charge of the production it applies
+	function ConstructChargePerNode(charges, probabilities) {
+		return probabilities.map(function (row, rIdx) { return Dot(row, charges[rIdx]); });
+	}
+
+	// the entropy of a row; beside a probability near one the others are the better known part
+	function RowEntropy(row) {
+		return -Sum(row.map(function (value, pIdx) {
+			var others = value > 0.5 ? Sum(row.filter(function (other, oIdx) { return oIdx !== pIdx; })) : 0;
+			return value * (value > 0.5 && others < 0.5 ? Math.log1p(-others) : Math.log(value));
+		}));
+	}
+
+	// The solver of a subcritical law, scaled by its expected charges: I - M times them is the charge per node.
+	function LawSolver(grammar, charges, probabilities, components, expected) {
+		var unit = 1 / expected.reduce(function (most, value) { return Math.max(most, value); }, 0);
+		return Factorise(components, ReferenceRows(grammar, probabilities), expected.map(function (value) { return value * unit; }),
+			ConstructChargePerNode(charges, probabilities).map(function (value) { return value * unit; }));
+	}
+
+	// The measurements of a subcritical law, each a linear solve against I - M.
+	function Measure(grammar, charges, probabilities, solver) {
+		var count = grammar.rules.length;
+		var perNode = ConstructChargePerNode(charges, probabilities);
+		function Unit(rIdx) {
+			var vector = new Array(count).fill(0);
+			vector[rIdx] = 1;
+			return vector;
+		}
+		var fromStart = solver.Left(Unit(grammar.start));
+		// visits[R][S]: the expected number of nodes of S in a derivation from R
+		var visits = null;
+		if (count <= LARGEST_SQUARE) {
+			var columns = grammar.rules.map(function (rule, sIdx) {
+				CheckTime();
+				return solver.Right(Unit(sIdx));
+			});
+			visits = grammar.rules.map(function (rule, rIdx) { return columns.map(function (column) { return column[rIdx]; }); });
+		}
+		var seen = new Map();
+		grammar.rules.forEach(function (rule) {
+			rule.productions.forEach(function (production) {
+				Object.keys(production.tokens).forEach(function (token) { seen.set(token, true); });
+			});
+		});
+		var tokens = Array.from(seen.keys()).sort();
+		// for each token, the expected number written by one node of each rule, carried to whole derivations
+		var counts = tokens.map(function (token) {
+			CheckTime();
+			return solver.Right(grammar.rules.map(function (rule, rIdx) {
+				return Sum(rule.productions.map(function (production, pIdx) {
+					return own(production.tokens, token) ? probabilities[rIdx][pIdx] * production.tokens[token] : 0;
+				}));
+			}));
+		});
+		return {
+			visits: visits,
+			visitsFromStart: fromStart,
+			chargePerNode: perNode,
+			uses: probabilities.map(function (row, rIdx) { return row.map(function (value) { return value * fromStart[rIdx]; }); }),
+			expectedSize: solver.Right(new Array(count).fill(1)),
+			expectedCharge: solver.Right(perNode),
+			entropy: Dot(fromStart, probabilities.map(RowEntropy)),
+			tokens: tokens,
+			tokenCounts: grammar.rules.map(function (rule, rIdx) { return counts.map(function (column) { return column[rIdx]; }); })
+		};
+	}
+
+	//************ Finishing: equation (6) ************//
+
+	// The least solution in [0, 1] of q_R = sum_p Q(p|R) prod_S q_S^c_p(S), component by component from the lowest, by
+	// Newton's method from zero, which rises to it, and then settled in pairs. A component whose spectral radius is at
+	// most one over rules that all finish has q = 1 there. The values come back in pairs.
+	function FinishingProbabilities(grammar, law, components, radii, slack, digits) {
+		var count = grammar.rules.length;
+		var finishing = new Array(count).fill(null).map(function () { return [1, 0]; });
+		var direction = new Array(count).fill(0);
+		var solvedFor = new Array(count).fill(false);
+		var unsettled = false;
+		var operator = {
+			terms: CountTerms(grammar).map(function (terms, rIdx) {
+				return terms + 2 * Sum(grammar.rules[rIdx].productions.map(function (production) {
+					return Sum(Object.keys(production.references).map(function (to) { return production.references[to]; }));
+				}));
+			}),
+			Apply: function (rIdx, state) {
+				var total = [0, 0];
+				grammar.rules[rIdx].productions.forEach(function (production, pIdx) {
+					var term = law[rIdx][pIdx];
+					for (var to in production.references)
+						for (var cIdx = 0; cIdx < production.references[to]; cIdx++)
+							term = MultiplyPairs(term, state[to]);
+					total = AddPairs(total, term);
+				});
+				return total;
+			}
+		};
+		components.forEach(function (component, cIdx) {
+			CheckTime();
+			var place = {};
+			component.forEach(function (rIdx, local) { place[rIdx] = local; });
+			var belowFinishes = component.every(function (rIdx) {
+				return grammar.rules[rIdx].productions.every(function (production) {
+					return Object.keys(production.references).every(function (to) { return own(place, to) || !solvedFor[to]; });
+				});
+			});
+			var radius = radii.components[cIdx];
+			if (belowFinishes && (radius.value === null ? radius.high : radius.value) <= 1 + slack)
+				return;
+			if (belowFinishes && radius.value === null && radius.low <= 1 + slack)
+				unsettled = true;  // on either side of one, for all the page can tell
+			if (unsettled)
+				return;
+			var size = component.length;
+			component.forEach(function (rIdx) {
+				finishing[rIdx] = [0, 0];
+				solvedFor[rIdx] = true;
+			});
+			// I - F' on the component, and what a move of the lower values adds
+			function Slopes() {
+				var slopes = component.map(function (rIdx, local) {
+					var line = new Array(size).fill(0);
+					line[local] = 1;
+					return line;
+				});
+				var carried = new Array(size).fill(0);
+				component.forEach(function (rIdx, local) {
+					grammar.rules[rIdx].productions.forEach(function (production, pIdx) {
+						var keys = Object.keys(production.references);
+						keys.forEach(function (to) {
+							var slope = law[rIdx][pIdx][0] * production.references[to] * Math.pow(finishing[to][0], production.references[to] - 1);
+							keys.forEach(function (other) {
+								if (other !== to)
+									slope *= Math.pow(finishing[other][0], production.references[other]);
+							});
+							if (own(place, to))
+								slopes[local][place[to]] -= slope;
+							else
+								carried[local] += slope * direction[to];
+						});
+					});
+				});
+				return { matrix: slopes, carried: carried };
+			}
+			var before = Infinity;
+			for (var step = 0; step < 5000; step++) {
+				CheckTime();
+				var gaps = component.map(function (rIdx) { return DifferenceOfPairs(operator.Apply(rIdx, finishing), finishing[rIdx]); });
+				var move = SolveVector(Slopes().matrix, gaps);
+				if (move === null || !move.every(function (value, local) { return isFinite(value) && finishing[component[local]][0] + value > 0 && finishing[component[local]][0] + value <= 1; }))
+					move = gaps;  // the plain iteration, which also rises to the least solution
+				var largest = 0;
+				component.forEach(function (rIdx, local) {
+					finishing[rIdx] = AddPairs(finishing[rIdx], [move[local], 0]);
+					largest = Math.max(largest, Math.abs(move[local]) / finishing[rIdx][0]);
+				});
+				if (largest < 1e-30 || (largest > before / 2 && largest < 1e-20))
+					break;
+				before = largest;
+			}
+			var last = Slopes();
+			var spread = SolveVector(last.matrix, component.map(function (rIdx, local) { return finishing[rIdx][0] + last.carried[local]; }));
+			component.forEach(function (rIdx, local) { direction[rIdx] = spread === null ? NaN : spread[local]; });
+		});
+		if (unsettled)
+			return null;
+		if (solvedFor.some(Boolean)) {
+			var positive = direction.every(function (value) { return value >= 0; });
+			RequireSettled(positive ? Enclose(count, operator, finishing, direction, solvedFor) : null, digits, "the finishing probabilities");
+		}
+		return finishing;
+	}
+
+	// The law given finishing: Q(p|R) prod_S q_S^c_p(S) / q_R, in pairs.
+	function ConditionedLaw(grammar, law, finishing) {
+		return grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				var value = law[rIdx][pIdx];
+				for (var to in production.references)
+					for (var cIdx = 0; cIdx < production.references[to]; cIdx++)
+						value = MultiplyPairs(value, finishing[to]);
+				return DividePairs(value, finishing[rIdx]);
+			});
+		});
+	}
+
+	function Singles(law) {
+		return law.map(function (row) { return row.map(function (value) { return value[0]; }); });
+	}
+
+	//************ The read-off at a share scale: equation (4) ************//
+
+	// The expected charge of a law, discounted by the scale: the solution of scale y = d + M y, for a scale above the
+	// spectral radius. Settled and checked as the solved charges are; null where the page has no positive finite answer.
+	function ExpectedCharge(grammar, charges, law, components, scale) {
+		var single = Singles(law);
+		var range = RequireRange(charges, "charges");
+		var unit = Math.pow(2, -Math.round((Math.log2(range.least) + Math.log2(range.most)) / 2));
+		var scaled = charges.map(function (row) { return row.map(function (value) { return value * unit; }); });
+		var rows = ReferenceRows(grammar, single).map(function (row) {
+			return row.map(function (entry) { return [entry[0], entry[1] / scale]; });
+		});
+		var perNode = ConstructChargePerNode(scaled, single).map(function (value) { return value / scale; });
+		var start = new Array(grammar.rules.length).fill(0);
+		for (var cIdx = 0; cIdx < components.length; cIdx++) {
+			var component = components[cIdx];
+			var place = {};
+			component.forEach(function (rIdx, local) { place[rIdx] = local; });
+			var right = [];
+			var matrix = component.map(function (rIdx, local) {
+				var line = new Array(component.length).fill(0);
+				line[local] = 1;
+				var value = perNode[rIdx];
+				rows[rIdx].forEach(function (entry) {
+					if (own(place, entry[0]))
+						line[place[entry[0]]] -= entry[1];
+					else
+						value += entry[1] * start[entry[0]];
+				});
+				right.push(value);
+				return line;
+			});
+			var values = SolveVector(matrix, right);
+			if (values === null || !values.every(function (value) { return value > 0 && value < 1e290; }))
+				return null;
+			component.forEach(function (rIdx, local) { start[rIdx] = values[local]; });
+		}
+		var settled = Settle(components, {
+			terms: CountTerms(grammar),
+			Apply: function (rIdx, state) {
+				var total = [0, 0];
+				grammar.rules[rIdx].productions.forEach(function (production, pIdx) {
+					total = AddPairs(total, MultiplyPairs(law[rIdx][pIdx], ThroughPair(production, scaled[rIdx][pIdx], state)));
+				});
+				return DividePairs(total, [scale, 0]);
+			},
+			Linearise: function () { return { rows: rows, base: perNode }; }
+		}, start);
+		return { settled: settled, unit: unit };
+	}
+
+	// For a proper, strictly positive law whose spectral radius is below the scale: its discounted expected charge, the
+	// charge through each production by (1), and the share m_p = n_R Q(p|R) through(p) / (scale expected(R)). The check
+	// prices the unnormalised shares scale * m by (1) to (3) and compares the probabilities with the law.
+	function ReadOff(grammar, charges, law, components, scale, digits) {
+		var solution = ExpectedCharge(grammar, charges, law, components, scale);
+		if (solution === null)
+			return null;
+		RequireSettled(solution.settled, digits, "the expected charges of the law");
+		var single = Singles(law);
+		var expected = solution.settled.state.map(function (value) { return value / solution.unit; });
+		var through = grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				return ChargeThrough(production, charges[rIdx][pIdx], expected);
+			});
+		});
+		if (!expected.every(isFinite) || !through.every(function (row) { return row.every(isFinite); }))
+			return null;
+		var shares = grammar.rules.map(function (rule, rIdx) {
+			return rule.productions.map(function (production, pIdx) {
+				return rule.productions.length * single[rIdx][pIdx] * (through[rIdx][pIdx] / expected[rIdx]) / scale;
+			});
+		});
+		var unnormalised = shares.map(function (row) { return row.map(function (value) { return scale * value; }); });
+		var priced = null;
+		try {
+			priced = Price(grammar, charges, unnormalised.map(function (row) { return row.map(function (value) { return [value, 0]; }); }), components, 6);
+		} catch (error) {
+			if (!error.calc)
+				throw error;
+		}
+		var lawGap = 0;
+		var chargeGap = 0;
+		var sumGap = 0;
+		grammar.rules.forEach(function (rule, rIdx) {
+			sumGap = Math.max(sumGap, Math.abs(Sum(shares[rIdx]) - rule.productions.length));
+			if (priced === null)
+				return;
+			chargeGap = Math.max(chargeGap, Math.abs(priced.solved[rIdx] - expected[rIdx]) / expected[rIdx]);
+			rule.productions.forEach(function (production, pIdx) {
+				lawGap = Math.max(lawGap, Math.abs(priced.probabilities[rIdx][pIdx] - single[rIdx][pIdx]));
+			});
+		});
+		return {
+			scale: scale, expected: expected, through: through, shares: shares, unnormalised: unnormalised,
+			lawGap: priced === null ? null : lawGap, chargeGap: priced === null ? null : chargeGap, sumGap: sumGap
+		};
+	}
+
+	//************ The two readings ************//
+
+	// how far the rounding of the page can move a spectral radius near one
+	function RadiusSlack(grammar) {
+		var longest = 0;
+		grammar.rules.forEach(function (rule) {
+			var to = {};
+			rule.productions.forEach(function (production) { Object.keys(production.references).forEach(function (rIdx) { to[rIdx] = true; }); });
+			longest = Math.max(longest, rule.productions.length + Object.keys(to).length);
+		});
+		return (longest + 16) * Math.pow(2, -52);
+	}
+
+	// "critical" when the radius comes out as one exactly, "undecided" when it is one to within the rounding, "unsettled"
+	// when its bracket holds one and is not closed
+	function Phase(radius, slack) {
+		if (radius.low === 1 && radius.high === 1)
+			return "critical";
+		if (radius.high < 1 - slack)
+			return "subcritical";
+		if (radius.low > 1 + slack)
+			return "supercritical";
+		return radius.value === null ? "unsettled" : "undecided";
+	}
+
+	// the productions whose typed share or probability was moved by more than the last digits of a number
+	function Adjusted(grammar, typed, used) {
+		var moved = [];
+		typed.forEach(function (row, rIdx) {
+			row.forEach(function (value, pIdx) {
+				if (Math.abs(value - used[rIdx][pIdx]) > 1e-12)
+					moved.push({ production: ProductionKey(grammar, rIdx, pIdx), typed: value, used: used[rIdx][pIdx] });
+			});
+		});
+		return moved;
+	}
+
+	function RunPricing(grammar, charges, result, digits) {
+		var typed = ReadShares(grammar);
+		var pairs = typed.map(function (row) { return ExactRow(row, row.length); });
+		var shares = Singles(pairs);
+		result.adjusted = Adjusted(grammar, typed, shares);
+		var priced = Price(grammar, charges, pairs, result.components, digits);
+		var rows = ReferenceRows(grammar, priced.probabilities);
+		var solver = LawSolver(grammar, charges, priced.probabilities, result.components, priced.solved);
+		var measured = Measure(grammar, charges, priced.probabilities, solver);
+		result.shares = shares;
+		result.solvedCharge = priced.solved;
+		result.solvedChargeThrough = priced.through;
+		result.probabilities = priced.probabilities;
+		result.solve = { newtonSteps: priced.newtonSteps, relativeWidth: priced.width, below: priced.below, above: priced.above };
+		result.meanMatrix = FullMatrix(rows);
+		result.spectralRadius = SpectralRadius(rows, result.components, solver, priced.solved);
+		result.radiusBoundBelowOneBy = measured.chargePerNode.reduce(function (least, value, rIdx) { return Math.min(least, value / priced.solved[rIdx]); }, Infinity);
+		// 1 - d(R)/G(R) is the part of the solved charge that comes from below, sum over S of M(R, S) G(S) / G(R): no subtraction
+		result.radiusBound = rows.reduce(function (most, row, rIdx) {
+			return Math.max(most, Sum(row.map(function (entry) { return entry[1] * (priced.solved[entry[0]] / priced.solved[rIdx]); })));
+		}, 0);
+		result.measured = measured;
+		return result;
+	}
+
+	function RunLaw(grammar, charges, result, scaleText, digits) {
+		var typed = ReadLaw(grammar);
+		var pairs = typed.map(function (row) { return ExactRow(row, 1); });
+		var law = Singles(pairs);
+		result.adjusted = Adjusted(grammar, typed, law);
+		var components = result.components;
+		var rows = ReferenceRows(grammar, law);
+		var radius = SpectralRadius(rows, components);
+		var slack = RadiusSlack(grammar);
+		var phase = Phase(radius, slack);
+		result.law = law;
+		result.meanMatrix = FullMatrix(rows);
+		result.spectralRadius = radius;
+		result.phase = phase;
+		result.chargePerNode = ConstructChargePerNode(charges, law);
+		var finishing = FinishingProbabilities(grammar, pairs, components, radius, slack, digits);
+		result.finishing = finishing === null ? null : finishing.map(function (value) { return value[0]; });
+
+		// the read-off at scale one and the measurements of a law below one
+		function Below(someLaw, single) {
+			var readOff = ReadOff(grammar, charges, someLaw, components, 1, digits);
+			return {
+				readOff: readOff,
+				measured: readOff === null ? null : Measure(grammar, charges, single, LawSolver(grammar, charges, single, components, readOff.expected))
+			};
+		}
+
+		var scale = null;
+		if (scaleText !== undefined && scaleText !== null && String(scaleText).trim() !== "") {
+			scale = Number(String(scaleText).trim());
+			if (!isFinite(scale))
+				fail("the share scale " + String(scaleText).trim() + " is not a number");
+			if (!(scale > 0))
+				fail("the share scale must be positive");
+		} else if (phase === "subcritical") {
+			scale = 1;
+		}
+		result.scale = scale;
+		result.readOff = null;
+		if (scale !== null)
+			result.scaleIsAbove = scale > radius.high + slack * scale ? "yes" : scale < radius.low - slack * scale || scale === radius.value && phase !== "undecided" ? "no" : "undecided";
+		if (result.scaleIsAbove === "yes")
+			result.readOff = ReadOff(grammar, charges, pairs, components, scale, digits);
+
+		if (phase === "subcritical")
+			result.measured = Below(pairs, law).measured;
+
+		if (phase === "supercritical" && finishing !== null) {
+			var conditioned = ConditionedLaw(grammar, pairs, finishing);
+			var single = Singles(conditioned);
+			var conditionedRows = ReferenceRows(grammar, single);
+			var conditionedRadius = SpectralRadius(conditionedRows, components);
+			var conditionedPhase = Phase(conditionedRadius, slack);
+			var below = conditionedPhase === "subcritical" ? Below(conditioned, single) : { readOff: null, measured: null };
+			result.conditioned = {
+				law: single, meanMatrix: FullMatrix(conditionedRows), spectralRadius: conditionedRadius, phase: conditionedPhase,
+				readOff: below.readOff, measured: below.measured
+			};
+		}
+		return result;
+	}
+
+	function Run(text, options) {
+		options = options || {};
+		started = performance.now();
+		var digits = options.digits || 6;
+		var parsed = text.trim().charAt(0) === "{" ? ReadJSON(text) : ReadText(text);
+		var startName = options.start && String(options.start).trim() ? String(options.start).trim() : null;
+		var grammar = ConstructGrammar(parsed, startName);
+		var charges = ReadCharges(grammar);
+		var probabilities = CountCarrying(grammar, "p");
+		if (probabilities > 0 && CountCarrying(grammar, "share") > 0)
+			fail("the grammar carries both share= and p=: give shares to price it, or a probability on every production to read a law");
+		var result = {
+			reading: probabilities > 0 ? "law" : "pricing",
+			grammar: grammar,
+			rules: grammar.rules.map(function (rule) { return rule.name; }),
+			start: grammar.rules[grammar.start].name,
+			pruned: grammar.pruned,
+			productions: grammar.rules.map(function (rule) { return rule.productions.map(function (production) { return production.text; }); }),
+			charges: charges,
+			components: ComputeComponents(grammar)
+		};
+		if (probabilities > 0)
+			return RunLaw(grammar, charges, result, options.scale, digits);
+		if (options.scale !== undefined && options.scale !== null && String(options.scale).trim() !== "")
+			result.scaleNotUsed = String(options.scale).trim();
+		return RunPricing(grammar, charges, result, digits);
+	}
+
+	return { Run: Run };
+})();
+
+//***************************************//
+//************** Scenarios **************//
+//***************************************//
+
+var Scenarios = [
+	{
+		title: "A grammar at equal shares, unit charge: arithmetic expressions",
+		text: [
+			'Expr   -> Expr "+" Term | Term',
+			'Term   -> Term "*" Factor | Factor',
+			'Factor -> "x" | "(" Expr ")"'
+		].join("\n")
+	},
+	{
+		title: "A grammar at equal shares, unit charge: one rule, S -> a | S S",
+		text: 'S -> "a" | S S'
+	},
+	{
+		title: "A grammar at equal shares, unit charge: the JSON form",
+		text: [
+			'{',
+			'    "<<Exp>>" : [',
+			'        ["<Exp>", " + ", "<Term>"],',
+			'        ["<Exp>", " - ", "<Term>"],',
+			'        ["<Exp>", " * ", "<Term>"],',
+			'        ["<Exp>", " / ", "<Term>"],',
+			'        ["<Term>"]',
+			'    ],',
+			'    "<Term>" : [',
+			'        ["(", "<Exp>", ")"],',
+			'        ["<Var>"],',
+			'        ["-", "<Var>"]',
+			'    ],',
+			'    "<Var>" : [',
+			'        ["x"],',
+			'        ["y"],',
+			'        ["z"]',
+			'    ]',
+			'}'
+		].join("\n")
+	},
+	{
+		title: "A grammar with costs and shares given: S-expressions",
+		text: [
+			'# a branching list rule under a linear sequence rule',
+			'sexpr -> atom [share=1.5] | "(" items ")" [share=0.5]',
+			'items -> ε | sexpr items',
+			'atom  -> "a" | "b" | "nil" [cost=2]'
+		].join("\n")
+	},
+	{
+		title: "A law given, subcritical: arithmetic expressions with probabilities",
+		text: [
+			'expr   -> expr "+" term [p=0.3] | term [p=0.7]',
+			'term   -> term "*" factor [p=0.25] | factor [p=0.75]',
+			'factor -> "x" [p=0.4] | "1" [p=0.4] | "(" expr ")" [p=0.2]'
+		].join("\n")
+	},
+	{
+		title: "A law given, critical: S -> S S | a at one half each",
+		scale: "1.5",
+		text: 'S -> S S [p=1/2] | "a" [p=1/2]'
+	},
+	{
+		title: "A law given, supercritical: S -> S S at 0.6",
+		scale: "1.7",
+		text: 'S -> S S [p=0.6] | "a" [p=0.4]'
+	}
+];
+
+//***************************************//
+//**************** Markup ***************//
+//***************************************//
+
+var Digits = 6;
+
+function EscapeTextHtml(text) {
+	return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// a number in few digits, without the zeros that end it: 2.14748e+9 is written 2.14748e9
+function ShortNumber(value, digits) {
+	var parts = value.toPrecision(digits).split("e");
+	if (parts[0].indexOf(".") >= 0)
+		parts[0] = parts[0].replace(/0+$/, "").replace(/\.$/, "");
+	return (parts[0] + (parts.length > 1 ? "e" + parts[1].replace("+", "") : "")).replace(/-/g, "−");
+}
+
+// one less a gap that the digits shown would hide
+function BesideOne(gap) {
+	return "1 " + (gap > 0 ? "−" : "+") + " " + ShortNumber(Math.abs(gap), 2);
+}
+
+function FormatNumber(value) {
+	if (typeof value === "string")
+		return value;
+	if (typeof value !== "number" || isNaN(value))
+		return "";
+	if (!isFinite(value))
+		return value > 0 ? "∞" : "−∞";
+	var text = ShortNumber(value, Digits);
+	if (text === "1" && Math.abs(value - 1) > 1e-12)
+		return BesideOne(1 - value);
+	return text;
+}
+
+// a row of probabilities: one that would be rounded to one, beside others, is written as one less the others
+function FormatRow(row) {
+	return row.map(function (value, pIdx) {
+		var text = FormatNumber(value);
+		var others = row.reduce(function (total, other, oIdx) { return oIdx === pIdx ? total : total + other; }, 0);
+		return text.charAt(0) === "1" && others > 0 && others < 0.5 ? BesideOne(others) : text;
+	});
+}
+
+function NumberCell(value) {
+	return '<td class="num">' + FormatNumber(value) + '</td>';
+}
+
+function TextCell(text, style, span) {
+	return '<td' + (style ? ' class="' + style + '"' : '') + (span > 1 ? ' rowspan="' + span + '"' : '') + '>' + EscapeTextHtml(text) + '</td>';
+}
+
+function WrapTable(head, body) {
+	var cells = head.map(function (label) { return '<th>' + label + '</th>'; }).join("");
+	return '<div class="scroll"><table><thead><tr>' + cells + '</tr></thead><tbody>' + body.join("") + '</tbody></table></div>';
+}
+
+// One line per production; the columns of a rule are written once, on its first line.
+function ProductionTable(results, ruleColumns, productionColumns) {
+	var head = ["rule"].concat(ruleColumns.map(function (column) { return column.label; }), ["i", "production"],
+		productionColumns.map(function (column) { return column.label; }));
+	var body = [];
+	results.rules.forEach(function (name, rIdx) {
+		var productions = results.productions[rIdx];
+		productions.forEach(function (text, pIdx) {
+			var row = "";
+			if (pIdx === 0) {
+				row += TextCell(name, "rule", productions.length);
+				ruleColumns.forEach(function (column) {
+					row += '<td class="num" rowspan="' + productions.length + '">' + FormatNumber(column.values[rIdx]) + '</td>';
+				});
+			}
+			row += '<td class="num">' + pIdx + '</td>' + TextCell(text, "mono");
+			productionColumns.forEach(function (column) { row += NumberCell(column.values[rIdx][pIdx]); });
+			body.push('<tr>' + row + '</tr>');
+		});
+	});
+	return WrapTable(head, body);
+}
+
+var LARGEST_TABLE = 90000;  // cells; beyond it a table over the rules shows the start only
+
+// A table over the rules: one line per rule, the columns named.
+function RuleTable(results, corner, columnLabels, rows) {
+	var whole = results.rules.length * columnLabels.length <= LARGEST_TABLE;
+	var body = [];
+	results.rules.forEach(function (name, rIdx) {
+		if (whole || rIdx === results.grammar.start)
+			body.push('<tr>' + TextCell(name, "rule") + rows[rIdx].map(NumberCell).join("") + '</tr>');
+	});
+	return (whole ? "" : Caption("Only the row of the start is shown; the table has " + results.rules.length + " rows and " + columnLabels.length + " columns."))
+		+ WrapTable([corner].concat(columnLabels.map(EscapeTextHtml)), body);
+}
+
+// "is x", or, where the page could not close the bracket, its two ends and no single number
+function RadiusIs(radius) {
+	if (radius.value === null)
+		return 'is between <b>' + FormatNumber(radius.low) + '</b> and <b>' + FormatNumber(radius.high) + '</b> (the page could not settle it further)';
+	return 'is <b>' + FormatRadius(radius) + '</b>';
+}
+
+function FormatRadius(radius) {
+	var text = FormatNumber(radius.value);
+	if (text.charAt(0) === "1" && Math.abs(radius.belowOneBy) > 1e-14 && Math.abs(radius.belowOneBy) < 0.5 * Math.pow(10, 1 - Digits))
+		text = BesideOne(radius.belowOneBy);
+	if (radius.high - radius.low > Math.pow(10, -Digits) * radius.high)
+		text += " (between " + FormatNumber(radius.low) + " and " + FormatNumber(radius.high) + ")";
+	return text;
+}
+
+// how far from one the bracket of a spectral radius reaches
+function DistanceFromOne(radius) {
+	return ShortNumber(Math.max(Math.abs(radius.high - 1), Math.abs(radius.low - 1), 2e-16), 1);
+}
+
+function Caption(text) {
+	return '<p class="cap">' + text + '</p>';
+}
+
+function Heading(text) {
+	return '<h2>' + EscapeTextHtml(text) + '</h2>';
+}
+
+function MeanMatrixSection(results, matrix, radius, extra, lawLabel) {
+	var html = Heading("Mean matrix");
+	html += Caption("<code>M(R, S) = Σ<sub>p</sub> " + lawLabel + "(p|R)·c<sub>p</sub>(S)</code>: the expected number of references to rule S (column) under a node of rule R (row).");
+	if (matrix === null)
+		html += '<p class="note">The matrix is not shown: it has ' + results.rules.length + ' rows and as many columns.</p>';
+	else
+		html += RuleTable(results, "M", results.rules, matrix);
+	html += '<p>Spectral radius <code>ρ(M)</code> ' + (radius.value === null ? RadiusIs(radius) : '= <b>' + FormatRadius(radius) + '</b>') + (extra || "") + '</p>';
+	return html;
+}
+
+// chargeWord: the solved charge of a pricing, the expected charge of a law that was typed in
+function MeasurementSections(results, measured, expectedLabel, chargeWord) {
+	var html = Heading("Expected visits");
+	var ends = ["expected size", chargeWord];
+	html += Caption("The expected number of nodes of rule (column) in a derivation from rule (row): the rows of <code>(I − M)<sup>−1</sup></code>. "
+		+ "A row sums to the expected size; a row weighted by the charges per node <code>d</code> sums to " + expectedLabel + ".");
+	if (measured.visits === null)
+		html += '<p class="note">The visits are not shown: the table has ' + results.rules.length + ' rows and as many columns.</p>';
+	var labels = (measured.visits === null ? [] : results.rules).concat(ends);
+	var rows = results.rules.map(function (name, rIdx) {
+		return (measured.visits === null ? [] : measured.visits[rIdx]).concat([measured.expectedSize[rIdx], measured.expectedCharge[rIdx]]);
+	});
+	html += RuleTable(results, "from", labels, rows);
+	html += '<p>From the start <code>' + EscapeTextHtml(results.start) + '</code>: expected size <b>' + FormatNumber(measured.expectedSize[results.grammar.start])
+		+ '</b>, ' + chargeWord + ' <b>' + FormatNumber(measured.expectedCharge[results.grammar.start])
+		+ '</b>, entropy of the derivation <b>' + FormatNumber(measured.entropy) + '</b> nats.</p>';
+	if (measured.tokens.length) {
+		html += Heading("Expected tokens");
+		html += Caption("The expected number of each token (column) in a derivation from rule (row).");
+		html += RuleTable(results, "from", measured.tokens.map(function (token) { return JSON.stringify(token); }), measured.tokenCounts);
+	}
+	return html;
+}
+
+function Counted(count, word) {
+	return count + ' ' + word + (count === 1 ? '' : 's');
+}
+
+function GateLines(results) {
+	var html = '<p>Start <code>' + EscapeTextHtml(results.start) + '</code>; ' + Counted(results.rules.length, 'rule') + ', '
+		+ Counted(results.productions.reduce(function (total, row) { return total + row.length; }, 0), 'production') + '; every rule has a finite derivation.</p>';
+	results.adjusted.forEach(function (move) {
+		html += '<p class="note"><code>' + EscapeTextHtml(move.production) + '</code> is taken as ' + move.used + ' and not ' + move.typed + ', so that its rule adds up in full.</p>';
+	});
+	if (results.scaleNotUsed)
+		html += '<p class="note">The share scale <code>' + EscapeTextHtml(results.scaleNotUsed) + '</code> is not used: this grammar carries no probabilities.</p>';
+	if (results.pruned.length)
+		html += '<p class="note">Removed, not reached from the start: <code>' + results.pruned.map(EscapeTextHtml).join("</code>, <code>") + '</code>.</p>';
+	return html;
+}
+
+function RenderPricing(results) {
+	var measured = results.measured;
+	var html = Heading("Pricing");
+	html += GateLines(results);
+	html += Caption("<code><span class=bar>Γ</span>(p) = γ(p) + Σ<sub>S</sub> c<sub>p</sub>(S)·<span class=bar>Γ</span>(S)</code>, the solved charge through a production; "
+		+ "<code><span class=bar>Γ</span>(R) = n<sub>R</sub> / Σ<sub>p</sub> m<sub>p</sub>/<span class=bar>Γ</span>(p)</code>, the solved charge of a rule, the share-weighted harmonic mean; "
+		+ "<code>P(p|R) = m<sub>p</sub>·<span class=bar>Γ</span>(R) / (n<sub>R</sub>·<span class=bar>Γ</span>(p))</code>, the probability read off. "
+		+ "The solved charge of a rule is the expected charge of a derivation from it under these probabilities. "
+		+ "The last column is the expected number of uses of the production in a derivation from the start.");
+	html += ProductionTable(results,
+		[{ label: "solved charge <span class=bar>Γ</span>(R)", values: results.solvedCharge }],
+		[
+			{ label: "share m<sub>p</sub>", values: results.shares },
+			{ label: "charge γ(p)", values: results.charges },
+			{ label: "through p, <span class=bar>Γ</span>(p)", values: results.solvedChargeThrough },
+			{ label: "P(p|R)", values: results.probabilities.map(FormatRow) },
+			{ label: "expected uses", values: measured.uses }
+		]);
+	var rowGap = Math.max.apply(null, results.probabilities.map(function (row) {
+		return Math.abs(row.reduce(function (total, value) { return total + value; }, 0) - 1);
+	}));
+	html += Caption("The solved charges are right to the digits shown. A state just below them and a state just above were each put through the harmonic mean once: "
+		+ "the first did not fall and the second did not rise, so the one fixed point lies between them, and they are at most a relative " + ShortNumber(results.solve.relativeWidth, 2)
+		+ " apart. The search took " + Counted(results.solve.newtonSteps, "Newton step") + ". The largest gap between a row of probabilities and one is " + ShortNumber(rowGap, 2) + ".");
+	html += MeanMatrixSection(results, results.meanMatrix, results.spectralRadius,
+		', below one. The bound <code>1 − min<sub>R</sub> d(R)/<span class=bar>Γ</span>(R)</code>, with <code>d(R) = Σ<sub>p</sub> P(p|R)·γ(p)</code> the charge per node of a rule, is '
+		+ (FormatNumber(results.radiusBound).charAt(0) === "1" ? BesideOne(results.radiusBoundBelowOneBy) : FormatNumber(results.radiusBound)) + '.', "P");
+	html += MeasurementSections(results, measured, "the rule's solved charge <code><span class=bar>Γ</span>(R)</code>", "solved charge");
+	return html;
+}
+
+function ReadOffSection(results, law, readOff, lawLabel) {
+	var one = readOff.scale === 1;
+	var G = "<span class=bar>Γ</span>" + (one ? "" : "<sup>𝔰</sup>");  // the law's expected charge, discounted off scale one
+	var html = Caption("<code>" + G + " = (" + (one ? "" : "𝔰·") + "I − M)<sup>−1</sup> d</code>, the law's "
+		+ (one ? "expected charge" : "discounted expected charge") + ", with <code>d(R) = Σ<sub>p</sub> " + lawLabel + "(p|R)·γ(p)</code>; "
+		+ "through a production <code>" + G + "(p) = γ(p) + Σ<sub>S</sub> c<sub>p</sub>(S)·" + G + "(S)</code>; "
+		+ "the share <code>m<sub>p</sub> = n<sub>R</sub>·" + lawLabel + "(p|R)·" + G + "(p) / " + (one ? G + "(R)" : "(𝔰·" + G + "(R))") + "</code>.");
+	var columns = [
+		{ label: lawLabel + "(p|R)", values: law.map(FormatRow) },
+		{ label: "charge γ(p)", values: results.charges },
+		{ label: "through p, " + G + "(p)", values: readOff.through },
+		{ label: "share m<sub>p</sub>", values: readOff.shares }
+	];
+	if (!one)
+		columns.push({ label: "𝔰·m<sub>p</sub>", values: readOff.unnormalised });
+	html += ProductionTable(results, [{ label: G + "(R)", values: readOff.expected }], columns);
+	html += Caption("Check: the shares of each rule sum to its number of productions (largest gap " + ShortNumber(readOff.sumGap, 2) + "); "
+		+ (readOff.lawGap === null ? "pricing them back is beyond the numbers this page can work with." :
+			(one ? "pricing the shares" : "pricing the unnormalised shares <code>𝔰·m</code>, which sum to <code>𝔰·n<sub>R</sub></code> at each rule,")
+			+ " returns the law (largest gap in a probability " + ShortNumber(readOff.lawGap, 2) + ") with fixed point <code>" + G + "</code> (largest relative gap "
+			+ ShortNumber(readOff.chargeGap, 2) + ")."));
+	return html;
+}
+
+// a finishing probability below one is never written as one
+function FormatFinishing(value) {
+	var text = FormatNumber(value);
+	return text === "1" && value !== 1 ? BesideOne(1 - value) : text;
+}
+
+function RenderLaw(results) {
+	var radius = results.spectralRadius;
+	var start = results.grammar.start;
+	var html = Heading("The law");
+	html += GateLines(results);
+	html += ProductionTable(results, [{ label: "charge per node d(R)", values: results.chargePerNode }],
+		[{ label: "Q(p|R)", values: results.law.map(FormatRow) }, { label: "charge γ(p)", values: results.charges }]);
+
+	var critical = 'A derivation finishes with probability one, at infinite expected size; no share vector prices the law. It is read off at every share scale above one.';
+	var verdict;
+	if (results.phase === "subcritical")
+		verdict = ', below one: the law is <b>safe</b> (proper, strictly positive and subcritical). A derivation finishes with probability one, at finite expected size, and exactly one share vector prices the law at this charge.';
+	else if (results.phase === "critical")
+		verdict = ', equal to one in the arithmetic of this page: the law is <b>critical</b>. ' + critical;
+	else if (results.phase === "undecided")
+		verdict = ', one to within ' + DistanceFromOne(radius) + ': too near one for this page to tell the three cases apart. If it is exactly one, the law is critical: ' + critical.charAt(0).toLowerCase() + critical.slice(1)
+			+ ' The finishing probabilities below are those of that case.';
+	else if (results.phase === "unsettled")
+		verdict = '. One lies between them, so the page cannot tell whether the law is safe, critical or supercritical.';
+	else
+		verdict = ', above one: the law is <b>supercritical</b>. ' + (results.finishing === null ? 'A derivation from the start may never finish'
+			: 'A derivation from the start finishes with probability ' + FormatFinishing(results.finishing[start])) + '; no share vector prices the law. It is read off at every share scale above its spectral radius.';
+	html += MeanMatrixSection(results, results.meanMatrix, radius, verdict, "Q");
+
+	html += Heading("Finishing probabilities");
+	html += Caption("The least solution in [0, 1] of <code>q<sub>R</sub> = Σ<sub>p</sub> Q(p|R)·Π<sub>S</sub> q<sub>S</sub><sup>c<sub>p</sub>(S)</sup></code>: "
+		+ "the probability that a derivation from the rule finishes.");
+	if (results.finishing === null)
+		html += '<p class="note">They are not shown: they depend on which side of one a spectral radius lies, and the page could not settle that.</p>';
+	else
+		html += RuleTable(results, "rule", ["q"], results.finishing.map(function (value) { return [FormatFinishing(value)]; }));
+
+	html += Heading("Read-off at share scale " + (results.scale === null ? "𝔰" : results.scale));
+	if (results.scale === null)
+		html += '<p class="note">Enter a share scale above ' + (radius.value === null ? FormatNumber(radius.high) : FormatRadius(radius)) + ' to read the law off.</p>';
+	else if (results.scaleIsAbove === "undecided")
+		html += '<p class="note">The share scale ' + results.scale + ' and the spectral radius ' + (radius.value === null ? RadiusIs(radius).replace("is between", "(between").replace(" (the page could not settle it further)", ")") + ' cannot be told apart by this page.' : 'are too near one another for this page to tell which is larger.') + ' The read-off at a share scale reaches a law exactly when the scale is above its spectral radius.</p>';
+	else if (results.scaleIsAbove === "no")
+		html += '<p class="note">The share scale ' + results.scale + ' is not above the spectral radius' + (radius.value === null ? ', which ' + RadiusIs(radius) : ' ' + FormatRadius(radius))
+			+ (radius.value === null || results.scale === radius.value ? '' : ', which is ' + ShortNumber(radius.value - results.scale, 2) + ' larger')
+			+ ': the read-off at a share scale reaches a law exactly when the scale is above its spectral radius.</p>';
+	else if (results.readOff === null)
+		html += '<p class="note">The read-off at this share scale is beyond the numbers this page can work with. Try smaller charges or a larger scale.</p>';
+	else
+		html += ReadOffSection(results, results.law, results.readOff, "Q");
+
+	if (results.phase === "subcritical" && results.measured)
+		html += MeasurementSections(results, results.measured, "the law's expected charge from the rule", "expected charge");
+
+	if (results.conditioned) {
+		var conditioned = results.conditioned;
+		html += Heading("The law given finishing");
+		html += Caption("<code>Q<sub>fin</sub>(p|R) = Q(p|R)·Π<sub>S</sub> q<sub>S</sub><sup>c<sub>p</sub>(S)</sup> / q<sub>R</sub></code>: "
+			+ "a proper law whose derivations are those of Q given that they finish.");
+		if (conditioned.phase === "subcritical" && conditioned.readOff !== null) {
+			html += '<p>Its spectral radius ' + RadiusIs(conditioned.spectralRadius) + ', below one: it is a safe law of the same grammar, '
+				+ 'priced by exactly one share vector at this charge, read off at share scale one:</p>';
+			html += ReadOffSection(results, conditioned.law, conditioned.readOff, "Q<sub>fin</sub>");
+			html += '<p>Under it the expected size from the start is <b>' + FormatNumber(conditioned.measured.expectedSize[start]) + '</b>.</p>';
+		} else {
+			html += ProductionTable(results, [], [{ label: "Q<sub>fin</sub>(p|R)", values: conditioned.law.map(FormatRow) }]);
+			var keeps = 'a component that finishes with probability one at spectral radius one keeps its row, and no share vector prices this law.</p>';
+			html += '<p class="note">Its spectral radius ' + RadiusIs(conditioned.spectralRadius)
+				+ (conditioned.phase === "critical" ? ', not below one: ' + keeps
+					: conditioned.phase === "undecided" ? ', one to within ' + DistanceFromOne(conditioned.spectralRadius) + ', too near for this page to tell on which side. If it is exactly one, ' + keeps
+					: conditioned.phase === "unsettled" ? '. One lies between them, so the page cannot tell whether a share vector prices this law.</p>'
+						: '. Its shares are beyond the numbers this page can work with.</p>');
+		}
+	}
+	return html;
+}
+
+function ResultsAsJSON(results) {
+	var copy = {};
+	Object.keys(results).forEach(function (key) {
+		if (key !== "grammar")
+			copy[key] = results[key];
+	});
+	return JSON.stringify(copy, null, 2);
+}
+
+//***************************************//
+//********** Window Processing **********//
+//***************************************//
+
+var Shown = null;  // the input whose results are on the page
+
+function ReadInput() {
+	return ["grammar", "start", "scale"].map(function (id) { return document.getElementById(id).value; });
+}
+
+function UICompute() {
+	var out = document.getElementById("out");
+	var status = document.getElementById("status");
+	Digits = parseInt(document.getElementById("digits").value, 10);
+	Shown = ReadInput();
+	out.classList.remove("stale");
+	try {
+		var results = Calc.Run(Shown[0], { start: Shown[1], scale: Shown[2], digits: Digits });
+		var html = results.reading === "law" ? RenderLaw(results) : RenderPricing(results);
+		html += '<details><summary>Every value, at full precision (JSON)</summary><pre>' + EscapeTextHtml(ResultsAsJSON(results)) + '</pre></details>';
+		out.innerHTML = html;
+		status.textContent = "Computed: the results for the start " + results.start + " are below.";
+	} catch (error) {
+		out.innerHTML = '<div class="error" role="alert">' + EscapeTextHtml(error.calc ? error.message
+			: "This grammar is beyond what the page can compute, so no values are shown (" + error.message + ").") + '</div>';
+		status.textContent = "";
+	}
+}
+
+// Results stay on the page while the input is edited, dimmed, until they are computed again.
+function UIEdited() {
+	var input = ReadInput();
+	var changed = Shown !== null && input.some(function (value, iIdx) { return value !== Shown[iIdx]; });
+	document.getElementById("out").classList.toggle("stale", changed);
+	document.getElementById("status").textContent = changed ? "The input has changed: press Compute." : "";
+}
+
+function UILoadScenario() {
+	var scenario = Scenarios[document.getElementById("scenario").selectedIndex];
+	document.getElementById("grammar").value = scenario.text;
+	document.getElementById("start").value = "";
+	document.getElementById("scale").value = scenario.scale || "";
+	UICompute();
+}
+
+window.onload = function () {
+	var select = document.getElementById("scenario");
+	Scenarios.forEach(function (scenario) {
+		var option = document.createElement("option");
+		option.textContent = scenario.title;
+		select.appendChild(option);
+	});
+	select.onchange = UILoadScenario;
+	document.getElementById("compute").onclick = UICompute;
+	document.getElementById("digits").onchange = UICompute;
+	["grammar", "start", "scale"].forEach(function (id) { document.getElementById(id).oninput = UIEdited; });
+	["start", "scale"].forEach(function (id) {
+		document.getElementById(id).onkeydown = function (event) {
+			if (event.key === "Enter")
+				UICompute();
+		};
+	});
+	UILoadScenario();
+	// printed, the grammar stands in full height
+	var box = document.getElementById("grammar");
+	window.addEventListener("beforeprint", function () { box.style.height = "auto"; box.style.height = box.scrollHeight + 4 + "px"; });
+	window.addEventListener("afterprint", function () { box.style.height = ""; });
+};
+</script>
+</body>
+</html>

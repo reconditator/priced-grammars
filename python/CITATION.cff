@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "scfg: stochastic context-free grammars priced in charges and shares — the reference implementation"
+abstract: >-
+  The Python reference implementation of the book "Stochastic Context-Free
+  Grammars and the Harmonic Mean". A context-free grammar is turned into a
+  stochastic grammar by pricing, not by choosing probabilities: a positive
+  charge on every production, the solved charges (the fixed point of the
+  charged operator, a share-weighted harmonic mean), a share vector per rule, and the probabilities
+  read off at the end as the pricing's output.
+  Every pricing is proper, strictly positive and subcritical. The package
+  implements the book's operations (pricing and its certificates, the chart
+  and IMPORT, measurement, drawing and enumeration, the sweeps, estimation,
+  structure changes) and cites, for each, the book's labels and the theorems
+  of the companion Lean 4 library priced-grammars; its tests check the book's
+  guarantees and its witness grammars.
+authors:
+  - family-names: Reynolds
+    given-names: "Matthew T."
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - context-free grammars
+  - stochastic context-free grammars
+  - probabilistic context-free grammars
+  - multitype branching processes
+  - expectation-maximization
+  - fixed points
+  - reference implementation
+references:
+  - type: book
+    title: >-
+      Stochastic Context-Free Grammars and the Harmonic Mean
+    authors:
+      - family-names: Reynolds
+        given-names: "Matthew T."
+    year: 2026
+    notes: "The book this package implements; every module cites its labels."
+  - type: software
+    title: "priced-grammars: stochastic context-free grammars that cannot leave subcriticality, proved in Lean 4 over mathlib"
+    authors:
+      - family-names: Reynolds
+        given-names: "Matthew T."
+    version: 0.1.0
+    year: 2026
+    license: Apache-2.0
+    notes: "The Lean 4 library whose theorems the package cites by their full names."

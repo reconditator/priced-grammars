@@ -1,0 +1,11 @@
+# What the lint lets through; read by lint.py.
+#   ERRORS<TAB>module<TAB>number<TAB>reason     so many errors of `#lint` in this module; none today
+#   MESSAGE<TAB>first line<TAB>linter<TAB>reason   a message that is no finding, by its exact words
+#   BINDER<TAB>order-violations<TAB>number      `variable` lines with `[DecidableEq X]` before `[Fintype X]`
+# What the lint does not see. The two axiom records are not linted: they are lists of `#print axioms`, and the audit reads them.
+# `linter.style.header` is silent on a copy, which stands outside a library, so nothing is said about licence headers.
+# Where mathlib's whitespace linter cannot compare a command with its printed form it says so (the three messages) and reads that command only so far.
+MESSAGE	This should not have happened: please report this issue!	linter.style.whitespace.verbose	the printer of Lean gave up on a command; it says nothing about the command
+MESSAGE	Formatted string:	linter.style.whitespace.verbose	the second line of the same message
+MESSAGE	The `whitespace` linter had some parsing issues: feel free to silence it and report this error!	linter.style.whitespace.verbose	the linter broke off its comparison; no finding
+BINDER	order-violations	0

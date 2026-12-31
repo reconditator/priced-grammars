@@ -1,0 +1,21 @@
+scfg — the reference implementation of "Stochastic Context-Free Grammars and the Harmonic Mean"
+Copyright 2026 Matthew T. Reynolds
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Third-party material
+--------------------
+This material is in the repository and in the source archive, not in the installed package. The four real grammars under
+grammars/real/antlr/ are unmodified parser and lexer grammars (Python's renamed, see SOURCES.md) from the ANTLR
+grammars-v4 collection (https://github.com/antlr/grammars-v4); each file keeps its own licence header, and
+grammars/real/antlr/SOURCES.md records the path, commit and licence of each:
+
+  CParser.g4, CLexer.g4                  BSD 3-clause   Copyright (c) 2013 Sam Harwell
+  JavaParser.g4, JavaLexer.g4            BSD 3-clause   Copyright (c) 2013 Terence Parr, Sam Harwell; 2017 Ivan Kochurkin;
+                                                        2021, 2022 Michał Lorek
+  PlSqlParser.g4, PlSqlLexer.g4          Apache-2.0     Copyright (c) 2009-2011 Alexandre Porcelli; 2015-2019 Ivan Kochurkin;
+                                                        2017-2018 Mark Adams
+  Python314Parser.g4, Python314Lexer.g4  MIT            Copyright (c) 2021 Robert Einhorn
+
+The JSON skeletons grammars/real/{c,java,plsql,python}.json are derived from them by tools/antlr2cfg.py and carry
+the same licences as their sources.
