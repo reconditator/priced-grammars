@@ -35,21 +35,22 @@ On every finite grammar whose rules can all finish, and at every positive charge
 
 | You want to | Open |
 |---|---|
-| see the idea move | [An Overview of Pricing Recursion](pages/An%20Overview%20of%20Pricing%20Recursion.html), a tutorial with live figures |
-| try a grammar of your own, with nothing to install | the [Grammar Calculator](pages/Grammar%20Calculator.html) |
+| see the idea move | [An Overview of Pricing Recursion](https://reconditator.github.io/priced-grammars/pages/An%20Overview%20of%20Pricing%20Recursion.html), a tutorial with live figures |
+| try a grammar of your own, with nothing to install | the [Grammar Calculator](https://reconditator.github.io/priced-grammars/pages/Grammar%20Calculator.html) |
 | read the book | [the complete book](books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.pdf) (PDF, 18 MB, about 3,000 pages): the core in six equations, the introduction and a map of the chapters are at the front |
 | use it in Python | [`python/README.md`](python/README.md) |
 | see the proofs | [`lean/README.md`](lean/README.md) |
 
-GitHub shows a web page as its source text. Take the whole repository (*Code*, then *Download ZIP*, or a clone) and open the pages
-and the book from that folder: none of them needs the network. The book's links to the proofs open the library here on GitHub.
+The web pages open from the [site of this repository](https://reconditator.github.io/priced-grammars/). The same files lie in `pages/` and `books/`:
+in a copy of the repository (*Code*, then *Download ZIP*, or a clone) they open without the network. The book's links to the
+proofs open the library here on GitHub.
 
 ## The book
 
 The five volumes in one, in two forms with the same text. Each result links to its proof in the library.
 
 - [PDF](books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.pdf)
-- [Web page](books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.html): one file that needs nothing beside it; the whole book takes some seconds to open
+- [Web page](https://reconditator.github.io/priced-grammars/books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.html): one file that needs nothing beside it; the whole book takes some seconds to open
 
 ## The library
 

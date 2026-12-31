@@ -8,6 +8,7 @@ on:
     branches:
       - master
       - main
+    paths-ignore: ["pages/**", "*.md", ".github/site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

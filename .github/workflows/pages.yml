@@ -1,0 +1,41 @@
+name: Pages
+
+# The web pages of the repository, published at https://reconditator.github.io/priced-grammars/: the front page, the two
+# interactive pages and the book as a web page. Nothing is built; the files are copied as they stand.
+
+on:
+  push:
+    branches: [main]
+    paths: ["pages/**", "books/**", ".github/site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Put the site together
+        run: |
+          mkdir -p _site/books
+          cp .github/site/index.html _site/
+          cp -r pages _site/
+          cp books/*.html _site/books/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

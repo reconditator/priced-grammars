@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Stochastic Context-Free Grammars and the Harmonic Mean: a book, an introduction with live figures, a grammar calculator, the Lean proofs and the Python package.">
+<meta name="author" content="Matthew T. Reynolds">
+<title>Stochastic Context-Free Grammars and the Harmonic Mean</title>
+<style>
+  :root { --bg: #fbfbf9; --fg: #1c1c1a; --muted: #62625c; --line: #d6d6cf; --accent: #1f5f8b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17181a; --fg: #e6e6e1; --muted: #a0a09a; --line: #3a3b3e; --accent: #7fb8de; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 4px; }
+  .by { color: var(--muted); margin: 0 0 24px; }
+  a { color: var(--accent); }
+  ul { list-style: none; margin: 28px 0; padding: 0; }
+  li { border-top: 1px solid var(--line); padding: 14px 0; }
+  li a { font-weight: 600; font-size: 1.08rem; }
+  li span { display: block; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Stochastic Context-Free Grammars and the Harmonic Mean</h1>
+<p class="by">Matthew T. Reynolds</p>
+<p>Give every production of a grammar a charge, what it costs to use, and a share, how much it is favoured among its rule's
+productions. One equation, a harmonic mean at every rule, then gives the probabilities. On a finite grammar whose rules can all
+finish, at positive charges and shares, every derivation finishes with probability one, at a finite expected size.</p>
+<ul>
+  <li><a href="pages/An%20Overview%20of%20Pricing%20Recursion.html">An Overview of Pricing Recursion</a>
+      <span>The idea, with live figures. Start here.</span></li>
+  <li><a href="pages/Grammar%20Calculator.html">Grammar Calculator</a>
+      <span>Type in a grammar and read its probabilities. Nothing to install.</span></li>
+  <li><a href="books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.html">The book, as a web page</a>
+      <span>All five volumes on one page, each result linked to its proof. 21 MB: it takes some seconds to open.</span></li>
+  <li><a href="https://github.com/reconditator/priced-grammars/blob/main/books/Stochastic%20Context-Free%20Grammars%20and%20the%20Harmonic%20Mean%20%28Complete%29.pdf">The book, as a PDF</a>
+      <span>The same text, about 3,000 pages, 18 MB.</span></li>
+  <li><a href="https://github.com/reconditator/priced-grammars">The repository</a>
+      <span>The Lean 4 library that proves the results, and the Python package that computes them.</span></li>
+</ul>
+<footer>Copyright &copy; 2015&ndash;2026 Matthew T. Reynolds. The book and these pages: all rights reserved. The Lean library and the Python
+package: Apache License 2.0.</footer>
+</main>
+</body>
+</html>
