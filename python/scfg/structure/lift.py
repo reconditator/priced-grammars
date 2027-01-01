@@ -95,6 +95,7 @@ from ..chart import shares_array
 from ..derivation import Derivation
 from ..errors import InvalidArgument, Refused, WrongType
 from ..grammar import Grammar, Production, ProductionKey, Ref
+from ..measure.common import divergence_terms, row_divergence, row_sum
 from ..measure.entropy import entropy
 from ..measure.visitation import production_visits, visits
 from ..priced import PricedGrammar, priced_of
@@ -404,8 +405,9 @@ def lift_divergence_bounds(base: PricedGrammar, lifted: Any, mu: PricedGrammar |
     each lifted production to its base fragment); `mu` a pricing on the lifted skeleton (default:
     `lifted.priced`). `C(μ ‖ P) = Σ_k t_μ(k) Σ_{p ∈ ex(k)} (−ln P(p))` and `𝔼_μ|ex_ℬ τ| = Σ_k t_μ(k)|ex(k)|`,
     `t_μ` the expected uses (`measure.production_visits`); `H(μ)` is `measure.entropy`; `KL(ι_* P ‖ μ)` is
-    `Σ_R v^P(R) Σ_{p ∈ R} P(p|R) ln(P(p|R)/μ(p|R))` with `v^P` the base visits (`measure.visits`). The two outer
-    bounds hold at every block set, `μ` not necessarily strictly positive.
+    `Σ_R v^P(R) Σ_{p ∈ R} P(p|R) ln(P(p|R)/μ(p|R))` with `v^P` the base visits (`measure.visits`). It and
+    `Δ = Σ_R v^μ(R) Σ_{k ∈ R} μ(k|R) ln(μ(k|R)/Π_{p ∈ ex(k)} P(p))` are summed row by row without the cancelling of near
+    terms, so they keep their digits where `μ` is near the base law. The two outer bounds hold at every block set, `μ` not necessarily strictly positive.
 
     Lean: `PricedGrammars.Book.ChapterVII.lift_expandedDivergence_lower` (`max(Δ, 0) ≤ KL`),
     `PricedGrammars.Book.ChapterVII.lift_expandedDivergence_crude` (`KL ≤ Δ + ln(1 + |ℬ|)·𝔼_μ|ex_ℬ τ|`), on
@@ -421,19 +423,26 @@ def lift_divergence_bounds(base: PricedGrammar, lifted: Any, mu: PricedGrammar |
     g, gl = base.grammar, mu.grammar
     fragments = _fragments_against(g, gl, record)
     log_P = dict(zip((p.key for p in g.productions), base.probabilities.log))
+    log_expanded = np.empty(len(gl.productions))  # ln Π_{p ∈ ex(k)} P(p)
     uses = production_visits(mu).array
     cross = size = 0.0
-    for t, p in zip(uses, gl.productions):
+    for k, (t, p) in enumerate(zip(uses, gl.productions)):
         nodes = _block_nodes(fragments[p.key]) if p.key in fragments else [p.key]
-        cross += t * -sum(log_P[k] for k in nodes)
+        log_expanded[k] = sum(log_P[node] for node in nodes)
+        cross += t * -log_expanded[k]
         size += t * len(nodes)
     H = entropy(mu)
-    bracket = cross - H
-    v = visits(base).array
-    P, log_Pk = base.probabilities.array, base.probabilities.log
-    log_mu = dict(zip((p.key for p in gl.productions), mu.probabilities.log))
-    forward = float(sum(v[g.prod_rule[k]] * P[k] * (log_Pk[k] - log_mu[p.key])
-                        for k, p in enumerate(g.productions)))
+    at, log_mu = gl.production_positions, mu.probabilities.log
+    new = np.array([p.key in fragments for p in gl.productions])
+    with np.errstate(under="ignore"):
+        rows_mu, expanded = np.exp(log_mu), np.exp(log_expanded)
+    # the base productions' rows sum to one on both sides; the lifted ones are what each row has beside them
+    bracket = float(visits(mu).array @ (row_sum(gl, divergence_terms(rows_mu, log_mu - log_expanded, expanded))
+                                        - row_sum(gl, np.where(new, expanded, 0.0))))
+    lifted_mass = row_sum(gl, np.where(new, rows_mu, 0.0))
+    forward = float(visits(base).array @ row_divergence(
+        g, base.probabilities.log, log_mu[[at[p.key] for p in g.productions]],
+        lifted_mass[[gl.rule_positions[R] for R in g.rules]]))
     blocks = len(fragments)
     return LiftDivergence(forward=max(forward, 0.0), cross=float(cross), entropy=float(H), bracket=float(bracket),
                           expected_base_size=float(size), blocks=blocks, lower=max(float(bracket), 0.0),

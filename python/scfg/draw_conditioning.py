@@ -42,21 +42,12 @@ class ConditionalLaw:
         """`ln P(accepted)`, finite where the probability is below the smallest double. Read off the state masses
         of a fold automaton (a count, a height, coverage), a size window or a condition on the words; for any other
         automaton CONSTRAIN's product is formed, within its memory limit."""
-        from .structure.automaton import FoldAutomaton, SizeWindow
-        from .structure.automaton_draw import FoldTables
-        from .structure.constrain import log_acceptance_probability
-        from .structure.yield_automaton import YieldAutomaton, YieldTables
+        from .structure.constrain import log_acceptance_by_masses, log_acceptance_probability
 
         if self._log_accept is not None:
             return self._log_accept
-        if isinstance(self.automaton, YieldAutomaton):
-            return YieldTables(self.pricing, self.automaton).log_acceptance()
-        if isinstance(self.automaton, SizeWindow):
-            return log_size_window(self.pricing, self.automaton.lo, self.automaton.hi)
-        if isinstance(self.automaton, FoldAutomaton):
-            require_fold_room(self.pricing.grammar, self.automaton, MAX_MEMORY)
-            return FoldTables(self.pricing, self.automaton).log_acceptance()
-        return log_acceptance_probability(self.pricing, self.automaton)
+        log_accept = log_acceptance_by_masses(self.pricing, self.automaton)
+        return log_acceptance_probability(self.pricing, self.automaton) if log_accept is None else log_accept
 
     def divergence(self) -> float:
         """`−ln P(accepted)`: the relative entropy of the conditional law from the caller's (VII.47(a)),

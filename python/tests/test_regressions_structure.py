@@ -612,7 +612,8 @@ SEVEN = Grammar.from_text('S -> S S S S S S S | "a" S | "a"')
 def test_a_product_past_the_limits_is_refused_with_its_numbers_and_not_searched():
     p = SEVEN.price()
     with pytest.raises(Refused, match="21870000031"):  # 30^7 + 30 + 1
-        st.acceptance_probability(p, st.NodeCounter(30))
+        st.Constrain(st.NodeCounter(30)).skeleton(SEVEN)
+    assert st.acceptance_probability(p, st.NodeCounter(30)) == pytest.approx(1.0, abs=1e-12)  # read off the state masses
     with pytest.raises(Refused, match="productions"):
         st.acceptance_probability(p, st.NodeCounter(30), max_productions=1000)
 
@@ -622,7 +623,10 @@ def test_a_size_window_reads_the_size_law():
     law = size_law(p.probabilities.array, [4, 1, 0], 9)
     assert st.acceptance_probability(p, st.SizeWindow(1, 9)) == pytest.approx(law[1:].sum(), rel=1e-12)
     with pytest.raises(Refused, match="62748531"):  # 13^7 + 13 + 1, the window's thirteen classes
-        st.acceptance_probability(SEVEN.price(), st.SizeWindow(1, 12))
+        st.Constrain(st.SizeWindow(1, 12)).skeleton(SEVEN)
+    p = SEVEN.price()  # no product formed
+    law = size_law(p.probabilities.array, [7, 1, 0], 12)
+    assert st.acceptance_probability(p, st.SizeWindow(1, 12)) == pytest.approx(law[1:].sum(), rel=1e-12)
 
 
 def test_the_yield_tables_read_a_long_body_one_reference_at_a_time():
@@ -1103,3 +1107,59 @@ def test_a_statement_of_java_parses():
     p = Grammar.load(java, start="statement").price()
     form = span_form(p, ["return", "this"] + ["+", "this"] * 19 + [";"])
     assert form.expected_counts() @ [q.content.tokens.count("this") for q in p.grammar.productions] == pytest.approx(20)
+
+
+# -- the acceptance probability off the state masses; the fold tables' own memory check; digits of near laws ------------
+def test_the_acceptance_probability_of_a_fold_automaton_needs_no_product():
+    from scfg.structure import constrain
+
+    g = scfg.Grammar.from_text('E -> E "+" T | T\nT -> T "*" F | F\nF -> "(" E ")" | "x"')
+    p = g.price()
+    for automaton in (st.HeightWindow(1, 8), st.Coverage("F"), st.NodeCounter(6)):
+        by_product = constrain.log_acceptance_probability(p, automaton, max_productions=10**6)  # a keyword: the product
+        assert constrain.log_acceptance_probability(p, automaton) == pytest.approx(by_product, abs=1e-12)
+    with pytest.raises(scfg.Refused):  # past the product's own limit, and read all the same
+        constrain.log_acceptance_probability(p, st.HeightWindow(1, 60), max_productions=50)
+    assert -1 < constrain.log_acceptance_probability(p, st.HeightWindow(1, 60)) < 0
+
+
+def test_a_law_too_near_critical_for_the_tables_is_read_off_the_product():
+    from scfg.structure.constrain import log_acceptance_probability
+
+    g = scfg.Grammar.from_text('S -> S S | "b"')
+    near = [log_acceptance_probability(g.import_probabilities({"S": [0.5 - e, 0.5 + e]}), st.HeightWindow(1, 6))
+            for e in (1e-6, 1e-9, 1e-11)]
+    q = 0.0
+    for _ in range(6):  # the chance of height at most h at the critical law
+        q = 0.5 + 0.5 * q * q
+    assert near[1:] == pytest.approx([math.log(q)] * 2, abs=1e-8) and near[0] == pytest.approx(math.log(q), abs=1e-5)
+
+
+def test_fold_tables_refuse_before_they_tabulate():
+    p = scfg.Grammar.from_text('S -> S S S | "b"').price()
+    with pytest.raises(scfg.Refused, match="GiB"):
+        FoldTables(p, st.NodeCounter(5000))
+    with pytest.raises(scfg.Refused, match="GiB"):
+        FoldTables(p, st.NodeCounter(50), max_memory=1000)
+    assert FoldTables(p, st.NodeCounter(5), max_memory=None).log_acceptance() == pytest.approx(0.0, abs=1e-12)
+
+
+def test_the_divergence_of_nearly_equal_laws_keeps_its_digits():
+    from scfg.estimation import merge_back
+
+    p = scfg.Grammar.from_text('s -> A A\nA -> "a" | "b"').price()
+    change = p.annotate({"A": 2})
+    every = list(scfg.enumerate(p, 0, 4))
+    for x in (1e-2, 1e-4, 1e-5):  # the forgotten law is 1/4 (1 +- 2.4 x^2): the divergence is 2.88 x^4 to first order
+        fine = change.grammar.import_probabilities({"s": [0.4, 0.1, 0.1, 0.4], "A_1": [0.5 + x, 0.5 - x],
+                                                    "A_2": [0.5 - x, 0.5 + x]})
+        kl, mass = merge_back(fine, change, base_shares=p).divergence_on(every)
+        assert mass == pytest.approx(1.0, abs=1e-14) and kl == pytest.approx(2.88 * x**4, rel=1e-3)
+
+
+def test_the_record_of_a_word_prints_on_one_line():
+    from scfg.structure.primitives import Add, Graft, Word
+
+    p = scfg.Grammar.from_text('S -> "a" S | "b"').price()
+    change = Word([Graft({"u": [[scfg.Ref("S")], ["t"]]}), Add("S", [scfg.Ref("u")])]).apply(p)
+    assert repr(change.record) == "<WordRecord of 2 steps: a grammar of 1 rules and 2 productions changed, 0 rules pruned>"

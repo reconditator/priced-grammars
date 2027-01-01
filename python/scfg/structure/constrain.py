@@ -98,7 +98,7 @@ from .. import named
 from .._frozen import set_frozen
 from ..derivation import Derivation
 from ..draw import pricing_rows
-from ..errors import InvalidArgument, Refused, WrongType
+from ..errors import InvalidArgument, Refused, Undecided, WrongType
 from ..grammar import Grammar
 from ..measure.visitation import production_visits
 from ..priced import PricedGrammar, _note_constrained
@@ -351,20 +351,41 @@ def acceptance_probability(priced: PricedGrammar, automaton: Automaton, **kwargs
 
 def log_acceptance_probability(priced: Any, automaton: Automaton, **kwargs: Any) -> float:
     """`ln P(accepted)`, finite where `acceptance_probability` is below the smallest double: the cost of the
-    condition is its negative (VII.47)."""
-    from .yield_automaton import YieldAutomaton, YieldTables
-
+    condition is its negative (VII.47). A condition on the words, a size window and a fold automaton (a count, a
+    height, coverage) are read off their state masses; for any other automaton, for fold tables past their memory limit,
+    for a law too near critical for them and where a keyword is given, CONSTRAIN's product is formed, within its own limit."""
     priced = pricing(priced, "acceptance_probability")
-    if isinstance(automaton, YieldAutomaton) and all(value is None for value in kwargs.values()):
-        # its state masses, no product of the grammar formed
-        log_accept = YieldTables(priced, automaton).log_acceptance()
+    if all(value is None for value in kwargs.values()):
+        log_accept = log_acceptance_by_masses(priced, automaton)
         if log_accept == -math.inf:
             raise Refused(f"{automaton!r}: no derivation is accepted")
-        return min(log_accept, 0.0)
+        if log_accept is not None:
+            return min(log_accept, 0.0)
     skeleton = Constrain(automaton, **kwargs).skeleton(priced.grammar)
     log_Q = log_base_rows(priced, skeleton)
     beta = named.log_tree_total(skeleton.grammar, log_Q, "the accepted derivations", zero="allow")
     return min(float(beta.log[skeleton.grammar.start_index]), 0.0)  # a probability: rounding capped at one
+
+
+def log_acceptance_by_masses(priced: PricedGrammar, automaton: Automaton) -> float | None:
+    """`ln P(accepted)` with no product of the grammar formed (`−∞` where nothing is accepted); None where only the
+    product has it."""
+    from ..draw_conditioning import log_size_window
+    from .automaton import FoldAutomaton, SizeWindow
+    from .automaton_draw import FoldTables
+    from .yield_automaton import YieldAutomaton, YieldTables
+
+    if isinstance(automaton, YieldAutomaton):
+        return YieldTables(priced, automaton).log_acceptance()
+    if isinstance(automaton, SizeWindow):
+        return log_size_window(priced, automaton.lo, automaton.hi)
+    if not isinstance(automaton, FoldAutomaton):
+        return None
+    automaton._check_names(priced.grammar)
+    try:
+        return FoldTables(priced, automaton).log_acceptance()
+    except (Refused, Undecided):  # too large, or too near critical for the tables: the product may still answer
+        return None
 
 
 @dataclass

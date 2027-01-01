@@ -160,7 +160,6 @@ from .draw_conditioning import (
     Window,
     memory_limit,
     quota_member,
-    require_fold_room,
     size_window_member,
 )
 from .draw_readings import Antithetic, Labelled, Pairs
@@ -441,8 +440,7 @@ class Drawer:
             if isinstance(on, Cover):
                 for name in self.automaton.rules:
                     pricing.grammar.rule_index(name)  # UnknownName for a rule the grammar lacks
-            require_fold_room(pricing.grammar, self.automaton, max_memory)
-            self.fold = FoldTables(pricing, self.automaton)  # the state masses: read by both methods' refusal
+            self.fold = FoldTables(pricing, self.automaton, max_memory)  # the state masses: read by both methods' refusal
             if self.fold.log_acceptance() == -np.inf:
                 what = "meets the window (VII.48(b))" if self.kind == "window" else "uses the rule(s) (VII.49(a))"
                 raise Refused(f"{self.automaton!r}: no derivation of the grammar {what}")
@@ -454,9 +452,7 @@ class Drawer:
             self.automaton = on.automaton
             # the state masses: the fold tables (both methods), or CONSTRAIN's product for any other automaton
             # (by rejection only; `Mixture` refuses a non-fold automaton top-down)
-            if isinstance(self.automaton, FoldAutomaton):
-                require_fold_room(pricing.grammar, self.automaton, max_memory)
-            self.fold = (FoldTables(pricing, self.automaton) if isinstance(self.automaton, FoldAutomaton)
+            self.fold = (FoldTables(pricing, self.automaton, max_memory) if isinstance(self.automaton, FoldAutomaton)
                          else StateMasses(pricing, self.automaton))
             self.factor, self.log_factor = on.vector(), on.log_vector()
             if not np.any(self.log_factor + self.fold.log_beta[pricing.grammar.start_index] > -np.inf):

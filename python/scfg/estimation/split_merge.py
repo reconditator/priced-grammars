@@ -72,6 +72,7 @@ from ..derivation import Derivation
 from ..errors import InvalidArgument, Refused, SolveFailed, WrongType
 from ..grammar import Grammar, ProductionMap
 from ..linear import MATCH, visitation
+from ..measure.common import divergence_terms
 from ..moves.inputs import kind_of, number_array, real_number, true_or_false
 from ..priced import PricedGrammar, log_read_off, price, priced_of
 from ..structure.change import Change
@@ -427,15 +428,21 @@ class MergeReport:
     def divergence_on(self, derivations: Iterable[Derivation]) -> tuple[float, float]:
         """`(Σ_τ μ(τ) ln(μ(τ)/P(τ)), Σ_τ μ(τ))` over the given distinct derivations of the coarse grammar, `μ` the
         forgotten law and `P` the result's law: `KL_s(μ ‖ P)` exactly when the second number is one (the set
-        carries all of `μ`), a partial sum otherwise."""
+        carries all of `μ`), a partial sum otherwise. Summed as `Σ_τ (μ ln(μ/P) − μ + P) + Σ_τ (μ − P)`, whose first
+        terms are nonnegative and keep their digits where the laws are near; the second sum is zero where both masses are
+        one up to their rounding."""
         fibre = FibreCounts(list(dict.fromkeys(derivations)), None, self.refinement)
         log_mu = fibre._read(self.fine_log_rows)[1]
         logs = _coarse_log_rows(self.estimate, self.refinement.coarse)
         log_P = np.array([float(sum(logs[o] for o, _ in members[0])) for members in fibre.observations])
-        mu = np.exp(log_mu)
-        with np.errstate(invalid="ignore"):
-            terms = np.where(mu > 0, mu * (log_mu - log_P), 0.0)
-        return float(np.sum(terms)), float(np.sum(mu))
+        with np.errstate(under="ignore", invalid="ignore"):
+            mu, P = np.exp(log_mu), np.exp(log_P)
+            terms = divergence_terms(mu, log_mu - log_P, P)
+            room = np.finfo(float).eps * sum(float(np.sum(np.where(x > 0, x * (2 + np.abs(log_x)), 0.0)))
+                                             for x, log_x in ((mu, log_mu), (P, log_P)))
+        mass, beside = math.fsum(mu), math.fsum(P)
+        whole = abs(mass - 1) <= room and abs(beside - 1) <= room
+        return float(np.sum(terms)) + (0.0 if whole else mass - beside), mass
 
 
 @dataclass(frozen=True, eq=False)

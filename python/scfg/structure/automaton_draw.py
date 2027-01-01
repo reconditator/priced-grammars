@@ -46,6 +46,7 @@ import numpy as np
 
 from ..derivation import Derivation, assemble
 from ..draw import pricing_rows
+from ..draw_conditioning import MAX_MEMORY, memory_limit, require_fold_room
 from ..errors import InvalidArgument, Refused, WrongType
 from ..systems import log_least_solution, log_row_sum
 from .automaton import Automaton, FoldAutomaton
@@ -103,17 +104,19 @@ def _factor(factor: Any, size: int) -> np.ndarray:
 
 
 class FoldTables(_Readings):
-    """`FoldTables(priced, automaton)`: the state masses and suffix tables of a fold automaton under
+    """`FoldTables(priced, automaton, max_memory=4 * 2**30)`: the state masses and suffix tables of a fold automaton under
     `priced`'s law, and the top-down draw of the conditional law given acceptance. `log_beta[R, q]` is
     `ln P_𝒜(R, q)` and `log_suffix[p][j][f]` the log of the mass of the fold value `f` of the references
-    `j, j + 1, …` of `p`; `beta` and `suffix` are their exponentials."""
+    `j, j + 1, …` of `p`; `beta` and `suffix` are their exponentials. Tables that need more than `max_memory` bytes by
+    their estimate are refused before anything is tabulated (None: no limit)."""
 
-    def __init__(self, priced: Any, automaton: FoldAutomaton):
+    def __init__(self, priced: Any, automaton: FoldAutomaton, max_memory: float | None = MAX_MEMORY):
         if not isinstance(automaton, FoldAutomaton):
             raise WrongType(f"the top-down window drawer reads a FoldAutomaton, not {type(automaton).__name__}")
         priced = pricing(priced, type(self).__name__)
         g = priced.grammar
         automaton._check_names(g)
+        require_fold_room(g, automaton, memory_limit(max_memory))
         self.priced, self.grammar, self.automaton = priced, g, automaton
         rows = pricing_rows(priced)  # the drawing layer's one read of the pricing output
         self.P, self.log_P = rows.array, rows.log

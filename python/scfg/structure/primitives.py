@@ -332,6 +332,10 @@ class WordRecord:
     charges: Mapping[ProductionKey, float] = field(default_factory=dict)
     log_charges: Mapping[ProductionKey, float] = field(default_factory=dict)
 
+    def __repr__(self) -> str:
+        return (f"<WordRecord of {len(self.pieces)} step{'s' * (len(self.pieces) != 1)}: a grammar of {len(self.rules)} rules "
+                f"and {len(self.keys)} productions changed, {len(self.pruned)} rules pruned>")
+
     def tag(self, entry: Entry) -> ProductionKey | None:
         """The key in `G` of an entry the word removed or pruned (None for one the word added)."""
         return self.keys[entry.origins[0]] if len(entry.origins) == 1 else None

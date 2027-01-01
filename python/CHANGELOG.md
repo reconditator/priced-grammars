@@ -1,5 +1,10 @@
 # Changelog
 
+On the main branch since 0.1.0: the chance that a count, a height, a size or a coverage condition is met is read without
+building the constrained grammar (`acceptance_probability`), so it also answers where that grammar would be too large; the
+tables of a condition check their memory before they are built (`FoldTables`); the divergences of a lift and of a merge keep
+their digits between nearly equal laws; the record of a word of changes prints on one line.
+
 ## 0.1.0
 
 The first public release: the reference implementation of the book *Stochastic Context-Free Grammars and the Harmonic Mean*,
