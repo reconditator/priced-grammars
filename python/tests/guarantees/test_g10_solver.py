@@ -595,13 +595,15 @@ def test_propose_and_check_and_the_library_upper_bound_factor(grammar):
     s, gbar, rng = instance(grammar, 21)
     lsys = S.global_system(grammar, s.gamma, s.m)
     for x in supersolutions(s, gbar, rng, 2):
-        assert S.is_supersolution(lsys, x, slack=0.0) == is_super(s, x, 0.0)
+        # `Phi(x) = x` holds at some rules here, and which side a sum falls on there is the processor's rounding
+        assert S.is_supersolution(lsys, x, slack=1e-13) and is_super(s, x, 1e-13)
         assert np.all(gbar <= x * (1 + 1e-12))
     for f in (0.99, 0.9999, 1.0, 1.0001):
         y = gbar * f
         kappa = S.upper_bound_factor(lsys, y)
         assert kappa >= 1.0
         assert np.all(gbar <= kappa * y * (1 + 1e-9)), (f, kappa)
+    assert not S.is_supersolution(lsys, 0.99 * gbar, slack=0.0) and not is_super(s, 0.99 * gbar, 0.0)
 
 
 def test_linear_certificate():

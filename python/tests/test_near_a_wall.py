@@ -192,8 +192,9 @@ def test_law_readers_agree_with_the_pricing_output_readers(make, cname):
     steps = (1e-2,)  # one chord width (the default seven cost about 10 s a shape)
     h_law, h_priced = cs.law_left_intercept(g, P, steps=steps), cs.legendre_entropy_interval(p, 1.0, steps=steps)
     wide = 1e-8 if p.cut else 1e-10
-    assert h_priced.lower - 1e-11 <= h_law.lower <= h_priced.lower + wide
-    assert h_priced.upper - wide <= h_law.upper <= h_priced.upper + 1e-11
+    room = 1e-10  # a difference of two pressures over a chord of 1e-2 is a hundred times as coarse as a pressure
+    assert h_priced.lower - room <= h_law.lower <= h_priced.lower + wide
+    assert h_priced.upper - wide <= h_law.upper <= h_priced.upper + room
     assert h_law.pressure == pytest.approx(h_priced.pressure, abs=wide / 100)
 
 

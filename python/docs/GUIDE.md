@@ -1065,7 +1065,7 @@ the solved charges (`cert.bracket`), through the probability bounds it gives; th
 the bracket:
 
 ```python
-measure.entropy_bracket(p)                 # (4.41251061233687, 4.41251061234026): around p.entropy()
+measure.entropy_bracket(p)                 # (4.4125106123, 4.4125106123): around p.entropy(), a few 1e-12 wide
 lo, hi = measure.visits_bracket(p)         # two maps around p.visits()
 measure.statistic_variance_bracket(p, "size")   # around the variance of the size from expr, 23.8966
 measure.divergence_bracket(p, r)           # around p.divergence(r), p's law read through its bracket

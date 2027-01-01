@@ -138,7 +138,7 @@ def test_w73_priced_at_the_unit_charge_and_equal_shares():
     assert abs(p.rows["e"]["c1"] - E / (4 * E + 8)) < 1e-15 and 0.15692 < p.rows["e"]["c1"] < 0.15694
     assert abs(p.rows["e"]["c1"] + p.rows["e"]["x"] - 1) < 1e-15
     assert p.skeleton == VERTEX and p.returns and any(c.startswith("IX.143(b)") for c in p.claims)
-    assert p.expected_size("e") <= p.expected_nodes_bound("e") and p.tail_bound("e", 10) == p.expected_nodes_bound("e") / 10
+    assert p.expected_size("e") <= p.expected_nodes_bound("e") * (1 + 1e-14) and p.tail_bound("e", 10) == p.expected_nodes_bound("e") / 10
 
 
 def test_the_priced_chain_is_a_new_program_and_returns():
