@@ -19337,7 +19337,7 @@ def syncEvent {V : Type} [Fintype V] {G : Skeleton V} {Q : Type} [Fintype Q]
 /-- **The named law of the carried pricing** (a definition local to this file; VII.43(c) at
 `v ≡ 1`): the rows of the named law of `P` carried to the kept productions of the synchronised
 grammar. -/
-noncomputable abbrev syncRows {V : Type} [Fintype V] [DecidableEq V] {G : Skeleton V}
+noncomputable abbrev syncRows {V : Type} [Fintype V] {G : Skeleton V}
     {Q : Type} [Fintype Q] [DecidableEq Q] (𝒮 : G.Synchronizer Q)
     (κ : ∀ x, Finset (𝒮.graph.Production x)) (s : V) (q₀ : Q)
     (hr : 𝒮.graph.IsMaskProductive κ ⟨s, q₀⟩) (P : G.ProdFun) :

@@ -2496,7 +2496,7 @@ theorem eventually_isSupersolution_inflated_shareStepPredictor {V : Type*} [Fint
 
 /-- The tangent margin `θ` of III.19(e)′: `min_R k(R)/Γ̄(R)`, with `k` the solver constant. JUNK
 VALUES: `0` on a skeleton with no rule, and the quotient is `0` where `Γ̄(R)` reads `0`. -/
-noncomputable def tangentMargin {V : Type*} [Fintype V] [DecidableEq V] (G : Skeleton V)
+noncomputable def tangentMargin {V : Type*} [Fintype V] (G : Skeleton V)
     (γ m : G.ProdFun) : ℝ :=
   ⨅ R, G.solverConst γ m R / G.chargedLfp γ m R
 
@@ -2530,7 +2530,7 @@ On a productive skeleton with a rule, at a positive charge and a share vector, t
 Reading: `θ` is `tangentMargin G γ m`; `‖A‖_{Γ̄} = max_R Σ_S |A(R,S)| Γ̄(S)/Γ̄(R)` (III.D2) is
 `solvedChargeOpNorm`; `J` is `G.solverJacobian γ m`. The instance `[Nonempty V]` excludes only the
 skeleton with no rule, where `tangentMargin` reads `0`. -/
-theorem tangentMargin_eq_one_sub_solvedChargeOpNorm {V : Type*} [Fintype V] [DecidableEq V]
+theorem tangentMargin_eq_one_sub_solvedChargeOpNorm {V : Type*} [Fintype V]
     [Nonempty V] (G : Skeleton V) (hG : G.Productive) (γ m : G.ProdFun)
     (hγ : G.IsPositiveCharge γ) (hm : G.IsShareVector m) :
     0 < tangentMargin G γ m ∧ tangentMargin G γ m ≤ 1 ∧
